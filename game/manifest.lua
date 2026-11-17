@@ -2342,8 +2342,8 @@ return {
       kind = "patch",
       patch = "patches/functions/town/town.lua.bop",
       path = "functions/town/town.lua",
-      sha256 = "62575f71a3530e33319b483778c347fea43dcb66186f27fd92f64096c82ba766",
-      size = 27251,
+      sha256 = "b0ea5dda59d3dfa91d75bd0fc3f1fa5f8e951137f53de4ef435c4a6d64846bd8",
+      size = 27288,
     },
     {
       kind = "keep",
@@ -3119,8 +3119,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/UI_definitions_auto.toml.bop",
       path = "overhaul/late/UI_definitions_auto.toml",
-      sha256 = "a7526d8b85ab79af267238355d19de8a12f02f8908d3e59097f7bf244a1d2c2b",
-      size = 335213,
+      sha256 = "56c86ed2ba80cb8de7f6a7f014f7f94b6e48799d3ad2986b39f83e65d4ed8c7b",
+      size = 335243,
     },
     {
       file = "files/overhaul/late/animatedsprite.toml",
