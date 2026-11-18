@@ -872,7 +872,7 @@ l 4
       deck_stakes = {},
 r 7 907 %20%20%20%20%20%20 -
 r 7 908 %20%20%20%20%20%20 -
-l 84
+l 119
           completed = {},
           unlocked = {}
       }
@@ -904,6 +904,31 @@ end
 
 local function use_dropped(other)
   G.FUNCS.use_card({config = {ref_table = other}})
+end
+
+-- Steamodded lets a consumable type be kept from a pack instead of used (Cryptid's Code cards
+-- are pulled into the consumable slots). Returns the area it goes to and whether it can also be used.
+function pack_card_keep_area(card)
+  if not (card and card.ability and card.ability.consumeable and card.area == G.pack_cards) then return nil end
+  if not (rawget(_G, 'booster_obj') and type(card.selectable_from_pack) == 'function') then return nil end
+  local keep_area, can_also_use = card:selectable_from_pack(booster_obj)
+  if not keep_area then return nil end
+  return keep_area, can_also_use
+end
+
+function can_keep_pack_card(card)
+  if not (pack_card_keep_area(card) and G.FUNCS.can_select_from_booster) then return false end
+  local button_stand_in = {config = {ref_table = card}}
+  G.FUNCS.can_select_from_booster(button_stand_in)
+  return button_stand_in.config.button ~= nil
+end
+
+function keep_pack_card(card)
+  G.FUNCS.use_card({config = {ref_table = card}})
+end
+
+function use_pack_card(card)
+  G.FUNCS.use_card({config = {ref_table = card, SMODS_use_card = true}})
 end
 
 local function tutorial_wants(button)
@@ -940,7 +965,17 @@ create_drag_target_from_card = function(_card)
     end
   end
 
-  if area == G.pack_cards then
+  local keep_area, can_also_use = pack_card_keep_area(_card)
+  if area == G.pack_cards and keep_area then
+    drop_zone(Z.P_select, G.C.GREEN, {SMODS.get_select_text(_card, booster_obj) or localize('b_select')}, _card,
+      function(other) return can_keep_pack_card(other) end,
+      function(other) if can_keep_pack_card(other) then keep_pack_card(other) end end)
+    if can_also_use then
+      drop_zone(Z.C_use, G.C.RED, {localize('b_use')}, _card,
+        function(other) return other:can_use_consumeable() end,
+        function(other) if other:can_use_consumeable() then use_pack_card(other) end end)
+    end
+  elseif area == G.pack_cards then
     if _card.ability.consumeable and _card.ability.set ~= 'Planet' then
       drop_zone(Z.C_use, G.C.RED, {localize('b_use')}, _card,
         function(other) return other:can_use_consumeable() end,

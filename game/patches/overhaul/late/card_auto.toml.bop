@@ -541,7 +541,7 @@ e 3 1681 - - =14,-1,+%73%77%69,=2,-1,+%5F%75%70,=2
 l 1
     haptic_buzz(2)
 r 3 1593 %20%20%20%20 -
-l 25
+l 29
     if not area then return end
     if area == G.hand and area:can_highlight(self) then
         if G.STATE == G.STATES.HAND_PLAYED then return end
@@ -561,6 +561,10 @@ l 25
             G.FUNCS.buy_from_shop({config = {ref_table = self, id = 'buy'}})
             return
         end
+    end
+    if area == G.pack_cards and pack_card_keep_area and pack_card_keep_area(self) then
+        if can_keep_pack_card(self) then keep_pack_card(self) end
+        return
     end
     if self.ability.consumeable and (area == G.consumeables or area == G.pack_cards) and self:can_use_consumeable() then
         swipe_use(self)

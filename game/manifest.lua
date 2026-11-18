@@ -2853,8 +2853,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/card_auto.toml.bop",
       path = "overhaul/late/card_auto.toml",
-      sha256 = "aeb923af7e2f8280b1a701a785abc4dd86bee2756dfdcbfd40cfbcadde194a56",
-      size = 26800,
+      sha256 = "abf43918b6a3e3f501477c10ed31e49795e4e83b6d2cb70c28dee7437069c123",
+      size = 26976,
     },
     {
       file = "files/overhaul/late/card_character_auto.toml",
@@ -2937,8 +2937,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/misc_functions_auto.toml.bop",
       path = "overhaul/late/misc_functions_auto.toml",
-      sha256 = "c1429d17baa02a15201e6dd00654db4aa1280eb6ac7aa3456770c10a678960f8",
-      size = 34125,
+      sha256 = "a85a85f8783b78b937a0d167d25ae226fe5fa5de61606c255b2fccb341ae17a7",
+      size = 35825,
     },
     {
       kind = "patch",
