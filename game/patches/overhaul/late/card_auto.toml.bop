@@ -489,9 +489,9 @@ target = "card.lua"
 pattern = '''^(?<pre>)(?<post>[\t ]*\n[\t ]*function Card:save\(\)\n)'''
 position = "at"
 payload = '''
-${pre}function Card:single_tap()
-    local own = rawget(self, 'click')
-    if own then return own(self) end
+${pre}local touch_tap_card = nil
+
+local function touch_tap_select(self)
     if self.highlighted and self.area and self.area ~= G.hand and self.area.highlighted and not self.area:can_highlight(self) then
 r 3 4616 %20%20%20%20%20%20%20%20 -
 r 3 4617 %20%20%20%20%20%20%20%20 -
@@ -514,10 +514,32 @@ l 2
         end
     end
 r 3 4620 %20%20%20%20 -
-l 6
+l 28
         G.FUNCS.deck_info()
     end
     haptic_buzz(1)
+end
+
+-- A tap goes through Card.click like a mouse click, so mods that wrap Card.click (Cryptid's
+-- Pointer collection, SMODS run select) see taps too. The click chain ends here, where a tap
+-- keeps its touch rules instead of the mouse ones.
+local mouse_card_click = Card.click
+local touch_aware_card_click = function(self, ...)
+    if touch_tap_card == self then
+        touch_tap_card = nil
+        return touch_tap_select(self)
+    end
+    return mouse_card_click(self, ...)
+end
+Card.click = touch_aware_card_click
+
+function Card:single_tap()
+    local own = rawget(self, 'click')
+    if own then return own(self) end
+    if Card.click == touch_aware_card_click then return touch_tap_select(self) end
+    touch_tap_card = self
+    Card.click(self)
+    touch_tap_card = nil
 end
 
 Card.can_long_press = function(self)
