@@ -1789,8 +1789,8 @@ return {
       kind = "patch",
       patch = "patches/functions/qol/tip_ux.lua.bop",
       path = "functions/qol/tip_ux.lua",
-      sha256 = "8d510c127474f3cec56e4c470b090d3e83480cf8519eb45fb8d2a493aea57332",
-      size = 3626,
+      sha256 = "f8d7344635217e5df0602a5083a77fb7dd2f39eac207ec18cdedcbb8143eaaac",
+      size = 4199,
     },
     {
       file = "files/functions/qol/touch_hint.lua",

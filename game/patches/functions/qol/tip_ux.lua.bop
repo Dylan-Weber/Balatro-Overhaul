@@ -55,7 +55,7 @@ end
 function M.place_infotip(e)
     if not (e and e.config and e.config.ref_table) then return end
 r 32 2145 %20%20%20%20 -
-l 11
+l 20
         definition = {n = G.UIT.ROOT, config = {align = "cm", colour = G.C.CLEAR, padding = 0.02}, nodes = e.config.ref_table},
         config = {offset = {x = -0.03, y = 0}, align = "cl", parent = e}
     }
@@ -65,6 +65,15 @@ l 11
     if info.T and room_w > 0 and info.T.x < 0 then
         info:set_alignment({type = "cr", offset = {x = 0.03, y = 0}, major = e, lr_clamp = true})
         info:align_to_major()
+        if info.T.x + info.T.w > room_w then
+            -- No room on either side (a phone in portrait): the clamp would push the tips over the
+            -- description, so put them above or below it, wherever there is more room.
+            local room_above = e.T.y
+            local room_below = (G.ROOM.T.h or 0) - (e.T.y + e.T.h)
+            local below = room_below >= room_above
+            info:set_alignment({type = below and "bm" or "tm", offset = {x = 0, y = below and 0.03 or -0.03}, major = e, lr_clamp = true})
+            info:align_to_major()
+        end
     end
     if touch() then disable_tip_collision(info) end
 r 32 2150 %20%20%20%20 -
