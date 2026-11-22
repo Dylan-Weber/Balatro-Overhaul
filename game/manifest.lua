@@ -3441,8 +3441,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/sprite.toml.bop",
       path = "overhaul/late/sprite.toml",
-      sha256 = "c9042d3af1f806b861d2641597a99040cff3e8f41e73f228fcb94978c69ba808",
-      size = 3751,
+      sha256 = "3336199b934c4a80d332563ca95ebc22b6e817b6653dac76bbe30714b0049e51",
+      size = 4422,
     },
     {
       file = "files/overhaul/late/sprite_auto.toml",

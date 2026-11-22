@@ -22,7 +22,7 @@ payload = '''
     if _perf_shader <= 1 and _shadow_height then return end
     if _perf_shader <= 2 and not _shadow_height and not custom_shader and (_shader == nil or _shader == 'dissolve') and math.abs((self.role.draw_major or self).dissolve or 0) < 0.001 and not (self.atlas and self.atlas.name == 'ui_1') and not G.SETTINGS.GRAPHICS.perf_plain_off then
 r 3 4413 %20%20%20%20%20%20%20%20 -
-l 44
+l 51
         if other_obj then self:draw_from(other_obj, ms, mr, mx, my) else self:draw_self() end
         return
     end'''
@@ -43,6 +43,13 @@ payload = '''
         _s:send("image_details", self:get_image_dims())
         _s:send("shadow", (not not _shadow_height))
         _s:send('hovering', 0)
+        -- Shaders like Cryptid's Astral divide by screen_scale; left unsent it is 0 and the card draws black.
+        local low_quality_cursor = self.ARGS.low_quality_cursor or {0, 0}
+        self.ARGS.low_quality_cursor = low_quality_cursor
+        low_quality_cursor[1] = (_draw_major.tilt_var and _draw_major.tilt_var.mx or G.CONTROLLER.cursor_position.x) * G.CANV_SCALE
+        low_quality_cursor[2] = (_draw_major.tilt_var and _draw_major.tilt_var.my or G.CONTROLLER.cursor_position.y) * G.CANV_SCALE
+        _s:send('mouse_screen_pos', low_quality_cursor)
+        _s:send('screen_scale', G.TILESCALE * G.TILESIZE * (_draw_major.mouse_damping or 1) * G.CANV_SCALE)
         _s:send("time", 123.33412*((_draw_major.ID or 1)/1.14212)%3000)
         _s:send("burn_colour_1", _draw_major.dissolve_colours and _draw_major.dissolve_colours[1] or G.C.CLEAR)
         _s:send("burn_colour_2", _draw_major.dissolve_colours and _draw_major.dissolve_colours[2] or G.C.CLEAR)
