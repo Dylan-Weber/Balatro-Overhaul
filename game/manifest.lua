@@ -2132,8 +2132,8 @@ return {
       kind = "patch",
       patch = "patches/functions/settings/catalog.lua.bop",
       path = "functions/settings/catalog.lua",
-      sha256 = "53bd84404ccc98cf62d2fe4e281eb669f6491545b6fc9093a09c6a8fa50b2a79",
-      size = 37017,
+      sha256 = "a627d0ed28825500420312dd7263a606855dd82b6d32b548a16435a404744f9e",
+      size = 37054,
     },
     {
       kind = "patch",
