@@ -11,7 +11,6 @@ What each version brings to players. The game shows this file in About > Changel
 + [The Forge] Start from: Jokers, Tarots, Planets, Spectrals, Vouchers, Boosters, deck backs, enhancements, seals, editions and card skins can start from the art of any of those kinds.
 + [Achievements] Achievements count what your profile did before the Overhaul: wins, antes, best hand, deck and stake wins, challenges and more unlock once, without a flood of popups.
 + [Phones] Turning the screen off and on no longer leaves the run shifted down.
-+ [Spanish] Many Joker, Spectral, Tarot, Planet and Voucher texts that said the wrong thing are fixed, and the Overhaul menus use Balatro's own Spanish words.
 + [Multiplayer] The Rival Blind no longer crashes when a hand is refused during a PvP blind.
 + [Mods] Entropy, Seals On Everything and Galdur no longer stop the game from starting, and crashes with Frost Utils, Payasaka, Bunco and mods that unselect cards before a discard are fixed.
 + [Mods] A saved run with a card whose mod edition is no longer installed loads again, without that edition.
@@ -24,7 +23,6 @@ What each version brings to players. The game shows this file in About > Changel
 + [La Forge] Partir de : Jokers, Tarots, Planètes, Spectrales, Bons, Paquets, dos de jeu, améliorations, sceaux, éditions et skins de cartes peuvent partir du dessin de n'importe lequel de ces types.
 + [Succès] Les succès comptent ce que votre profil a fait avant l'Overhaul : victoires, mises, meilleure main, victoires par jeu et par mise, défis et plus se débloquent une fois, sans avalanche de bulles.
 + [Téléphones] Éteindre et rallumer l'écran ne laisse plus la partie décalée vers le bas.
-+ [Espagnol] Beaucoup de textes de Jokers, Spectrales, Tarots, Planètes et Bons qui disaient faux sont corrigés, et les menus de l'Overhaul utilisent les mots espagnols de Balatro.
 + [Multijoueur] La Blinde rivale ne plante plus quand une main est refusée pendant une blinde PvP.
 + [Mods] Entropy, Seals On Everything et Galdur n'empêchent plus le jeu de démarrer, et les plantages avec Frost Utils, Payasaka, Bunco et les mods qui désélectionnent des cartes avant une défausse sont corrigés.
 + [Mods] Une partie sauvegardée avec une carte dont l'édition de mod n'est plus installée se charge de nouveau, sans cette édition.
@@ -37,7 +35,6 @@ What each version brings to players. The game shows this file in About > Changel
 + [La Forja] Empezar desde: comodines, tarots, planetas, espectrales, vales, sobres, dorsos de baraja, mejoras, sellos, ediciones y aspectos de carta pueden empezar desde el dibujo de cualquiera de esos tipos.
 + [Logros] Los logros cuentan lo que tu perfil hizo antes del Overhaul: victorias, apuestas iniciales, mejor mano, victorias por baraja y por pozo, desafíos y más se desbloquean una vez, sin una lluvia de avisos.
 + [Móviles] Apagar y encender la pantalla ya no deja la partida desplazada hacia abajo.
-+ [Español] Muchos textos de comodines, espectrales, tarots, planetas y vales que decían algo equivocado están corregidos, y los menús del Overhaul usan las palabras de Balatro en español.
 + [Multijugador] La ciega rival ya no falla cuando se rechaza una mano durante una ciega PvP.
 + [Mods] Entropy, Seals On Everything y Galdur ya no impiden que el juego arranque, y se corrigen los fallos con Frost Utils, Payasaka, Bunco y los mods que deseleccionan cartas antes de un descarte.
 + [Mods] Una partida guardada con una carta cuya edición de mod ya no está instalada vuelve a cargar, sin esa edición.

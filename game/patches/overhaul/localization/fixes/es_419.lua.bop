@@ -1,0 +1,1805 @@
+BOP 1
+eol lf
+final 1
+base 0
+l 6
+return {
+  ["descriptions"] = {
+    ["Back"] = {
+      ["b_anaglyph"] = {
+        ["name"] = "Baraja anaglifo",
+        ["text"] = {
+r 37 15 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "{C:attention}ciega jefe{}, gana una",
+r 36 17 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["b_black"] = {
+        ["name"] = "Baraja negra",
+        ["text"] = {
+          "{C:attention}+#1#{} ranura de comodín",
+          "",
+r 37 25 %20%20%20%20%20%20%20%20%20%20 -
+l 26
+          "en cada ronda",
+        },
+      },
+    },
+    ["Blind"] = {
+      ["bl_eye"] = {
+        ["text"] = {
+          "No se puede repetir",
+          "un tipo de mano esta ronda",
+        },
+      },
+      ["bl_final_bell"] = {
+        ["name"] = "Campana cerúlea",
+        ["text"] = {
+          "Fuerza que 1 carta",
+          "esté siempre seleccionada",
+        },
+      },
+      ["bl_final_vessel"] = {
+        ["name"] = "Vaso violeta",
+        ["text"] = {
+          "Ciega muy grande",
+        },
+      },
+      ["bl_mark"] = {
+        ["text"] = {
+r 37 245 %20%20%20%20%20%20%20%20%20%20 -
+l 15
+          "se sacan boca abajo",
+        },
+      },
+      ["bl_wheel"] = {
+        ["name"] = "La rueda",
+        ["text"] = {
+          " entre 7 cartas se saca",
+          "boca abajo",
+        },
+      },
+    },
+    ["Enhanced"] = {
+      ["m_gold"] = {
+        ["name"] = "Carta de oro",
+        ["text"] = {
+r 37 391 %20%20%20%20%20%20%20%20%20%20 -
+r 37 392 %20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+        },
+      },
+      ["m_lucky"] = {
+        ["name"] = "Carta de la suerte",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #3#{}",
+r 37 400 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "Probabilidad de {C:green}#1# entre #5#{}",
+          "de ganar {C:money}#4# ${}",
+        },
+      },
+      ["m_wild"] = {
+        ["text"] = {
+          "Puede usarse",
+r 37 430 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+          "{C:attention}Inmune{} a los debilitamientos",
+          "de las ciegas jefe",
+        },
+      },
+    },
+    ["Joker"] = {
+      ["j_8_ball"] = {
+        ["name"] = "Bola 8",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #2#{} por cada",
+r 38 439 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "de {C:tarot}tarot{} cuando anota",
+r 37 441 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_arrowhead"] = {
+        ["name"] = "Punta de flecha",
+        ["text"] = {
+r 37 475 %20%20%20%20%20%20%20%20%20%20 -
+r 37 476 %20%20%20%20%20%20%20%20%20%20 -
+r 37 477 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+        },
+        ["unlock"] = {
+          "Debes tener al menos {E:1,C:atmtention}#1#",
+          "cartas con el palo de {E:1,C:attention}#2#",
+          "en tu baraja",
+        },
+      },
+      ["j_astronomer"] = {
+        ["name"] = "Astrónomo",
+        ["text"] = {
+          "Todas las cartas de {C:planet}planeta{}",
+r 37 489 %20%20%20%20%20%20%20%20%20%20 -
+r 37 490 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+        },
+        ["unlock"] = {
+          "Descubre todas",
+          "las cartas de {E:1,C:planet}planeta{}",
+        },
+      },
+      ["j_bloodstone"] = {
+        ["name"] = "Heliotropo",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #2#{} de que",
+r 38 532 %20%20%20%20%20%20%20%20%20%20 -
+r 37 533 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "multi {X:mult,C:white} X#3# {} cuando anotan",
+        },
+        ["unlock"] = {
+r 37 480 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "cartas con el palo de {E:1,C:attention}#2#",
+          "en tu baraja",
+        },
+      },
+      ["j_blue_joker"] = {
+        ["name"] = "Comodín azul",
+        ["text"] = {
+r 37 545 %20%20%20%20%20%20%20%20%20%20 -
+r 37 546 %20%20%20%20%20%20%20%20%20%20 -
+r 38 588 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_bootstraps"] = {
+        ["name"] = "Botas",
+        ["text"] = {
+r 38 563 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "{C:money}#2# ${} que tengas",
+r 38 565 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 480 %20%20%20%20%20%20%20%20%20%20 -
+r 37 569 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_brainstorm"] = {
+        ["name"] = "Lluvia de ideas",
+        ["text"] = {
+r 37 553 %20%20%20%20%20%20%20%20%20%20 -
+r 37 576 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+        },
+        ["unlock"] = {
+          "Descarta una",
+          "{E:1,C:attention}escalera real",
+        },
+      },
+      ["j_bull"] = {
+        ["name"] = "Toro",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "por cada {C:money}1 ${} que tengas",
+r 38 588 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_business"] = {
+        ["name"] = "Tarjeta de presentación",
+        ["text"] = {
+r 37 615 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "una probabilidad de {C:green}#1# entre #2#{}",
+r 37 617 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_caino"] = {
+        ["name"] = "Canio",
+        ["text"] = {
+r 37 623 %20%20%20%20%20%20%20%20%20%20 -
+r 37 624 %20%20%20%20%20%20%20%20%20%20 -
+r 37 625 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+        ["unlock"] = {
+          "{E:1,s:1.3}¿?",
+        },
+      },
+      ["j_campfire"] = {
+        ["name"] = "Fogata",
+        ["text"] = {
+r 37 635 %20%20%20%20%20%20%20%20%20%20 -
+r 37 636 %20%20%20%20%20%20%20%20%20%20 -
+r 37 637 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "{C:inactive}(Actual: multi {X:mult,C:white} X#2# {C:inactive})",
+        },
+      },
+      ["j_card_sharp"] = {
+        ["name"] = "Fullero",
+        ["text"] = {
+          "{X:mult,C:white} X#1# {} multi si la",
+          "{C:attention}mano de póker{} jugada ya",
+          "se jugó en esta ronda",
+        },
+      },
+      ["j_cartomancer"] = {
+        ["name"] = "Cartomante",
+        ["text"] = {
+r 37 652 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "cuando se selecciona la {C:attention}ciega{}",
+r 37 441 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+        },
+        ["unlock"] = {
+          "Descubre todas las",
+          "cartas de {E:1,C:tarot}tarot{}",
+        },
+      },
+      ["j_castle"] = {
+        ["name"] = "Castillo",
+        ["text"] = {
+          "Este comodín consigue {C:chips}+#1#{} fichas",
+          "por cada {V:1}#2#{} que se descarte,",
+r 37 666 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {C:chips}+#3#{C:inactive} fichas)",
+        },
+      },
+      ["j_cavendish"] = {
+        ["name"] = "Cavendish",
+        ["text"] = {
+r 37 383 %20%20%20%20%20%20%20%20%20%20 -
+r 38 384 %20%20%20%20%20%20%20%20%20%20 -
+r 37 675 %20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_ceremonial"] = {
+        ["name"] = "Daga ceremonial",
+        ["text"] = {
+r 37 594 %20%20%20%20%20%20%20%20%20%20 -
+r 37 683 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "y suma para siempre el {C:attention}doble",
+          "de su valor de venta a este {C:red}multi",
+          "{C:inactive}(Actual: {C:mult}+#1#{C:inactive} multi)",
+        },
+      },
+      ["j_certificate"] = {
+        ["name"] = "Certificado",
+        ["text"] = {
+r 38 692 %20%20%20%20%20%20%20%20%20%20 -
+r 38 693 %20%20%20%20%20%20%20%20%20%20 -
+r 38 694 %20%20%20%20%20%20%20%20%20%20 -
+r 38 695 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 698 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "de oro",
+          "con un {C:attention,E:1}sello de oro",
+        },
+      },
+      ["j_chaos"] = {
+        ["name"] = "Caos el payaso",
+        ["text"] = {
+          "{C:attention}#1#{} {C:green}renovación{} gratuita",
+          "por tienda",
+        },
+      },
+      ["j_clever"] = {
+        ["name"] = "Comodín astuto",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+r 37 724 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_cloud_9"] = {
+        ["name"] = "En las nubes",
+        ["text"] = {
+r 37 731 %20%20%20%20%20%20%20%20%20%20 -
+r 37 732 %20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {C:money}#2# ${}{C:inactive})",
+        },
+      },
+      ["j_constellation"] = {
+        ["name"] = "Constelación",
+        ["text"] = {
+r 37 740 %20%20%20%20%20%20%20%20%20%20 -
+r 37 741 %20%20%20%20%20%20%20%20%20%20 -
+r 37 742 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_crafty"] = {
+        ["name"] = "Comodín mañoso",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+r 37 724 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_crazy"] = {
+        ["name"] = "Comodín loco",
+        ["text"] = {
+r 37 757 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "una {C:attention}#2#",
+        },
+      },
+      ["j_devious"] = {
+        ["name"] = "Comodín ladino",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+r 37 724 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "una {C:attention}#2#",
+        },
+      },
+      ["j_diet_cola"] = {
+        ["name"] = "Refresco dietético",
+        ["text"] = {
+          "Vende esta carta para",
+          "crear una {C:attention}#1#",
+          "gratis",
+        },
+      },
+      ["j_drivers_license"] = {
+        ["name"] = "Licencia de conducir",
+        ["text"] = {
+r 37 805 %20%20%20%20%20%20%20%20%20%20 -
+r 37 806 %20%20%20%20%20%20%20%20%20%20 -
+l 4
+          "cartas mejoradas",
+          "{C:inactive}(Actual: {C:attention}#2#{C:inactive})",
+        },
+        ["unlock"] = {
+r 37 811 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "en tu baraja",
+        },
+      },
+      ["j_droll"] = {
+        ["name"] = "Comodín gracioso",
+        ["text"] = {
+r 37 757 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_duo"] = {
+        ["name"] = "El dúo",
+        ["text"] = {
+r 37 833 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+        },
+        ["unlock"] = {
+          "Gana una partida",
+          "sin jugar",
+          "un {E:1,C:attention}#1#",
+        },
+      },
+      ["j_dusk"] = {
+        ["name"] = "Atardecer",
+        ["text"] = {
+r 38 846 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "cartas jugadas en la {C:attention}última",
+r 37 456 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["j_egg"] = {
+        ["name"] = "Huevo",
+        ["text"] = {
+          "Aumenta en {C:money}#1# ${}",
+          "su {C:attention}valor de venta{}",
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_family"] = {
+        ["name"] = "La familia",
+        ["text"] = {
+r 37 833 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+        },
+        ["unlock"] = {
+          "Gana una partida",
+          "sin jugar",
+          "un {E:1,C:attention}#1#",
+        },
+      },
+      ["j_flash"] = {
+        ["name"] = "Tarjeta didáctica",
+        ["text"] = {
+r 37 910 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "por cada {C:attention}renovación{} en la tienda",
+          "{C:inactive}(Actual: {C:mult}+#2#{C:inactive} multi)",
+        },
+      },
+      ["j_flower_pot"] = {
+        ["name"] = "Florero",
+        ["text"] = {
+r 37 918 %20%20%20%20%20%20%20%20%20%20 -
+r 37 919 %20%20%20%20%20%20%20%20%20%20 -
+r 37 920 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "una carta de {C:hearts}corazón{} y una carta de {C:spades}espadas{}",
+        },
+        ["unlock"] = {
+r 37 924 %20%20%20%20%20%20%20%20%20%20 -
+r 37 925 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_fortune_teller"] = {
+        ["name"] = "Adivino",
+        ["text"] = {
+r 37 931 %20%20%20%20%20%20%20%20%20%20 -
+r 37 932 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "en esta partida",
+          "{C:inactive}(Actual: {C:red}+#2#{C:inactive})",
+        },
+      },
+      ["j_gift"] = {
+        ["name"] = "Tarjeta de regalo",
+        ["text"] = {
+          "Agrega {C:money}#1# ${} al {C:attention}valor de venta",
+r 38 948 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "cada carta {C:attention}consumible{}",
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_glass"] = {
+        ["name"] = "Comodín de vidrio",
+        ["text"] = {
+r 37 623 %20%20%20%20%20%20%20%20%20%20 -
+r 37 957 %20%20%20%20%20%20%20%20%20%20 -
+l 4
+          "que se destruya",
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+        ["unlock"] = {
+r 37 480 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{E:1,C:attention}cartas de vidrio{} en",
+          "tu baraja",
+        },
+      },
+      ["j_green_joker"] = {
+        ["name"] = "Comodín verde",
+        ["text"] = {
+r 37 993 %20%20%20%20%20%20%20%20%20%20 -
+r 37 994 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {C:mult}+#3#{C:inactive} multi)",
+        },
+      },
+      ["j_gros_michel"] = {
+        ["name"] = "Gros Michel",
+        ["text"] = {
+r 37 408 %20%20%20%20%20%20%20%20%20%20 -
+r 38 384 %20%20%20%20%20%20%20%20%20%20 -
+r 37 675 %20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+        },
+      },
+      ["j_hack"] = {
+        ["name"] = "Comediante mediocre",
+        ["text"] = {
+          "Reactiva",
+r 37 1011 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1012 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+        },
+      },
+      ["j_hallucination"] = {
+        ["name"] = "Alucinación",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #2#{} de crear",
+r 37 1027 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1028 %20%20%20%20%20%20%20%20%20%20 -
+r 37 441 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_hanging_chad"] = {
+        ["name"] = "Papel perforado",
+        ["text"] = {
+r 37 1035 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "jugada que se use en la puntuación",
+r 37 1037 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 1040 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "con una {E:1,C:attention}#1#",
+        },
+      },
+      ["j_hit_the_road"] = {
+        ["name"] = "A la carretera",
+        ["text"] = {
+          "Este comodín consigue un multi {X:mult,C:white}X#1#{}",
+r 37 1056 %20%20%20%20%20%20%20%20%20%20 -
+r 38 1057 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "{C:inactive}(Actual: {X:mult,C:white}X#2# {C:inactive} multi)",
+        },
+        ["unlock"] = {
+r 37 1061 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1062 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "al mismo tiempo",
+        },
+      },
+      ["j_hologram"] = {
+        ["name"] = "Holograma",
+        ["text"] = {
+r 37 623 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1070 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+          "a tu baraja",
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_idol"] = {
+        ["name"] = "El ídolo",
+        ["text"] = {
+          "Cada {C:attention}#2# de",
+          "{V:1}#3#{} jugado otorga",
+r 37 1088 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1089 %20%20%20%20%20%20%20%20%20%20 -
+l 4
+        },
+        ["unlock"] = {
+          "En una mano,",
+          "gana al menos",
+r 37 1094 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_invisible"] = {
+        ["name"] = "Comodín invisible",
+        ["text"] = {
+r 37 1100 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1101 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1102 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "{C:inactive}(Actual: {C:attention}#2#{C:inactive}/#1#)",
+        },
+        ["unlock"] = {
+r 37 1106 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1107 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1108 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_jolly"] = {
+        ["name"] = "Comodín alegre",
+        ["text"] = {
+r 37 757 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_lucky_cat"] = {
+        ["name"] = "Gato de la suerte",
+        ["text"] = {
+r 37 623 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1151 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1152 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_mad"] = {
+        ["name"] = "Comodín demente",
+        ["text"] = {
+r 37 757 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_madness"] = {
+        ["name"] = "Locura",
+        ["text"] = {
+r 37 1175 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1176 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1177 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_mime"] = {
+        ["name"] = "Mimo",
+        ["text"] = {
+r 38 846 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "habilidades de las cartas",
+r 37 1235 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+        },
+      },
+      ["j_mr_bones"] = {
+        ["name"] = "Sr. Huesos",
+        ["text"] = {
+          "Evita la muerte",
+r 37 1248 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+          "al menos un {C:attention}25 %",
+          "de lo requerido,",
+r 37 1251 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 1254 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(#2#)",
+        },
+      },
+      ["j_mystic_summit"] = {
+        ["name"] = "Cumbre mística",
+        ["text"] = {
+r 37 1261 %20%20%20%20%20%20%20%20%20%20 -
+r 46 1262 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "restantes",
+        },
+      },
+      ["j_obelisk"] = {
+        ["name"] = "Obelisco",
+        ["text"] = {
+r 37 623 %20%20%20%20%20%20%20%20%20%20 -
+r 38 1270 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "sin jugar tu {C:attention}mano de póker",
+          "más jugada",
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_onyx_agate"] = {
+        ["name"] = "Ágata ónix",
+        ["text"] = {
+r 37 475 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1289 %20%20%20%20%20%20%20%20%20%20 -
+r 37 873 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 480 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "cartas con el palo de {E:1,C:attention}#2#",
+          "en tu baraja",
+        },
+      },
+      ["j_oops"] = {
+        ["name"] = "Solo seises",
+        ["text"] = {
+          "Duplica {C:attention}todas{} las",
+          "{C:green,E:1,S:1.1}probabilidades{} mostradas",
+          "{C:inactive}(ejemplo: {C:green}1 entre 3{C:inactive} -> {C:green}2 entre 3{C:inactive})",
+        },
+        ["unlock"] = {
+          "En una mano,",
+          "gana al menos",
+r 37 1094 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_order"] = {
+        ["name"] = "La orden",
+        ["text"] = {
+r 37 833 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+          "una {C:attention}#2#",
+        },
+        ["unlock"] = {
+          "Gana una partida",
+          "sin jugar",
+          "una {E:1,C:attention}#1#",
+        },
+      },
+      ["j_red_card"] = {
+        ["name"] = "Carta roja",
+        ["text"] = {
+r 37 740 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1380 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1028 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {C:red}+#2#{C:inactive} multi)",
+        },
+      },
+      ["j_reserved_parking"] = {
+        ["name"] = "Estacionamiento reservado",
+        ["text"] = {
+r 37 1388 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "en tu mano tiene",
+          "una probabilidad de {C:green}#2# entre #3#{}",
+          "de otorgar {C:money}#1# ${}",
+        },
+      },
+      ["j_riff_raff"] = {
+        ["name"] = "La chusma",
+        ["text"] = {
+r 37 594 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "crea {C:attention}#1# comodines {C:blue}comunes",
+r 37 441 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+        },
+      },
+      ["j_ring_master"] = {
+        ["name"] = "Hombre espectáculo",
+        ["text"] = {
+          "Las cartas de {C:attention}comodines{}, {C:tarot}tarot{}, {C:planet}planetas{}",
+          "y {C:spectral}espectrales{} pueden aparecer",
+          "varias veces",
+        },
+        ["unlock"] = {
+r 37 924 %20%20%20%20%20%20%20%20%20%20 -
+r 37 925 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_rocket"] = {
+        ["name"] = "Cohete",
+        ["text"] = {
+r 37 1457 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "El pago aumenta en {C:money}#2# ${}",
+r 38 1429 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_rough_gem"] = {
+        ["name"] = "Gema en bruto",
+        ["text"] = {
+r 37 475 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1436 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1437 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 480 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "cartas con el palo de {E:1,C:attention}#2#",
+          "en tu baraja",
+        },
+      },
+      ["j_runner"] = {
+        ["name"] = "Corredor",
+        ["text"] = {
+r 37 1448 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "si la mano jugada",
+r 37 1450 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "{C:inactive}(Actual: {C:chips}+#1#{C:inactive} fichas)",
+        },
+      },
+      ["j_satellite"] = {
+        ["name"] = "Satélite",
+        ["text"] = {
+r 37 1457 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1458 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1459 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "{C:inactive}(Actual: {C:money}#2# ${C:inactive})",
+        },
+        ["unlock"] = {
+r 37 1463 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "o más",
+        },
+      },
+      ["j_scary_face"] = {
+        ["text"] = {
+r 37 1470 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1471 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "cuando anotan",
+        },
+      },
+      ["j_scholar"] = {
+        ["text"] = {
+r 37 1478 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1479 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1480 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "cuando anotan",
+        },
+      },
+      ["j_seeing_double"] = {
+        ["text"] = {
+r 37 918 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "jugada tiene una carta de {C:clubs}tréboles{}",
+          "que anota y otra carta que anota",
+          "de cualquier otro {C:attention}palo",
+        },
+      },
+      ["j_sly"] = {
+        ["name"] = "Comodín artero",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+r 37 724 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_smeared"] = {
+        ["name"] = "Comodín borroso",
+        ["text"] = {
+r 37 1556 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1557 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1558 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "cuentan como un mismo palo",
+        },
+        ["unlock"] = {
+r 37 1562 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+          "{E:1,C:attention}cartas versátiles{} en",
+          "tu baraja",
+        },
+      },
+      ["j_space"] = {
+        ["name"] = "Comodín espacial",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #2#{}",
+          "de mejorar el nivel",
+r 37 1592 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_square"] = {
+        ["name"] = "Comodín cuadrado",
+        ["text"] = {
+r 37 1605 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1606 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1607 %20%20%20%20%20%20%20%20%20%20 -
+r 38 1608 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_steel_joker"] = {
+        ["name"] = "Comodín de acero",
+        ["text"] = {
+r 37 1614 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1615 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1634 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+      },
+      ["j_stencil"] = {
+        ["name"] = "Plantilla de comodín",
+        ["text"] = {
+          "Multi {X:red,C:white} X1 {} por cada",
+r 37 1624 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{s:0.8}Se incluye plantilla de comodín",
+          "{C:inactive}(Actual: {X:red,C:white} X#1# {C:inactive})",
+        },
+      },
+      ["j_stuntman"] = {
+        ["name"] = "Doble de riesgo",
+        ["text"] = {
+r 37 1641 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "{C:attention}-#2#{} de tamaño de mano",
+        },
+        ["unlock"] = {
+          "En una mano,",
+          "gana al menos",
+r 37 1647 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_throwback"] = {
+        ["name"] = "Retro",
+        ["text"] = {
+r 37 1684 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1685 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "{C:inactive}(Actual: {X:mult,C:white} X#2# {C:inactive} multi)",
+        },
+        ["unlock"] = {
+r 37 1689 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1690 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_ticket"] = {
+        ["name"] = "Boleto dorado",
+        ["text"] = {
+r 37 1696 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1437 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 1700 %20%20%20%20%20%20%20%20%20%20 -
+l 1
+          "que contiene solo",
+r 37 1702 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["j_todo_list"] = {
+        ["name"] = "Lista de pendientes",
+        ["text"] = {
+          "Gana {C:money}#1# ${} si la {C:attention}mano de póker{}",
+          "es 1 {C:attention}#2#{},",
+r 37 1718 %20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["j_tribe"] = {
+        ["name"] = "La tribu",
+        ["text"] = {
+r 37 833 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1784 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+        },
+        ["unlock"] = {
+          "Gana una partida",
+          "sin jugar",
+          "un {E:1,C:attention}#1#",
+        },
+      },
+      ["j_triboulet"] = {
+        ["name"] = "Triboulet",
+        ["text"] = {
+r 37 1746 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1747 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+          "multi {X:mult,C:white} X#1# {} cuando anotan",
+        },
+        ["unlock"] = {
+          "{E:1,s:1.3}¿?",
+        },
+      },
+      ["j_trio"] = {
+        ["name"] = "El trío",
+        ["text"] = {
+r 37 833 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+          "una {C:attention}#2#",
+        },
+        ["unlock"] = {
+          "Gana una partida",
+          "sin jugar",
+          "una {E:1,C:attention}#1#",
+        },
+      },
+      ["j_troubadour"] = {
+        ["name"] = "Trovador",
+        ["text"] = {
+r 37 1770 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1771 %20%20%20%20%20%20%20%20%20%20 -
+l 2
+        },
+        ["unlock"] = {
+r 37 1774 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "consecutivas jugando",
+          "1 sola mano",
+        },
+      },
+      ["j_vagabond"] = {
+        ["name"] = "Vagabundo",
+        ["text"] = {
+r 37 1799 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1800 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1801 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+        },
+      },
+      ["j_vampire"] = {
+        ["name"] = "Vampiro",
+        ["text"] = {
+          "Este comodín obtiene {X:mult,C:white}X#1#{} multi",
+          "por cada {C:attention}carta mejorada{} que anote,",
+          "elimina la {C:attention}mejora{} de la carta",
+          "{C:inactive}(Actual: multi {X:mult,C:white}X#2# {C:inactive})",
+        },
+      },
+      ["j_wee"] = {
+        ["name"] = "Comodín pequeño",
+        ["text"] = {
+r 38 740 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "{C:chips}+#2#{} fichas cada vez",
+          "que un {C:attention}2{} jugado anota",
+          "{C:inactive}(Actual: {C:chips}+#1#{C:inactive} fichas)",
+        },
+        ["unlock"] = {
+r 37 1218 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "rondas o menos",
+        },
+      },
+      ["j_wily"] = {
+        ["name"] = "Comodín taimado",
+        ["text"] = {
+r 37 346 %20%20%20%20%20%20%20%20%20%20 -
+r 37 724 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "una {C:attention}#2#",
+        },
+      },
+      ["j_yorick"] = {
+        ["name"] = "Yorick",
+        ["text"] = {
+r 37 740 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1854 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1855 %20%20%20%20%20%20%20%20%20%20 -
+l 9
+          "{C:inactive}(Actual: {X:mult,C:white} X#4# {C:inactive} multi)",
+        },
+        ["unlock"] = {
+          "{E:1,s:1.3}¿?",
+        },
+      },
+      ["j_zany"] = {
+        ["name"] = "Comodín chiflado",
+        ["text"] = {
+r 37 757 %20%20%20%20%20%20%20%20%20%20 -
+r 37 758 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "una {C:attention}#2#",
+        },
+      },
+    },
+    ["Other"] = {
+      ["black_sticker"] = {
+        ["name"] = "Pegatina negra",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "para ganar en la dificultad",
+          "{C:attention}Pozo negro{}",
+        },
+      },
+      ["blue_sticker"] = {
+        ["name"] = "Pegatina azul",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "para ganar en la dificultad",
+          "{C:attention}Pozo azul{}",
+        },
+      },
+      ["debuffed_playing_card"] = {
+        ["name"] = "Debilitada",
+        ["text"] = {
+          "No puntúa ninguna ficha",
+r 37 1927 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1920 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["gold_seal"] = {
+        ["name"] = "Sello de oro",
+        ["text"] = {
+r 37 1981 %20%20%20%20%20%20%20%20%20%20 -
+r 37 1982 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "y anota",
+        },
+      },
+      ["gold_sticker"] = {
+        ["name"] = "Pegatina de oro",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "para ganar en la dificultad",
+          "{C:attention}Pozo de oro{}",
+        },
+      },
+      ["green_sticker"] = {
+        ["name"] = "Pegatina verde",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "para ganar en la dificultad",
+          "{C:attention}Pozo verde{}",
+        },
+      },
+      ["orange_sticker"] = {
+        ["name"] = "Pegatina naranja",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "para ganar en la dificultad",
+          "{C:attention}Pozo naranja{}",
+        },
+      },
+      ["p_arcana_jumbo"] = {
+        ["name"] = "Paquete arcano enorme",
+        ["text"] = {
+r 37 2025 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2026 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2027 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["p_buffoon_jumbo"] = {
+        ["name"] = "Paquete de bufón enorme",
+        ["text"] = {
+r 37 2025 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2050 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["p_celestial_jumbo"] = {
+        ["name"] = "Paquete celestial enorme",
+        ["text"] = {
+r 37 2025 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2071 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2027 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["p_spectral_jumbo"] = {
+        ["name"] = "Paquete espectral enorme",
+        ["text"] = {
+r 37 2025 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2095 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2027 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["p_standard_jumbo"] = {
+        ["name"] = "Paquete estándar enorme",
+        ["text"] = {
+r 37 2025 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2119 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2120 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["purple_sticker"] = {
+        ["name"] = "Pegatina morada",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "para ganar en la dificultad",
+          "{C:attention}Pozo morado{}",
+        },
+      },
+      ["red_sticker"] = {
+        ["name"] = "Pegatina roja",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+          "para ganar en la dificultad",
+          "{C:attention}Pozo rojo{}",
+        },
+      },
+      ["rental"] = {
+        ["name"] = "Alquiler",
+        ["text"] = {
+          "Pierdes {C:money}#1# ${}",
+r 37 393 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["white_sticker"] = {
+        ["name"] = "Pegatina blanca",
+        ["text"] = {
+r 37 1875 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+          "para ganar en la dificultad",
+          "{C:attention}Pozo blanco{}",
+        },
+      },
+    },
+    ["Planet"] = {
+      ["c_ceres"] = {
+        ["name"] = "Ceres",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_earth"] = {
+        ["name"] = "Tierra",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_eris"] = {
+        ["name"] = "Eris",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_jupiter"] = {
+        ["name"] = "Júpiter",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_mars"] = {
+        ["name"] = "Marte",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_mercury"] = {
+        ["name"] = "Mercurio",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_neptune"] = {
+        ["name"] = "Neptuno",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_planet_x"] = {
+        ["name"] = "Planeta X",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_pluto"] = {
+        ["name"] = "Plutón",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_saturn"] = {
+        ["name"] = "Saturno",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_uranus"] = {
+        ["name"] = "Urano",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+      ["c_venus"] = {
+        ["name"] = "Venus",
+        ["text"] = {
+          "{S:0.8}({S:0.8,V:1}nvl. #1#{S:0.8}){} Aumenta de nivel",
+          "{C:attention}#2#",
+r 37 2295 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2296 %20%20%20%20%20%20%20%20%20%20 -
+l 8
+        },
+      },
+    },
+    ["Spectral"] = {
+      ["c_aura"] = {
+        ["name"] = "Aura",
+        ["text"] = {
+          "Agrega un efecto de {C:dark_edition}laminado{}, {C:dark_edition}holográfico{}",
+r 37 2412 %20%20%20%20%20%20%20%20%20%20 -
+r 38 2413 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["c_deja_vu"] = {
+        ["name"] = "Déjà vu",
+        ["text"] = {
+r 37 2435 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2436 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "de tu mano",
+        },
+      },
+      ["c_ectoplasm"] = {
+        ["name"] = "Ectoplasma",
+        ["text"] = {
+r 37 2443 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "a un {C:attention}comodín al azar,",
+          "{C:red}-#1#{} de tamaño de mano",
+        },
+      },
+      ["c_medium"] = {
+        ["name"] = "Médium",
+        ["text"] = {
+r 37 2494 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2436 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "de tu mano",
+        },
+      },
+      ["c_talisman"] = {
+        ["name"] = "Talismán",
+        ["text"] = {
+r 37 2527 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2436 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "de tu mano",
+        },
+      },
+      ["c_trance"] = {
+        ["name"] = "Trance",
+        ["text"] = {
+r 37 2535 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2436 %20%20%20%20%20%20%20%20%20%20 -
+l 21
+          "de tu mano",
+        },
+      },
+      ["c_wraith"] = {
+        ["text"] = {
+          "Crea un {C:attention}comodín{} {C:red}raro{}",
+          "al azar, deja el",
+          "dinero en {C:money}0 ${}",
+        },
+      },
+    },
+    ["Stake"] = {
+      ["stake_apocalypse"] = {
+        ["text"] = {
+          "Las {C:purple}ciegas jefe{} obtienen un {C:red}efecto adicional{}",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_black"] = {
+        ["name"] = "Pozo negro",
+        ["text"] = {
+r 37 2553 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2554 %20%20%20%20%20%20%20%20%20%20 -
+l 12
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_chaos"] = {
+        ["text"] = {
+          "Los {C:attention}paquetes potenciadores{} tienen {C:red}-1{} opción",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_gold"] = {
+        ["name"] = "Pozo de oro",
+        ["text"] = {
+r 37 2568 %20%20%20%20%20%20%20%20%20%20 -
+l 15
+          "{C:inactive,s:0.8}(Cuestan {C:money,s:0.8}3 ${}{C:inactive,s:0.8} por ronda)",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_green"] = {
+        ["name"] = "Pozo verde",
+        ["text"] = {
+          "La puntuación requerida aumenta",
+          "más rápido en cada {C:attention}apuesta inicial",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_orange"] = {
+        ["name"] = "Pozo naranja",
+        ["text"] = {
+r 38 2584 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2585 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_purple"] = {
+        ["name"] = "Pozo morado",
+        ["text"] = {
+          "La puntuación requerida aumenta",
+          "más rápido en cada {C:attention}apuesta inicial",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_red"] = {
+        ["name"] = "Pozo rojo",
+        ["text"] = {
+r 37 2600 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2601 %20%20%20%20%20%20%20%20%20%20 -
+l 33
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+      ["stake_transcendent"] = {
+        ["text"] = {
+          "Las {C:purple}ciegas jefe{} siempre son {C:red}ciegas finales{}",
+          "{s:0.8}Se aplican todos los pozos anteriores",
+        },
+      },
+    },
+    ["Tag"] = {
+      ["tag_buffoon"] = {
+        ["text"] = {
+          "Otorga gratis un",
+          "{C:attention}paquete de bufón mega",
+        },
+      },
+      ["tag_ethereal"] = {
+        ["text"] = {
+          "Otorga gratis",
+          "un {C:spectral}paquete espectral",
+        },
+      },
+      ["tag_foil"] = {
+        ["name"] = "Etiqueta laminada",
+        ["text"] = {
+          "El próximo comodín de edición base",
+          "de la tienda es gratuito",
+          "y se vuelve {C:dark_edition}laminado",
+        },
+      },
+      ["tag_handy"] = {
+        ["text"] = {
+r 37 2682 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2691 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "{C:inactive}(Otorgará {C:money}#2# ${}{C:inactive})",
+        },
+      },
+      ["tag_holo"] = {
+        ["name"] = "Etiqueta holográfica",
+        ["text"] = {
+          "El siguiente comodín de edición base",
+          "de la tienda es gratuito",
+          "y se vuelve {C:dark_edition}holográfico",
+        },
+      },
+      ["tag_juggle"] = {
+        ["text"] = {
+          "{C:attention}+#1#{} de tamaño de mano",
+r 37 2715 %20%20%20%20%20%20%20%20%20%20 -
+l 47
+        },
+      },
+      ["tag_negative"] = {
+        ["name"] = "Etiqueta negativa",
+        ["text"] = {
+          "El siguiente comodín de edición base",
+          "de la tienda es gratuito",
+          "y se vuelve {C:dark_edition}negativo",
+        },
+      },
+      ["tag_polychrome"] = {
+        ["name"] = "Etiqueta polícroma",
+        ["text"] = {
+          "El siguiente comodín de edición base",
+          "de la tienda es gratuito",
+          "y se vuelve {C:dark_edition}polícromo",
+        },
+      },
+    },
+    ["Tarot"] = {
+      ["c_empress"] = {
+        ["name"] = "La emperatriz",
+        ["text"] = {
+          "Mejora {C:attention}#1#{} cartas",
+          "seleccionadas a",
+          "{C:attention}#2#",
+        },
+      },
+      ["c_heirophant"] = {
+        ["name"] = "El hierofante",
+        ["text"] = {
+          "Mejora {C:attention}#1#{} cartas",
+          "seleccionadas a",
+          "{C:attention}#2#",
+        },
+      },
+      ["c_magician"] = {
+        ["name"] = "El mago",
+        ["text"] = {
+          "Mejora {C:attention}#1#{} cartas",
+          "seleccionadas a",
+          "{C:attention}#2#",
+        },
+      },
+      ["c_temperance"] = {
+        ["name"] = "La templanza",
+        ["text"] = {
+r 37 2941 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2942 %20%20%20%20%20%20%20%20%20%20 -
+l 10
+          "actuales {C:inactive}(Máx. de {C:money}#1# ${}{C:inactive})",
+          "{C:inactive}(Actual: {C:money}#2# ${}{C:inactive})",
+        },
+      },
+      ["c_wheel_of_fortune"] = {
+        ["name"] = "La rueda de la fortuna",
+        ["text"] = {
+          "Probabilidad de {C:green}#1# entre #2#{} de agregar",
+          "un efecto de {C:dark_edition}laminado{}, {C:dark_edition}holográfico{} o",
+          "{C:dark_edition}polícromo{}",
+r 37 2444 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+        },
+      },
+    },
+    ["Voucher"] = {
+      ["v_clearance_sale"] = {
+        ["name"] = "Venta de saldos",
+        ["text"] = {
+r 37 2994 %20%20%20%20%20%20%20%20%20%20 -
+l 11
+          "en la tienda a {C:attention}#1# %{} menos",
+        },
+      },
+      ["v_glow_up"] = {
+        ["name"] = "Brillo",
+        ["text"] = {
+          "Las cartas {C:dark_edition}laminadas{}, {C:dark_edition}holográficas{}",
+          "y {C:dark_edition}polícromas{}",
+          "aparecen {C:attention}#1#X{} más a menudo",
+        },
+        ["unlock"] = {
+r 37 1562 %20%20%20%20%20%20%20%20%20%20 -
+r 37 3021 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2959 %20%20%20%20%20%20%20%20%20%20 -
+r 37 2960 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+        },
+      },
+      ["v_grabber"] = {
+        ["name"] = "Agarrador",
+        ["text"] = {
+          "Gana para siempre",
+r 37 32 %20%20%20%20%20%20%20%20%20%20 -
+l 14
+          "en cada ronda",
+        },
+      },
+      ["v_hone"] = {
+        ["name"] = "Perfección",
+        ["text"] = {
+          "Las cartas {C:dark_edition}laminadas{}, {C:dark_edition}holográficas{}",
+          "y {C:dark_edition}polícromas{}",
+          "aparecen {C:attention}#1#X{} más a menudo",
+        },
+      },
+      ["v_liquidation"] = {
+        ["name"] = "Liquidación",
+        ["text"] = {
+r 37 2994 %20%20%20%20%20%20%20%20%20%20 -
+l 4
+          "en la tienda a {C:attention}#1# %{} menos",
+        },
+        ["unlock"] = {
+          "Canjea al menos",
+r 37 3072 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "en una partida",
+        },
+      },
+      ["v_money_tree"] = {
+        ["name"] = "Árbol de dinero",
+        ["text"] = {
+r 37 3087 %20%20%20%20%20%20%20%20%20%20 -
+r 37 3088 %20%20%20%20%20%20%20%20%20%20 -
+l 3
+          "cada ronda a {C:money}#1# ${}",
+        },
+        ["unlock"] = {
+r 37 3092 %20%20%20%20%20%20%20%20%20%20 -
+r 37 3093 %20%20%20%20%20%20%20%20%20%20 -
+r 37 3094 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{C:inactive}(#2#)",
+        },
+      },
+      ["v_nacho_tong"] = {
+        ["name"] = "Pinza para nachos",
+        ["text"] = {
+          "Gana para siempre",
+r 37 32 %20%20%20%20%20%20%20%20%20%20 -
+l 4
+          "en cada ronda",
+        },
+        ["unlock"] = {
+          "Juega un total",
+r 37 3107 %20%20%20%20%20%20%20%20%20%20 -
+l 16
+          "{C:inactive}(#2#)",
+        },
+      },
+      ["v_paint_brush"] = {
+        ["name"] = "Brocha",
+        ["text"] = {
+          "{C:attention}+#1#{} de tamaño de mano",
+        },
+      },
+      ["v_palette"] = {
+        ["name"] = "Paleta",
+        ["text"] = {
+          "{C:attention}+#1#{} de tamaño de mano",
+        },
+        ["unlock"] = {
+          "Reduce el tamaño",
+r 37 3172 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+        },
+      },
+      ["v_planet_merchant"] = {
+        ["name"] = "Mercader de planetas",
+        ["text"] = {
+r 37 3190 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{C:attention}#1# X{} más a menudo",
+          "en la tienda",
+        },
+      },
+      ["v_planet_tycoon"] = {
+        ["name"] = "Magnate de planetas",
+        ["text"] = {
+r 37 3190 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "{C:attention}#1# X{} más a menudo",
+          "en la tienda",
+        },
+        ["unlock"] = {
+          "Compra un total",
+r 37 3204 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "en la tienda",
+          "{C:inactive}(#2#)",
+        },
+      },
+      ["v_seed_money"] = {
+        ["name"] = "Capital inicial",
+        ["text"] = {
+r 37 3087 %20%20%20%20%20%20%20%20%20%20 -
+r 37 3088 %20%20%20%20%20%20%20%20%20%20 -
+l 6
+          "cada ronda a {C:money}#1# ${}",
+        },
+      },
+      ["v_tarot_merchant"] = {
+        ["name"] = "Mercader de tarot",
+        ["text"] = {
+r 37 3264 %20%20%20%20%20%20%20%20%20%20 -
+l 7
+          "{C:attention}#1# X{} más a menudo",
+          "en la tienda",
+        },
+      },
+      ["v_tarot_tycoon"] = {
+        ["name"] = "Magnate del tarot",
+        ["text"] = {
+r 37 3264 %20%20%20%20%20%20%20%20%20%20 -
+l 5
+          "{C:attention}#1# X{} más a menudo",
+          "en la tienda",
+        },
+        ["unlock"] = {
+          "Compra un total",
+r 37 3278 %20%20%20%20%20%20%20%20%20%20 -
+l 43
+          "en la tienda",
+          "{C:inactive}(#2#)",
+        },
+      },
+    },
+  },
+  ["misc"] = {
+    ["achievement_descriptions"] = {
+      ["_100000k"] = "Consigue 100 000 000 de fichas en una sola mano",
+      ["_1000k"] = "Consigue 1 000 000 de fichas en una sola mano",
+      ["_10k"] = "Consigue 10 000 fichas en una sola mano",
+      ["completionist"] = "Descubre 100 % de tu colección",
+      ["completionist_plus_plus"] = "Gana una pegatina de oro en cada comodín",
+      ["nest_egg"] = "Consigue 400 $ o más en una sola partida",
+      ["roi"] = "Compra 5 vales antes de superar la apuesta inicial 4",
+    },
+    ["achievement_names"] = {
+      ["_100000k"] = "100 000 K",
+      ["_10k"] = "10 K",
+      ["ante_upper"] = "¡Gran aumento de apuesta inicial!",
+      ["tiny_hands"] = "Reduce tu baraja a 20 cartas o menos",
+    },
+    ["dictionary"] = {
+      ["b_wishlist"] = "Añade a tu lista de deseados en Steam",
+      ["k_deck_stake_wins"] = "Victorias de pozo con barajas",
+      ["k_joker_stickers"] = "Pegatinas de comodín",
+      ["k_lower_score"] = "de ronda",
+      ["k_reroll"] = "Renovar",
+      ["k_upper_round"] = "Puntuación",
+      ["k_x_base"] = "X Base",
+      ["ph_display_stickers"] = "Mostrar pegatinas de pozo durante la partida",
+      ["ph_most_played"] = "(mano más jugada)",
+      ["ph_up_ante_1"] = "Aumenta apuesta inicial",
+      ["ph_up_ante_2"] = "Aumenta todas las ciegas",
+      ["ph_up_ante_3"] = "Actualiza las ciegas",
+      ["remaining_discard_money"] = "Descartes restantes (#1# $ cada uno)",
+      ["remaining_hand_money"] = "Manos restantes (#1# $ cada una)",
+    },
+    ["poker_hands"] = {
+      ["Flush Five"] = "Quintilla de color",
+    },
+  },
+}
+end

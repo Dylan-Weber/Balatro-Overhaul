@@ -43,6 +43,9 @@ function Loc.apply(t)
     local chunk = love.filesystem.load("overhaul/localization/" .. Loc.language() .. ".lua")
     local ok, ours = pcall(chunk)
     if ok and type(ours) == "table" then Loc.merge(t, ours) end
+    local fix = love.filesystem.getInfo("overhaul/localization/fixes/" .. Loc.language() .. ".lua") and love.filesystem.load("overhaul/localization/fixes/" .. Loc.language() .. ".lua")
+    local okf, fixes = pcall(fix or function() end)
+    if okf and type(fixes) == "table" then Loc.merge(t, fixes) end
     local rb = blue_entry(t)
     Loc.rework_blue = rb and copy_lines(rb.text) or Loc.rework_blue
 end

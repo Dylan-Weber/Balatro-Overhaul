@@ -4,8 +4,8 @@ return {
       file = "files/CHANGELOG.md",
       kind = "own",
       path = "CHANGELOG.md",
-      sha256 = "c6e544f1496df9dcbcb33b9b18aa1494ce7b0de307302a64d73b007dbd6649f1",
-      size = 219560,
+      sha256 = "56fabe0bae47a43923c62b680121076549d8f2c7db30c8b92acf019a6275a949",
+      size = 219024,
     },
     {
       file = "files/GPL-3.0.txt",
@@ -2965,8 +2965,8 @@ return {
       file = "files/overhaul/localization.lua",
       kind = "own",
       path = "overhaul/localization.lua",
-      sha256 = "050ac8e7566584075195bcc70ef213da82bcc388d775baff64e65a60c0824fea",
-      size = 2790,
+      sha256 = "a10f989516a90b7e5136a0e1ef73787ca98973698443954536ad1dab5875e7a6",
+      size = 3094,
     },
     {
       kind = "patch",
@@ -3063,7 +3063,7 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "53bc9bf83928957987d455da8fe15c1113921bcdc9c36f446865122a36875827",
+      sha256 = "3bb22e62810e29ef1e32327198347e02f1fa40bca0b0c46f3704b29ccb7dccc3",
       size = 148,
     },
     {
@@ -3184,6 +3184,13 @@ return {
       path = "overhaul/late/http_manager_auto.toml",
       sha256 = "3f2bdc266f45f69cb46ff4da8dd0a6af3b7aece2201d9d2d61df0533c4d38e2f",
       size = 290,
+    },
+    {
+      file = "files/overhaul/late/locale_hud.toml",
+      kind = "own",
+      path = "overhaul/late/locale_hud.toml",
+      sha256 = "b06b211d2e9191162bb89a4f0954b46025891212dd12284199af94a5c6f9c806",
+      size = 455,
     },
     {
       kind = "patch",
@@ -3527,6 +3534,20 @@ return {
       path = "overhaul/localization/zh_TW.lua",
       sha256 = "2ac21233dc89368ef3af6ec43a4b3bba688ca7b3120ca03fc7a5583b42c9749d",
       size = 570,
+    },
+    {
+      kind = "patch",
+      patch = "patches/overhaul/localization/fixes/es_419.lua.bop",
+      path = "overhaul/localization/fixes/es_419.lua",
+      sha256 = "0d4f3ccb8dd868b307fda8ae458e4deae8f3cc714531f0e050255603757884cb",
+      size = 49308,
+    },
+    {
+      kind = "patch",
+      patch = "patches/overhaul/localization/fixes/es_ES.lua.bop",
+      path = "overhaul/localization/fixes/es_ES.lua",
+      sha256 = "b2c9f5bed1c43b9aac57c3727ec5527b999e858c9a0cbb0b0c7a87ad9634b9eb",
+      size = 58423,
     },
     {
       kind = "keep",
@@ -6526,7 +6547,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.5",
-  overhaul_version = "91",
+  overhaul_version = "92",
   vanilla = {
     {
       lines = "lines/1.txt",
