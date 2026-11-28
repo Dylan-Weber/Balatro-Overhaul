@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 283
+l 284
 [manifest]
 version = "1.0.0"
 priority = 0
@@ -186,6 +186,7 @@ require "functions/forge/forge";
 require "functions/crash_reports";
 require "functions/perf_options";
 require "functions/perf_auto";
+require "functions/cryptid_gameset";
 require "functions/minigames/registry";
 require "functions/overhaul_update";
 require "functions/launcher_update";

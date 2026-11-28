@@ -9,8 +9,8 @@ A.UP_WINDOWS = 8
 A.UP_WAIT = 30
 A.FLOOR_TIME = 300
 A.LEVELS = {
-    {perf_particle_amount = 2, shadows = 'Off'},
-    {perf_shader_quality = 2, perf_background = 2},
+    {perf_particle_amount = 2, shadows = 'Off', perf_cursor_idle = true},
+    {perf_shader_quality = 2, perf_background = 2, perf_update_skip = 2},
     {perf_resolution = 2},
     {perf_shader_quality = 1, perf_background = 3, perf_particle_amount = 3, perf_offscreen_culling = true},
     {perf_resolution = 3},
@@ -23,6 +23,8 @@ local LIGHTER = {
     perf_shader_quality = function(v, cur) return v < (cur or 3) end,
     shadows = function(v, cur) return v == 'Off' and cur ~= 'Off' end,
     perf_offscreen_culling = function(v, cur) return v == true and cur ~= true end,
+    perf_cursor_idle = function(v, cur) return v == true and cur ~= true end,
+    perf_update_skip = function(v, cur) return v > (tonumber(cur) or 1) end,
 }
 
 A.level = A.level or 0
@@ -107,6 +109,8 @@ function A.tick()
         A.started = true
         local P = rawget(_G, "PERF_OPTS")
         if P and P.fill_defaults then P.fill_defaults() end
+        if g.perf_update_skip == nil then g.perf_update_skip = 1 end
+        if g.perf_cursor_idle == nil then g.perf_cursor_idle = false end
         reset_window()
         local saved = tonumber(g.perf_auto_level) or 0
         if A.enabled() and saved > 0 then A.apply(saved) end
@@ -178,6 +182,71 @@ Hooks.wrap(love, "update", function(orig) return function(...)
     if not ok and not A.warned then A.warned = true print("[PERF_AUTO] " .. tostring(err)) end
     return r
 end end, {id = "perf_auto.update"})
+
+A.skip = 1
+A.frame = 0
+
+local function hot(o)
+    local st = o.states
+    return st and (st.drag.is or st.hover.is or st.focus.is or st.click.is)
+end
+
+function A.frame_start()
+    A.frame = A.frame + 1
+    local g = GR()
+    local r = g and A.enabled() and not A.paused and tonumber(g.perf_update_skip) or 1
+    local C = G.CONTROLLER
+    if r > 1 and C and (C.text_input_hook or C.dragging.target or C.is_cursor_down) then r = 1 end
+    A.skip = r
+    A.now = G.TIMERS and G.TIMERS.REAL or 0
+end
+
+for _, cls in ipairs({"Card", "DynaText", "UIElement"}) do
+    Hooks.wrap(cls, "update", function(orig) return function(self, dt, ...)
+        local r = A.skip
+        if r <= 1 then
+            if self._pa_dt then dt, self._pa_dt = (dt or 0) + self._pa_dt, nil end
+            return orig(self, dt, ...)
+        end
+        if not self._pa_born then
+            self._pa_born = A.now
+            A.born_n = (A.born_n or 0) + 1
+            self._pa_phase = A.born_n % 8
+        end
+        if A.now - self._pa_born < 1 or hot(self) then
+            if self._pa_dt then dt, self._pa_dt = (dt or 0) + self._pa_dt, nil end
+            return orig(self, dt, ...)
+        end
+        if (A.frame + self._pa_phase) % r ~= 0 then
+            self._pa_dt = (self._pa_dt or 0) + (dt or 0)
+            return
+        end
+        if self._pa_dt then dt, self._pa_dt = (dt or 0) + self._pa_dt, nil end
+        return orig(self, dt, ...)
+    end end, {id = "perf_auto." .. cls .. ".update"})
+end
+
+Hooks.wrap("Game", "update", function(orig) return function(self, ...)
+    pcall(A.frame_start)
+    return orig(self, ...)
+end end, {id = "perf_auto.game_update"})
+
+Hooks.wrap("Controller", "get_cursor_collision", function(orig) return function(self, t, ...)
+    local g = GR()
+    if not (t and g and g.perf_cursor_idle and A.enabled()) or self.dragging.target or self.L_cursor_queue or self.is_cursor_down or self.COYOTE_FOCUS then
+        self._pa_cx = nil
+        return orig(self, t, ...)
+    end
+    local now = G.TIMERS.REAL
+    if self._pa_cx == t.x and self._pa_cy == t.y and now < (self._pa_next or 0) then
+        for _, v in ipairs(self.collision_list or {}) do
+            if not v.REMOVED and v.states then v.states.collide.is = true end
+        end
+        return
+    end
+    self._pa_cx, self._pa_cy, self._pa_next = t.x, t.y, now + 0.1
+    return orig(self, t, ...)
+end end, {id = "perf_auto.cursor_collision"})
 
 function A.user_settings()
     local g = GR()

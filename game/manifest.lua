@@ -617,6 +617,13 @@ return {
       size = 14954,
     },
     {
+      file = "files/functions/cryptid_gameset.lua",
+      kind = "own",
+      path = "functions/cryptid_gameset.lua",
+      sha256 = "269e8bebc899f2ab9a47efaf3de3f83ca9d084cad281eb84843cdba1b10de72b",
+      size = 3320,
+    },
+    {
       kind = "patch",
       patch = "patches/functions/custom_runs.lua.bop",
       path = "functions/custom_runs.lua",
@@ -872,8 +879,8 @@ return {
       file = "files/functions/perf_auto.lua",
       kind = "own",
       path = "functions/perf_auto.lua",
-      sha256 = "9cfabcaff1f6e9285abd290b7e3385e72b7fca33bad4a540ee92c115fafd7adc",
-      size = 6323,
+      sha256 = "cd43c2769119fd497a4f6f92cd3ba491d6ede085f084f423ae9ae7459592aa3f",
+      size = 9079,
     },
     {
       file = "files/functions/perf_monitor.lua",
@@ -893,8 +900,8 @@ return {
       file = "files/functions/phone_text.lua",
       kind = "own",
       path = "functions/phone_text.lua",
-      sha256 = "29f7af52da2f3da9e9e0a67c775cfb506eb464ad29de3d071abe446a9274875b",
-      size = 14398,
+      sha256 = "fcf793a17d1f5d21fcce26369d5b4fd920aa74b2ead0df836910e6a2a9f6fca8",
+      size = 15168,
     },
     {
       kind = "patch",
@@ -1285,8 +1292,8 @@ return {
       kind = "patch",
       patch = "patches/functions/forge/forge_builder_ui.lua.bop",
       path = "functions/forge/forge_builder_ui.lua",
-      sha256 = "39b67a7af2bc4fec7d6f3ef9e54be830466c08eddb0f382e1d1693f8c1665b54",
-      size = 175037,
+      sha256 = "a6b8098a21ce5baeee531367551e88d819c5f69f597f1f71a900e06cf611e3ce",
+      size = 176223,
     },
     {
       file = "files/functions/forge/forge_catalog.lua",
@@ -3056,7 +3063,7 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "0431b01ec785d706c3771ae7be42132138a1feed38007b8aa4346b26ee28ffd6",
+      sha256 = "53bc9bf83928957987d455da8fe15c1113921bcdc9c36f446865122a36875827",
       size = 148,
     },
     {
@@ -3182,8 +3189,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/main_auto.toml.bop",
       path = "overhaul/late/main_auto.toml",
-      sha256 = "d6ff9ffbd7a72bb0779a0cdff2ef1d98e4e1160600595f97a49764b6dff957d3",
-      size = 43888,
+      sha256 = "8a97d70aacf2c6ef9edc5fe59c932d7418b21fc403890e3af87df43069cc08bd",
+      size = 43925,
     },
     {
       kind = "patch",
@@ -3371,8 +3378,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/sprite.toml.bop",
       path = "overhaul/late/sprite.toml",
-      sha256 = "2638934dafa9f3c8fbbce0a99c76e05da066ae7f59a16b2a8d19baccb6d22200",
-      size = 2975,
+      sha256 = "3dcf1494a92001e7a69f377a2d42ebeef46d4b3b07051fcf83da4638cc1a0602",
+      size = 3408,
     },
     {
       file = "files/overhaul/late/sprite_auto.toml",
@@ -3434,15 +3441,15 @@ return {
       kind = "patch",
       patch = "patches/overhaul/localization/es_419.lua.bop",
       path = "overhaul/localization/es_419.lua",
-      sha256 = "dfa01e308d5d36f109423276a52e42b0a9f6237da3005d7cadf1f87a75f25b24",
-      size = 34031,
+      sha256 = "121b73d32246b76954f012757968385cce5736b7635ef28ebf7e27f7ef4cace2",
+      size = 34960,
     },
     {
       kind = "patch",
       patch = "patches/overhaul/localization/es_ES.lua.bop",
       path = "overhaul/localization/es_ES.lua",
-      sha256 = "10a16f7cd66035b3a400bbdd738333499ebe9e8339b192abfdf54c3b209920ca",
-      size = 40060,
+      sha256 = "b63f6a1b500be11ac9ac40bc59c2040177cba7acc5a59ee63684431a90913387",
+      size = 40989,
     },
     {
       kind = "patch",
@@ -6519,7 +6526,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.5",
-  overhaul_version = "90",
+  overhaul_version = "91",
   vanilla = {
     {
       lines = "lines/1.txt",

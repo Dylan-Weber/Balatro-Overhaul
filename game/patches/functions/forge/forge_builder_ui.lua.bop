@@ -456,7 +456,7 @@ function B.card_node(scale)
   card.forge_preview = true
 r 7 1460 %20%20 -
 r 5 219 %20%20 -
-l 1948
+l 1975
   B.preview_card = card
   return area_for(w, h, card)
 end
@@ -2160,6 +2160,14 @@ local function text_body()
   ed[#ed + 1] = UIK.spacer(0.06)
   ed[#ed + 1] = {n = G.UIT.R, config = {align = "cm", padding = 0}, nodes = {holder("forge_text_holder", box_def(st, ew))}}
   local hint = mod_loc("Type with your keyboard. Return starts a new line.")
+  if touch() then
+    local bw = (ew - 0.3) / 4
+    local row = {}
+    for _, b in ipairs({{"Select all", "forge_b_tclip_a"}, {"Copy", "forge_b_tclip_c"}, {"Cut", "forge_b_tclip_x"}, {"Paste", "forge_b_tclip_v"}}) do
+      row[#row + 1] = UIK.button{label = mod_loc(b[1]), button = b[2], colour = UIK.C.accent, w = bw, h = 0.6, scale = 0.36, col = true}
+    end
+    ed[#ed + 1] = {n = G.UIT.R, config = {align = "cm", padding = 0.04}, nodes = row}
+  end
   ed[#ed + 1] = {n = G.UIT.R, config = {align = "cm", minw = ew, padding = 0.04}, nodes = {UIK.text(hint, {scale = fit(hint, ew, touch() and 0.34 or 0.3), colour = UIK.C.text})}}
   local pv = {{n = G.UIT.R, config = {align = "cm", padding = 0.06}, nodes = {UIK.text(mod_loc("On the card"), {scale = touch() and 0.4 or 0.36, colour = UIK.C.title})}}}
   pv[#pv + 1] = {n = G.UIT.R, config = {align = "cm", padding = 0}, nodes = {holder("forge_preview_holder", preview_def(st, pw))}}
@@ -2253,14 +2261,28 @@ local function run_index(node)
   return type(id) == "string" and tonumber(id:match("^forge_run_(%d+)$")) or nil
 end
 
+local function run_under(C)
+  for _, list in ipairs({C.collision_list, C.nodes_at_cursor}) do
+    for _, v in ipairs(list or {}) do
+      local n = v
+      for _ = 1, 3 do
+        if type(n) ~= "table" then break end
+        local i = run_index(n)
+        if i then return i end
+        n = n.parent
+      end
+    end
+  end
+end
+
 function B.text_drag(C)
   local st = B.state.text
   if not (st and st.chars) then B._drag_from = nil return end
   if C.is_cursor_down then
-    local from = B._drag_from or run_index(C.cursor_down and C.cursor_down.target)
+    local from = B._drag_from or run_index(C.cursor_down and C.cursor_down.target) or run_under(C)
     if not from then return end
     B._drag_from = from
-    local to = run_index(C.hovering and C.hovering.target)
+    local to = run_under(C) or run_index(C.hovering and C.hovering.target)
     if not to or to == from then return end
     local fa, fb = DE.word_at(st.chars, from)
     local ta, tb = DE.word_at(st.chars, to)
@@ -2307,23 +2329,28 @@ end
 
 local MOVE_KEYS = {left = true, right = true, up = true, down = true, home = true, ["end"] = true}
 
+function B.text_clip(key)
+  local st = B.state.text
+  if not (st and st.chars) then return end
+  if key == "a" then
+    st.sel, st.cur = 0, #st.chars
+  elseif key == "c" or key == "x" then
+    local t = B.text_sel_string(st)
+    if t and love.system and love.system.setClipboardText then pcall(love.system.setClipboardText, t) end
+    if key == "x" then B.text_cut_sel(st) end
+  else
+    local ok, t = pcall(love.system.getClipboardText)
+    if ok and type(t) == "string" and t ~= "" then B.text_insert(t) return end
+  end
+  B.text_redraw()
+end
+
 function B.text_key(key)
   local st = B.state.text
   if not (st and st.chars) then return end
   local ctrl = mod_down("lctrl", "rctrl", "lgui", "rgui")
   if ctrl and (key == "a" or key == "c" or key == "x" or key == "v") then
-    if key == "a" then
-      st.sel, st.cur = 0, #st.chars
-    elseif key == "c" or key == "x" then
-      local t = B.text_sel_string(st)
-      if t and love.system and love.system.setClipboardText then pcall(love.system.setClipboardText, t) end
-      if key == "x" then B.text_cut_sel(st) end
-    else
-      local ok, t = pcall(love.system.getClipboardText)
-      if ok and type(t) == "string" and t ~= "" then B.text_insert(t) return end
-    end
-    B.text_redraw()
-    return
+    return B.text_clip(key)
   end
   if MOVE_KEYS[key] then
     if mod_down("lshift", "rshift") then
@@ -3547,7 +3574,7 @@ G.FUNCS.forge_try_back = function(e)
     if love.timer.getTime() - left > 60 then return true end
     if not (G.STATE == G.STATES.MENU and G.STAGE == G.STAGES.MAIN_MENU and G.MAIN_MENU_UI) then return false end
 r 32 1825 %20%20%20%20 -
-l 192
+l 199
     B.edit(id)
     JokerForge.ui.open("builder")
     return true
@@ -3591,6 +3618,13 @@ G.FUNCS.forge_b_rgb_use = function()
   B.text_paint_sel(st)
   refresh()
   B.text_focus(true)
+end
+
+for _, k in ipairs({"a", "c", "x", "v"}) do
+  G.FUNCS["forge_b_tclip_" .. k] = function()
+    B.text_clip(k)
+    B.text_focus(true)
+  end
 end
 
 G.FUNCS.forge_b_word = function(e)
@@ -3659,7 +3693,7 @@ local function register_strings()
       ["%s: tap a word to paint it. New words you type take it too."] = "%s : touchez un mot pour le colorer. Les mots que vous tapez la prennent aussi.",
       ["Plain"] = "Normal", ["Line %d"] = "Ligne %d", ["Back to the Forge"] = "Retour à la Forge", ["Red"] = "Rouge", ["Green"] = "Vert", ["Blue"] = "Bleu", ["USE THIS COLOUR"] = "PRENDRE CETTE COULEUR", ["Custom colour"] = "Couleur perso",
       ["%s: what you type now is in this colour. Tap a word to paint it."] = "%s : ce que vous tapez est de cette couleur. Touchez un mot pour le peindre.",
-      ["Type with your keyboard. Return starts a new line."] = "Tapez au clavier. Entrée commence une nouvelle ligne.", ["Type the line here"] = "Écrivez la ligne ici", ["On the card"] = "Sur la carte",
+      ["Type with your keyboard. Return starts a new line."] = "Tapez au clavier. Entrée commence une nouvelle ligne.", ["Select all"] = "Tout", ["Cut"] = "Couper", ["Paste"] = "Coller", ["Type the line here"] = "Écrivez la ligne ici", ["On the card"] = "Sur la carte",
       ["Mult"] = "Multi", ["Chips"] = "Jetons", ["Money"] = "Argent", ["Attention"] = "Attention", ["Green"] = "Vert", ["Purple"] = "Violet", ["Tarot"] = "Tarot",
       ["Planet"] = "Planète", ["Spectral"] = "Spectrale", ["Enhanced"] = "Améliorée", ["Legendary"] = "Légendaire", ["Edition"] = "Édition", ["Negative"] = "Négatif",
       ["Hearts"] = "Cœurs", ["Diamonds"] = "Carreaux", ["Spades"] = "Piques", ["Clubs"] = "Trèfles", ["Grey"] = "Gris",
@@ -3692,7 +3726,7 @@ local function register_strings()
       ["%s: tap a word to paint it. New words you type take it too."] = "%s: toca una palabra para pintarla. Las palabras que escribas también lo toman.",
       ["Plain"] = "Normal", ["Line %d"] = "Línea %d", ["Back to the Forge"] = "Volver a la Forja", ["Red"] = "Rojo", ["Green"] = "Verde", ["Blue"] = "Azul", ["USE THIS COLOUR"] = "USAR ESTE COLOR", ["Custom colour"] = "Color propio",
       ["%s: what you type now is in this colour. Tap a word to paint it."] = "%s: lo que escribes sale en este color. Toca una palabra para pintarla.",
-      ["Type with your keyboard. Return starts a new line."] = "Escribe con tu teclado. Intro empieza una línea nueva.", ["Type the line here"] = "Escribe la línea aquí", ["On the card"] = "En la carta",
+      ["Type with your keyboard. Return starts a new line."] = "Escribe con tu teclado. Intro empieza una línea nueva.", ["Select all"] = "Todo", ["Cut"] = "Cortar", ["Paste"] = "Pegar", ["Type the line here"] = "Escribe la línea aquí", ["On the card"] = "En la carta",
       ["Mult"] = "Multi", ["Chips"] = "Fichas", ["Money"] = "Dinero", ["Attention"] = "Atención", ["Green"] = "Verde", ["Purple"] = "Morado", ["Tarot"] = "Tarot",
       ["Planet"] = "Planeta", ["Spectral"] = "Espectral", ["Enhanced"] = "Mejorada", ["Legendary"] = "Legendario", ["Edition"] = "Edición", ["Negative"] = "Negativo",
       ["Hearts"] = "Corazones", ["Diamonds"] = "Diamantes", ["Spades"] = "Picas", ["Clubs"] = "Tréboles", ["Grey"] = "Gris",

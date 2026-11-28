@@ -789,6 +789,24 @@ local function import_clipboard()
     end
 end
 
+local function apk_waiting()
+    if S.task then
+        return false
+    end
+    local apk = love.filesystem.getInfo(C.APP_APK)
+    if not apk then
+        return false
+    end
+    return not S.app or (S.app.time or 0) / 1000 < (apk.modtime or 0) - 5
+end
+
+local function do_install_built()
+    if S.task then
+        return
+    end
+    start_app_install()
+end
+
 local function do_rebuild_app()
     love.filesystem.remove(C.APP_APK)
     do_make_app()
@@ -1208,6 +1226,8 @@ local function primary_action()
                     set_msg(t("app_install_fail"), nil, "error")
                 end
             end
+        elseif apk_waiting() then
+            return "install_built", t("app_install_built"), U.C.green, do_install_built
         elseif S.app and S.app_old then
             return "rebuild", t("app_rebuild"), U.C.green, do_rebuild_app
         elseif S.app then
@@ -1328,7 +1348,9 @@ local function draw_play(lay)
     local busy = S.task ~= nil
     local second
     if APP_MODE then
-        if S.app and S.app_old and pid == "rebuild" then
+        if pid == "install_built" then
+            second = {"rebuild", t("app_rebuild"), U.C.green, do_rebuild_app, busy or not game_ready()}
+        elseif S.app and S.app_old and pid == "rebuild" then
             second = {"open", t("app_open"), U.C.blue, do_open_app, busy}
         elseif S.app then
             second = {"rebuild", t("app_rebuild"), U.C.green, do_rebuild_app, busy or not game_ready()}

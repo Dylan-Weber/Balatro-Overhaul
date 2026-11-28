@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 58
+l 18
 [manifest]
 version = "1.0.0"
 priority = 0
@@ -19,7 +19,13 @@ payload = '''
         if _shader == 'voucher' or _shader == 'booster' or _shader == 'negative_shine' then return end
         _no_tilt = true
     end
-    if _perf_shader <= 1 then _shadow_height = nil end'''
+    if _perf_shader <= 1 then _shadow_height = nil end
+    if _perf_shader <= 2 and not _shadow_height and not custom_shader and (_shader == nil or _shader == 'dissolve') and math.abs((self.role.draw_major or self).dissolve or 0) < 0.001 and not (self.atlas and self.atlas.name == 'ui_1') and not G.SETTINGS.GRAPHICS.perf_plain_off then
+r 3 4413 %20%20%20%20%20%20%20%20 -
+l 44
+        if other_obj then self:draw_from(other_obj, ms, mr, mx, my) else self:draw_self() end
+        return
+    end'''
 times = 1
 
 [[patches]]

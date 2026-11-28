@@ -109,6 +109,12 @@ function P.boost(n, unit, floor, cap, d)
         o.text_offset = {x = o.font.TEXT_OFFSET.x * o.scale + (o.config.x_offset or 0), y = o.font.TEXT_OFFSET.y * o.scale + (o.config.y_offset or 0)}
         local pin = o.config.pop_in
         o:update_text(true)
+        local cap = o.config.pt_cap
+        if cap and o.config.W > cap and o.config.W > 0 then
+          o.scale = o.scale * (cap / o.config.W)
+          o.text_offset = {x = o.font.TEXT_OFFSET.x * o.scale + (o.config.x_offset or 0), y = o.font.TEXT_OFFSET.y * o.scale + (o.config.y_offset or 0)}
+          o:update_text(true)
+        end
         if pin then o:pop_in(pin) end
       end
     end
@@ -237,6 +243,15 @@ function P.blind_k()
   if a >= 2.1 then return P.BLIND_K end
   if a >= 1.9 then return 1.1 end
   return 1
+end
+
+function P.cap_dyna(n, k, d)
+  if type(n) ~= 'table' or d > 30 then return end
+  local o = n.n == G.UIT.O and n.config and n.config.object
+  if is_dyna(o) and type(o.config.maxw) == 'number' and not o.config.pt_cap then
+    o.config.pt_cap = o.config.maxw * math.max(1, k or 1)
+  end
+  for i = 1, table.maxn(n.nodes or {}) do P.cap_dyna(n.nodes[i], k, d + 1) end
 end
 
 local function widen(n, k, d)
@@ -420,6 +435,7 @@ if not P.blind_wrapped and rawget(_G, 'create_UIBox_blind_choice') then
     if type(t) == 'table' then pcall(P.mark_prefix, t, 0) end
     local k = P.blind_k()
     if k > 1 and not run_info and type(t) == 'table' then pcall(widen, t, k, 0) end
+    if type(t) == 'table' then pcall(P.cap_dyna, t, k, 0) end
     return t
   end
 end
