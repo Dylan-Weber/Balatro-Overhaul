@@ -350,7 +350,8 @@ l 2
 
 r 17 385 %20%20%20%20%20%20%20%20 -
 r 17 386 %20%20%20%20%20%20%20%20 -
-r 17 388 %20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+            if self.released_on.target then self.released_on.target:release(self.dragging.prev_target) end
 r 17 389 %20%20%20%20%20%20%20%20%20%20%20%20 -
 l 2
         end
@@ -396,7 +397,8 @@ l 2
 r 17 385 %20%20%20%20%20%20%20%20 -
 r 17 386 %20%20%20%20%20%20%20%20 -
 r 17 387 %20%20%20%20%20%20%20%20%20%20%20%20 -
-r 17 388 %20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+            if self.released_on.target then self.released_on.target:release(self.dragging.prev_target) end
 r 17 389 %20%20%20%20%20%20%20%20%20%20%20%20 -
 l 2
         end
@@ -822,16 +824,16 @@ times = 1
 [patches.regex]
 id = "auto.controller.modded.001"
 target = "engine/controller.lua"
-pattern = '''^(?<pre>)[\t ]*if self\.hovering\.prev_target then\n[\t ]*self\.hovering\.prev_target:stop_hover\(\)\n[\t ]*end\n[\t ]*end\n[\t ]*elseif self\.hovering\.prev_target then\n[\t ]*self\.hovering\.prev_target:stop_hover\(\)\n[\t ]*end\n[\t ]*if self\.hovering\.prev_target and self\.hovering\.prev_target\.role and self\.hovering\.prev_target\.role\.major and self\.hovering\.prev_target\.role\.major\.params and self\.hovering\.prev_target\.role\.major\.params\.stake and self\.hovering\.target ~= self\.hovering\.prev_target then self\.hovering\.prev_target\.role\.major:stop_hover\(\) end\n[\t ]*if self\.hovering\.target and self\.hovering\.target\.role and self\.hovering\.target\.role\.major and self\.hovering\.target\.role\.major\.params and self\.hovering\.target\.role\.major\.params\.stake and self\.hovering\.target ~= self\.hovering\.prev_target then self\.hovering\.target\.role\.major:hover\(\) end\n[\t ]*if self\.hovering\.target and self\.hovering\.target == self\.dragging\.target and not self\.HID\.touch then\n[\t ]*self\.hovering\.target:stop_hover\(\)\n(?<post>)'''
+pattern = '''^(?<pre>)[\t ]*if self\.hovering\.prev_target then\n[\t ]*self\.hovering\.prev_target:stop_hover\(\)\n[\t ]*end\n[\t ]*end\n[\t ]*elseif self\.hovering\.prev_target then\n[\t ]*self\.hovering\.prev_target:stop_hover\(\)\n[\t ]*end\n[\t ]*if self\.hovering\.prev_target and self\.hovering\.prev_target\.role and self\.hovering\.prev_target\.role\.major and self\.hovering\.prev_target\.role\.major\.params and self\.hovering\.prev_target\.role\.major\.params\.stake and self\.hovering\.target ~= self\.hovering\.prev_target then self\.hovering\.prev_target\.role\.major:stop_hover\(\) end\n[\t ]*if self\.hovering\.target and self\.hovering\.target\.role and self\.hovering\.target\.role\.major and self\.hovering\.target\.role\.major\.params and self\.hovering\.target\.role\.major\.params\.stake and self\.hovering\.target ~= self\.hovering\.prev_target then self\.hovering\.target\.role\.major:hover\(\) end\n(?<hovermods>(?:[^\n]*\n){0,12}?)[\t ]*if self\.hovering\.target and self\.hovering\.target == self\.dragging\.target and not self\.HID\.touch then\n[\t ]*self\.hovering\.target:stop_hover\(\)\n(?<post>)'''
 position = "at"
 payload = '''
 ${pre}        elseif self.hovering.prev_target then
 r 17 413 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 3
+l 4
         end
         if self.hovering.prev_target and self.hovering.prev_target.role and self.hovering.prev_target.role.major and self.hovering.prev_target.role.major.params and self.hovering.prev_target.role.major.params.stake and self.hovering.target ~= self.hovering.prev_target then self.hovering.prev_target.role.major:stop_hover() end
         if self.hovering.target and self.hovering.target.role and self.hovering.target.role.major and self.hovering.target.role.major.params and self.hovering.target.role.major.params.stake and self.hovering.target ~= self.hovering.prev_target then self.hovering.target.role.major:hover() end
-e 17 423 %20%20%20%20%20%20%20%20 - =73,-23,=4
+${hovermods}        if self.hovering.target and self.hovering.target == self.dragging.target then
 r 17 424 %20%20%20%20%20%20%20%20%20%20%20%20 -
 l 2
         end

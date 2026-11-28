@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 300
+l 297
 ﻿
 local bom_nemesis = {
     initialized = false,
@@ -110,10 +110,7 @@ local function ensure_blind_registered()
         order = 1000,
         no_collection = true,
         debuff = {},
-        loc_debuff_text = {
-            "Score more points than",
-            "your opponent to win!",
-        },
+        loc_debuff_text = "Score more points than your opponent to win!",
         in_pool = function() return false end,
     }
 
@@ -233,7 +230,7 @@ function bom_nemesis.apply_current_blind(blind_obj)
     blind_obj.loc_name = bom_nemesis.get_opponent_username()
     blind_obj.disabled = true
     blind_obj.debuff = {}
-    blind_obj.loc_debuff_text = bom_nemesis.debuff_lines()
+    blind_obj.loc_debuff_text = table.concat(bom_nemesis.debuff_lines(), " ")
     bom_nemesis.fill_debuff_lines(blind_obj)
     local bk = bom_nemesis.boss_effect_key()
     if bk then bom_nemesis.keep_boss_effect(blind_obj, bk) end
@@ -329,7 +326,7 @@ l 169
                         else
                             self.disabled = true
                             self.debuff = {}
-                            self.loc_debuff_text = bom_nemesis.debuff_lines()
+                            self.loc_debuff_text = table.concat(bom_nemesis.debuff_lines(), " ")
                             bom_nemesis.fill_debuff_lines(self)
                             self.mp_pvp_boss = nil
                         end

@@ -1316,7 +1316,7 @@ local function eye(i, visible, size)
   if visible then
     local check = Sprite(0, 0, size * 0.8, size * 0.8, G.ASSET_ATLAS["icons"], {x = 1, y = 0})
 r 30 1916 %20%20%20%20 -
-l 917
+l 936
     nodes[1] = {n = G.UIT.O, config = {object = check}}
   end
   return {n = G.UIT.C, config = {align = "cm", minw = size, minh = size, r = 0.1, colour = visible and G.C.RED or G.C.BLACK, outline = 1.2, outline_colour = G.C.WHITE, line_emboss = 0.5,
@@ -1821,6 +1821,16 @@ local function kind_index(key)
   return 1
 end
 
+local function card_kinds()
+  local out = {}
+  for _, k in ipairs(PX.KINDS) do if not k.w then out[#out + 1] = k.key end end
+  return out
+end
+
+local function any_card_art()
+  return locked_kind() and not (PX.state.target and PX.state.target.family) and not PX.kind(PX.state.kind).w
+end
+
 local function start_dialog_body()
   local w = touch() and 9.4 or 9
   local pick = PX.state.pick_kind or PX.state.kind
@@ -1858,7 +1868,7 @@ local function start_dialog_body()
   local fam = PX.state.target and PX.state.target.family
   if fam and locked_kind() then
     kind_row = UIK.pager{prev = "forge_px_pick_kind", next = "forge_px_pick_kind", prev_ref = {d = -1}, next_ref = {d = 1}, text = mod_loc(k.label), w = w}
-  elseif locked_kind() then
+  elseif locked_kind() and not any_card_art() then
     kind_row = {n = G.UIT.R, config = {align = "cm", padding = 0.06}, nodes = {UIK.text(mod_loc(k.label), {scale = 0.45, colour = UIK.C.text})}}
   else
     kind_row = UIK.pager{prev = "forge_px_pick_kind", next = "forge_px_pick_kind", prev_ref = {d = -1}, next_ref = {d = 1}, text = mod_loc(k.label), w = w}
@@ -1901,6 +1911,15 @@ G.FUNCS.forge_px_pick_kind = function(e)
     return
   end
   local i = kind_index(PX.state.pick_kind or PX.state.kind)
+  if any_card_art() then
+    local list = card_kinds()
+    local cur = 1
+    for j, key in ipairs(list) do if key == (PX.state.pick_kind or PX.state.kind) then cur = j end end
+    PX.state.pick_kind = list[(cur - 1 + d) % #list + 1]
+    PX.state.picker_page = 1
+    UIK.refresh()
+    return
+  end
   PX.state.pick_kind = PX.KINDS[(i - 1 + d) % #PX.KINDS + 1].key
   PX.state.picker_page = 1
   UIK.refresh()
@@ -1942,7 +1961,7 @@ PX.replace_doc = replace_doc
 
 G.FUNCS.forge_px_from = function(e)
   local src = e and e.config and e.config.ref_table and e.config.ref_table.src
-  local key = PX.state.pick_kind or PX.state.kind
+  local key = any_card_art() and PX.state.kind or PX.state.pick_kind or PX.state.kind
   if src == "import" then
     PX.state.kind_after_import = key
     return G.FUNCS.forge_px_import()
@@ -1961,7 +1980,7 @@ G.FUNCS.forge_px_from_sprite = function(e)
   local B = rawget(_G, "ForgeBuilder")
   local t = PX.state.target
   if s and B and B.state and t and t.kind == "draft" and PX.kind(key).w then B.state.art_base = {atlas = s.atlas, x = s.pos.x, y = s.pos.y} end
-  if s then replace_doc(sprite_of(key, s), key) end
+  if s then replace_doc(sprite_of(key, s), any_card_art() and PX.state.kind or key) end
   G.FUNCS.forge_px_back()
 end
 
@@ -2440,7 +2459,7 @@ local function register_strings()
       ["Red"] = "Rojo", ["Green"] = "Verde", ["Blue"] = "Azul", ["USE IT"] = "USARLO",
       ["START FROM"] = "EMPEZAR DESDE", ["BACK TO THE BUILDER"] = "VOLVER AL CREADOR", ["MAKE A JOKER"] = "CREAR UN COMODÍN", ["EXPORT"] = "EXPORTAR",
       ["Blank card"] = "Carta en blanco", ["Blank"] = "En blanco", ["Empty"] = "Vacío", ["Import picture"] = "Importar imagen", ["Or start from the game's art:"] = "O empezar desde un dibujo del juego:",
-      ["Page %d of %d"] = "Página %d de %d", ["New joker"] = "Nuevo joker", ["Does nothing yet"] = "Aún no hace nada", ["Art preview"] = "Vista del dibujo",
+      ["Page %d of %d"] = "Página %d de %d", ["New joker"] = "Nuevo comodín", ["Does nothing yet"] = "Aún no hace nada", ["Art preview"] = "Vista del dibujo",
       ["Saved in %s"] = "Guardado en %s",
       ["Joker"] = "Comodín", ["Tarot"] = "Tarot", ["Planet"] = "Planeta", ["Spectral"] = "Espectral", ["Voucher"] = "Vale", ["Booster"] = "Sobre", ["Deck back"] = "Reverso",
       ["Enhancement"] = "Mejora", ["Seal"] = "Sello", ["Card skin"] = "Aspecto de carta", ["Blind chip"] = "Ficha de ciega", ["Tag"] = "Etiqueta", ["Stake"] = "Apuesta",

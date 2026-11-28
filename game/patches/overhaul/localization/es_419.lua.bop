@@ -2,9 +2,193 @@ BOP 1
 eol lf
 final 1
 base 0
-l 15
+l 6
 return {
     descriptions={
+        Joker={
+            j_astronomer={
+                text={
+                    "Todas las cartas de {C:planet}planeta{}",
+r 37 489 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 490 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_bloodstone={
+                text={
+r 37 616 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 532 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 533 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 5
+                    "multi {X:mult,C:white} X#3# {} cuando anotan",
+                },
+            },
+            j_business={
+                text={
+r 37 1470 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "tienen {C:green}#1# en #2#{} probabilidades",
+r 37 617 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_cartomancer={
+                text={
+r 37 652 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "cuando se selecciona la {C:attention}ciega{}",
+r 37 441 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_fortune_teller={
+                text={
+r 37 931 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 932 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "en esta partida",
+r 37 933 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 12
+                },
+            },
+            j_mystic_summit={
+                text={
+                    "{C:mult}+#1#{} multi cuando",
+                    "quedan {C:attention}#2#{} descartes",
+                },
+            },
+            j_oops={
+                text={
+                    "Duplica {C:attention}todas{} las",
+                    "{C:green,E:1,S:1.1}probabilidades{} indicadas",
+r 37 1303 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_riff_raff={
+                text={
+r 37 594 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "crea {C:attention}#1# comodines{} {C:blue}comunes",
+r 37 441 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 12
+                },
+            },
+            j_ring_master={
+                text={
+                    "Las cartas de {C:attention}comodines{}, {C:tarot}tarot{},",
+                    "{C:planet}planeta{} y {C:spectral}espectrales{}",
+                    "pueden aparecer varias veces",
+                },
+            },
+            j_stencil={
+                text={
+                    "Multi {X:red,C:white} X1 {} por cada",
+r 37 1624 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 1625 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 1626 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_bootstraps={
+                text={
+r 37 447 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "{C:money}#2# ${} que tienes",
+r 37 565 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_ticket={
+                text={
+r 37 1696 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 1437 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 6
+                },
+            },
+            j_todo_list={
+                text={
+                    "Gana {C:money}#1# ${} si la {C:attention}mano de póker{}",
+                    "es {C:attention}#2#{},",
+r 37 1718 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 393 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 4
+                },
+            },
+            j_rocket={
+                text={
+r 37 1457 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 1
+                    "El pago aumenta en {C:money}#2# ${}",
+r 37 1429 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 6
+                },
+            },
+        },
+        Spectral={
+            c_ectoplasm={
+                text={
+r 37 2443 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 2444 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 5
+                    "{C:red}-#1#{} de tamaño de mano",
+                },
+            },
+            c_incantation={
+                text={
+r 37 2451 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 2486 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 8
+                    "cartas {C:attention}mejoradas numeradas",
+                    "a tu mano al azar",
+                },
+            },
+        },
+        Tarot={
+            c_empress={
+                text={
+r 37 2830 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 6
+                    "seleccionadas a",
+                    "{C:attention}#2#",
+                },
+            },
+            c_strength={
+                text={
+r 37 2925 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 2926 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 5
+                    "seleccionadas en {C:attention}1",
+                },
+            },
+            c_wheel_of_fortune={
+                text={
+r 37 2958 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 9
+                    "la edición {C:dark_edition}laminada{}, {C:dark_edition}holográfica{} o",
+                    "{C:dark_edition}polícroma{}",
+                    "a un {C:attention}comodín{} al azar",
+                },
+            },
+        },
+        Voucher={
+            v_money_tree={
+                text={
+r 37 3087 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 3088 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 5
+                    "cada ronda a {C:money}#1# ${}",
+                },
+            },
+            v_seed_money={
+                text={
+r 37 3087 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+r 37 3088 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
+l 17
+                    "cada ronda a {C:money}#1# ${}",
+                },
+            },
+        },
         Edition={
             e_mp_phantom={
                 name="Fantasma",
@@ -19,12 +203,18 @@ return {
                 text={
                     "Puede usarse",
 r 37 430 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 8
+l 14
                     "{C:attention}Inmune{} a los debuffs de los jefes",
                 },
             },
         },
         Other={
+            rental={
+                text={
+                    "Pierde {C:money}#1# ${} al",
+                    "final de la ronda",
+                },
+            },
             apocalypse_sticker={
                 name="Sticker Apocalipsis",
                 text={
@@ -135,20 +325,26 @@ l 6
                 text={
                     "Las {C:purple}Ciegas de Jefe{} siempre son {C:red}Ciegas finales{}",
 r 37 2555 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 532
+l 5
                 },
             },
         },
     },
     misc={
+r 35 3843 %20%20%20%20%20%20%20%20 -
+l 531
+            Straight={
+                "5 cartas seguidas (valores consecutivos)",
+            },
+        },
         achievement_names={
             all_legendary="Colección legendaria",
             ante_1="Primeros pasos",
             ante_10="Maestro de antes",
             ante_12="Legendario",
-            ante_15="Ante Imposible",
+            ante_15="Apuesta imposible",
             ante_20="Modo Dios",
-            ante_39="Infinity +1",
+            ante_39="Infinito +1",
             ante_4="Poniéndose serio",
             ante_5="Explorador de antes",
             ante_8="El Jefe",
@@ -159,21 +355,21 @@ l 532
             daily_complete_7="Guerrero semanal",
             daily_streak_30="Leyenda diaria",
             daily_streak_7="Racha semanal",
-            deck_win_c_abandoned="Maestro del mazo Abandonado",
-            deck_win_c_anaglyph="Maestro del mazo Anaglifo",
-            deck_win_c_base="Maestro del mazo Rojo",
-            deck_win_c_black="Maestro del mazo Negro",
-            deck_win_c_blue="Maestro del mazo Azul",
-            deck_win_c_checkered="Maestro del mazo Ajedrezado",
-            deck_win_c_erratic="Maestro del mazo Errático",
-            deck_win_c_ghost="Maestro del mazo Fantasma",
-            deck_win_c_green="Maestro del mazo Verde",
-            deck_win_c_magic="Maestro del mazo Mágico",
-            deck_win_c_nebula="Maestro del mazo Nebulosa",
-            deck_win_c_painted="Maestro del mazo Pintado",
-            deck_win_c_plasma="Maestro del mazo Plasma",
-            deck_win_c_yellow="Maestro del mazo Amarillo",
-            deck_win_c_zodiac="Maestro del mazo Zodiaco",
+            deck_win_c_abandoned="Maestro de la baraja abandonada",
+            deck_win_c_anaglyph="Maestro de la baraja anaglifo",
+            deck_win_c_base="Maestro de la baraja roja",
+            deck_win_c_black="Maestro de la baraja negra",
+            deck_win_c_blue="Maestro de la baraja azul",
+            deck_win_c_checkered="Maestro de la baraja a cuadros",
+            deck_win_c_erratic="Maestro de la baraja errática",
+            deck_win_c_ghost="Maestro de la baraja fantasma",
+            deck_win_c_green="Maestro de la baraja verde",
+            deck_win_c_magic="Maestro de la baraja mágica",
+            deck_win_c_nebula="Maestro de la baraja nébula",
+            deck_win_c_painted="Maestro de la baraja pintada",
+            deck_win_c_plasma="Maestro de la baraja plasmática",
+            deck_win_c_yellow="Maestro de la baraja amarilla",
+            deck_win_c_zodiac="Maestro de la baraja zodiacal",
             discards_100="100 descartes",
             discards_500="500 descartes",
             hands_played_100="100 manos jugadas",
@@ -191,7 +387,7 @@ l 532
             money_500="500 $",
             no_discards_win="Sin descartes",
             no_jokers_win="Sin bromas",
-            perfect_ante="Ante perfecto",
+            perfect_ante="Apuesta inicial perfecta",
             perfectionist="Perfeccionista",
             play_five_of_kind="Cinco iguales",
             play_flush_five="Color cinco",
@@ -206,7 +402,7 @@ l 532
             score_1b="Récord 1B",
             score_1m="Récord 1M",
             secret_custom_run="Creador personalizado",
-            secret_exactly_52="Mazo clásico",
+            secret_exactly_52="Baraja clásica",
             secret_jukebox="DJ",
             secret_lucky_7="7 de la suerte",
             secret_mod_user="Modder",
@@ -259,7 +455,7 @@ l 532
             },
             sc_collection={
                 "La {C:green}Colección{} te permite explorar",
-                "todos los jokers, tarots, planetas y más.",
+                "todos los comodines, tarots, planetas y más.",
                 "¡Más {C:attention}4 nuevas Apuestas Creativas{}!",
                 "{C:attention}Caos{}, {C:attention}Olvido{}, {C:attention}Apocalipsis{},",
                 "¡y {C:red}Trascendencia{} esperan a los valientes!",
@@ -269,7 +465,7 @@ l 532
                 "explorando todas las novedades.",
                 "Puedes repetir este recorrido",
                 "desde {C:attention}Ajustes{} > {C:attention}Novedades{}.",
-                "¡Ahora ve a reventar algunas blinds!",
+                "¡Ahora ve a reventar algunas ciegas!",
             },
             sc_modmenu={
                 "Activa los {C:red}Trucos{} en Jugar >",
@@ -311,9 +507,9 @@ l 532
                 "¡Verás un aviso al desbloquearlos!",
             },
             sc_sub_badge_immunity={
-                "¡Equipa una {C:attention}Insignia de Boss{}!",
+                "¡Equipa una {C:attention}Insignia de jefe{}!",
                 "Tu insignia {C:gold}desactiva{} el efecto",
-                "de ese boss por completo.",
+                "de ese jefe por completo.",
                 "¡Revisa {C:attention}Perfil > Insignias{}!",
             },
             sc_sub_btn_optimizer={
@@ -340,12 +536,12 @@ l 532
             sc_sub_custom_run={
                 "¡El {C:attention}Creador de Partida{}!",
                 "Ajusta manos, descartes, huecos",
-                "de joker, dinero inicial, y más",
+                "de comodín, dinero inicial y más",
                 "con controles. ¡Tus reglas!",
             },
             sc_sub_deck_creator={
-                "¡El {C:attention}Creador de Mazo{}!",
-                "Construye tu propio mazo.",
+                "¡El {C:attention}Creador de barajas{}!",
+                "Construye tu propia baraja.",
                 "Define ítems iniciales, cartas",
                 "prohibidas, tasas ¡y más!",
             },
@@ -389,13 +585,13 @@ l 532
                 "con nombres exactos.",
             },
             sc_sub_opt_joker_order={
-                "{C:attention}Optimización de orden Joker{}:",
-                "analiza permutaciones de jokers",
+                "{C:attention}Optimización del orden{}:",
+                "analiza permutaciones de comodines",
                 "para encontrar el mejor orden.",
             },
             sc_sub_opt_mode={
                 "{C:attention}Modo{}: elige entre",
-                "{C:blue}Máx. Puntaje{}, {C:green}Sobrevivir Blind{},",
+                "{C:blue}Máx. puntuación{}, {C:green}Sobrevivir a la ciega{},",
                 "o {C:attention}Conservar{} manos.",
             },
             sc_sub_opt_outs={
@@ -449,8 +645,8 @@ l 532
                 "frames más suaves. ¡Pruébalo!",
             },
             sc_sub_perf_heavy={
-                "{C:attention}Saltar puntajes pesados{}:",
-                "salta animaciones largas de puntaje",
+                "{C:attention}Saltar puntuaciones largas{}:",
+                "salta animaciones largas de puntuación",
                 "cuando el total es muy grande.",
             },
             sc_sub_perf_particles={
@@ -488,12 +684,12 @@ l 532
                 "La pestaña {C:attention}Colores{} te permite",
                 "cambiar la paleta de tu perfil.",
                 "¡Desbloquea más desde",
-                "la {C:money}Tienda{}!",
+                "la {C:money}Tienda de Balacoins{}!",
             },
             sc_sub_profile_decks={
-                "La pestaña {C:attention}Mazos{} muestra todos",
-                "tus dorsos de mazo. ¡Incluye los",
-                "mazos personalizados que creaste!",
+                "La pestaña {C:attention}Barajas{} muestra todos",
+                "tus dorsos de baraja. ¡Incluye las",
+                "barajas personalizadas que creaste!",
             },
             sc_sub_profile_icon={
                 "La pestaña {C:attention}Icono{} te permite",
@@ -518,8 +714,8 @@ l 532
             },
             sc_sub_quests={
                 "¡Aquí están tus {C:attention}Misiones{}!",
-                "{C:blue}Diarias{}, {C:green}semanales{}, y",
-                "{C:attention}repetibles{}: te dan",
+                "{C:blue}Diarias{}, {C:green}semanales{} y",
+                "{C:attention}repetibles{}: ¡te dan",
                 "{C:money}Balacoins{} y {C:attention}XP{}!",
                 "¡Sigue tus rachas también!",
             },
@@ -558,14 +754,14 @@ l 532
                 "¡Más alto = más rápido!",
             },
             sc_sub_settings_score_speed={
-                "{C:attention}Velocidad del puntaje{}: qué tan",
+                "{C:attention}Velocidad de puntuación{}: qué tan",
                 "rápido sube el contador.",
                 "¡Pon {C:red}Instantáneo{} para saltarlo!",
             },
             sc_sub_settings_toggles={
                 "Estos {C:attention}interruptores{} controlan:",
                 "{C:attention}Trucos{}, {C:attention}Vista Previa{},",
-                "{C:attention}Info Joker{}, {C:attention}Optimizador{},",
+                "{C:attention}Info del Comodín{}, {C:attention}Optimizador{},",
                 "{C:attention}Arrastrar para Selec.{}, {C:attention}Contador FPS{},",
                 "¡{C:attention}Modo Rendimiento{}, y más!",
             },
@@ -599,7 +795,7 @@ l 532
                 "¡Bienvenido a la {C:blue}Taberna{}!",
                 "Este es tu centro principal.",
                 "Descubre las {C:attention}Misiones{}, tu {C:attention}Perfil{},",
-                "la {C:money}Tienda{}, el {C:attention}Creador de Mazo{},",
+                "la {C:money}Tienda{}, el {C:attention}Creador de barajas{},",
                 "¡y la nueva {C:attention}Biblioteca de Seeds{}!",
             },
             sc_sub_tgl_drag={
@@ -618,9 +814,9 @@ l 532
                 "y eventos durante la partida!",
             },
             sc_sub_tgl_joker_info={
-                "{C:attention}Info Joker{}: muestra detalles",
+                "{C:attention}Info del Comodín{}: muestra detalles",
                 "adicionales sobre la contribución",
-                "de cada joker al puntaje.",
+                "de cada comodín al puntuar.",
             },
             sc_sub_tgl_modmenu={
                 "{C:attention}Desactivar los trucos{}: oculta",
@@ -644,11 +840,11 @@ l 532
             },
             sc_sub_tgl_score_preview={
                 "{C:attention}Vista Previa{}: muestra tu",
-                "puntaje estimado antes de",
+                "puntuación estimada antes de",
                 "jugar tu mano. ¡Muy útil!",
             },
             sc_sub_tgl_skip_score={
-                "{C:attention}Saltar Animación de Puntaje{}:",
+                "{C:attention}Saltar animación de puntuación{}:",
                 "salta la animación del contador",
                 "para jugar más rápido.",
             },
@@ -656,7 +852,7 @@ l 532
                 "¡La {C:blue}Taberna{} es tu centro!",
                 "Dentro encontrarás {C:attention}Misiones{},",
                 "tu {C:attention}Perfil{}, la {C:money}Tienda{},",
-                "el {C:attention}Creador de Mazo{}, y",
+                "el {C:attention}Creador de barajas{} y",
                 "¡la {C:attention}Biblioteca de Seeds{}!",
             },
             sc_welcome={

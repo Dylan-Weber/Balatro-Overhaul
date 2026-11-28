@@ -11,7 +11,7 @@ priority = 0
 [patches.regex]
 id = "auto.game.001"
 target = "game.lua"
-pattern = '''^(?<pre>)[\t ]*--Load the settings file\n[\t ]*local settings = get_compressed\('settings\.jkr'\)\n[\t ]*local settings_ver = nil\n(?<post>)'''
+pattern = '''^(?<pre>)[\t ]*--Load the settings file\n[\t ]*local settings = get_compressed\('settings\.jkr'\)\n(?<settingsmods>(?:[^\n]*\n){0,12}?)[\t ]*local settings_ver = nil\n(?<post>)'''
 position = "at"
 payload = '''
 ${pre}    --Create the event manager for the game
@@ -24,7 +24,7 @@ l 19
     loader:start(2)
     Game.load_all_files(self)
 
-    local settings, settings_ver = G.FILES['settings.jkr'], nil
+    local settings, settings_ver = G.FILES['settings.jkr'], nil ${settingsmods}
 ${post}'''
 times = 1
 
@@ -4061,7 +4061,7 @@ payload = '''
 ${pre}    if self.OVERLAY_TUTORIAL and self.OVERLAY_TUTORIAL.REMOVED then self.OVERLAY_TUTORIAL = nil end
     local under = self.OVERLAY_TUTORIAL and true or false
 r 22 333 %20%20%20%20 -
-l 83
+l 84
         v.under_overlay = under
     end
 
@@ -4116,8 +4116,9 @@ times = 1
 [[patches]]
 [patches.regex]
 id = "auto.game.107"
+requires = ["auto.game.106"]
 target = "game.lua"
-pattern = '''^(?<pre>)(?<post>[\t ]*end\n[\t ]*\n[\t ]*for k, v in pairs\(self\.I\.UIBOX\) do\n)'''
+pattern = '''^(?<pre>[\t ]*if not _skip_draw then\n[\t ]*if \(not v\.parent and v ~= self\.CONTROLLER\.dragging\.target and v ~= self\.CONTROLLER\.focused\.target\) then\n(?:[^\n]*\n){0,12}?[\t ]*love\.graphics\.pop\(\)\n[\t ]*end\n)(?<post>)'''
 position = "at"
 payload = '''
 ${pre}            end

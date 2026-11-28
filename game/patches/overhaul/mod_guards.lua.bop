@@ -139,7 +139,7 @@ function M.install(Hooks)
             if r[1] ~= false and not c.REMOVED then
                 c.bo_buy_queued = true
 r 3 617 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 185
+l 193
                     c.bo_buy_queued = nil
                     return true
                 end}))
@@ -217,6 +217,14 @@ l 185
         return Hooks.unpack(r)
     end end, {id = "overhaul.mod_guards.state_atlas"})
     pcall(M.state_atlas, G)
+
+    Hooks.wrap("Event", "handle", function(orig) return function(self, results, ...)
+        if type(self) == "table" and self.removed == true and type(results) == "table" then
+            results.blocking, results.completed, results.time_done, results.pause_skip = false, true, true, false
+            return
+        end
+        return orig(self, results, ...)
+    end end, {id = "overhaul.mod_guards.cleared_event"})
 
     Hooks.wrap("Controller", "L_cursor_press", function(orig) return function(self, ...)
         local r = Hooks.pack(orig(self, ...))

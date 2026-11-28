@@ -62,9 +62,9 @@ local LOC = {
     ["(right)"] = "(droite)", ["(left)"] = "(gauche)", ["(sides)"] = "(côtés)", ["(all)"] = "(tous)", ["Gives more"] = "Donne plus",
   },
   es = {
-    ["Retrigger a Joker"] = "Reactivar un joker", ["A Joker gives more"] = "Un joker da más", ["A Joker gains Mult"] = "Un joker gana multi",
-    ["A Joker gains Chips"] = "Un joker gana fichas", ["A Joker gains XMult"] = "Un joker gana XMulti",
-    ["Joker to the right"] = "Joker de la derecha", ["Joker to the left"] = "Joker de la izquierda", ["Both neighbours"] = "Los dos vecinos", ["Every other Joker"] = "Todos los demás jokers",
+    ["Retrigger a Joker"] = "Reactivar un comodín", ["A Joker gives more"] = "Un comodín da más", ["A Joker gains Mult"] = "Un comodín gana multi",
+    ["A Joker gains Chips"] = "Un comodín gana fichas", ["A Joker gains XMult"] = "Un comodín gana XMulti",
+    ["Joker to the right"] = "Comodín de la derecha", ["Joker to the left"] = "Comodín de la izquierda", ["Both neighbours"] = "Los dos vecinos", ["Every other Joker"] = "Todos los demás comodines",
     ["(right)"] = "(derecha)", ["(left)"] = "(izquierda)", ["(sides)"] = "(lados)", ["(all)"] = "(todos)", ["Gives more"] = "Da más",
   },
 }

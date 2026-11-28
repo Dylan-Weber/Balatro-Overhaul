@@ -62,7 +62,7 @@ X.LOC = {
     ["Floating soul"] = "Alma flotante", ["Remove"] = "Quitar", ["Sound"] = "Sonido", ["Listen"] = "Escuchar",
     ["WHICH SOUND?"] = "¿QUÉ SONIDO?", ["No sound"] = "Sin sonido", ["Pick a file"] = "Elegir un archivo", ["Your sound"] = "Tu sonido",
     ["The soul floats above the card like on Legendary Jokers. The sound plays when the Joker triggers."] =
-      "El alma flota sobre la carta como en los Jokers legendarios. El sonido suena cuando el Joker se activa.",
+      "El alma flota sobre la carta como en los comodines legendarios. El sonido suena cuando el comodín se activa.",
     ["Your own sounds: .ogg, .wav or .mp3, 3 seconds and 64 KB at most, in forge/import."] =
       "Tus propios sonidos: .ogg, .wav o .mp3, 3 segundos y 64 KB como máximo, en forge/import.",
     ["%s is too long (3 seconds at most)."] = "%s es demasiado largo (3 segundos como máximo).", ["%s is too big (64 KB at most)."] = "%s es demasiado grande (64 KB como máximo).",

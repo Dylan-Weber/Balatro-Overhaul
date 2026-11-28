@@ -1000,7 +1000,7 @@ ProgressEvents.register_loc{
     ["Reroll the shop #1# times"] = "Renueva la tienda #1# veces",
     ["Rival Breaker"] = "Rompe-rivales",
     ["Rival of the Table"] = "Rival de la mesa",
-    ["Save a deck in the Deck Creator"] = "Guarda una baraja en el Creador de Mazos",
+    ["Save a deck in the Deck Creator"] = "Guarda una baraja en el Creador de barajas",
     ["Score #1# in one hand"] = "Consigue #1# en una mano",
     ["Score #2# or more in one hand"] = "Consigue #2# o más en una mano",
     ["Score #2# or more in one hand, #1# times"] = "Consigue #2# o más en una mano, #1# veces",

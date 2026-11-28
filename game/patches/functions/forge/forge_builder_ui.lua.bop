@@ -456,7 +456,7 @@ function B.card_node(scale)
   card.forge_preview = true
 r 7 1460 %20%20 -
 r 5 219 %20%20 -
-l 1839
+l 1948
   B.preview_card = card
   return area_for(w, h, card)
 end
@@ -2079,6 +2079,8 @@ local function box_def(st, w)
     local function caret()
       nodes[#nodes + 1] = {n = G.UIT.C, config = {align = "cm", minw = 0.04, minh = lh * 0.9, colour = G.C.UI.TEXT_DARK, id = "forge_caret"}, nodes = {}}
     end
+    local s1, s2 = B.text_sel(st)
+    local function in_sel(i) return s1 ~= nil and i >= s1 and i <= s2 end
     local k = 1
     while k <= #l do
       if focused and li == cursor_line and st.cur == start + k - 1 then caret() end
@@ -2087,12 +2089,13 @@ local function box_def(st, w)
       local buf = {first.x.ch}
       local j = k + 1
       local is_sp = first.x.ch == " "
-      while j <= #l and l[j].x.c == c and (l[j].x.ch == " ") == is_sp and not (focused and li == cursor_line and st.cur == start + j - 1) do
+      local picked = in_sel(first.i)
+      while j <= #l and l[j].x.c == c and (l[j].x.ch == " ") == is_sp and in_sel(l[j].i) == picked and not (focused and li == cursor_line and st.cur == start + j - 1) do
         buf[#buf + 1] = l[j].x.ch
         j = j + 1
       end
       local t = table.concat(buf)
-      nodes[#nodes + 1] = {n = G.UIT.C, config = {align = "cm", padding = 0, button = not is_sp and "forge_b_word" or nil, ref_table = {i = first.i}, colour = G.C.CLEAR, id = "forge_run_" .. first.i}, nodes = {
+      nodes[#nodes + 1] = {n = G.UIT.C, config = {align = "cm", padding = 0, button = not is_sp and "forge_b_word" or nil, ref_table = {i = first.i}, colour = picked and B.SEL_COLOUR or G.C.CLEAR, id = "forge_run_" .. first.i}, nodes = {
         {n = G.UIT.T, config = {text = t, scale = sc, colour = text_colour(c)}},
       }}
       k = j
@@ -2205,9 +2208,81 @@ function B.text_focus(on)
   if B.text_active() then B.text_redraw() end
 end
 
+B.SEL_COLOUR = {0.55, 0.72, 1, 0.55}
+
+function B.text_sel(st)
+  if not (st and st.sel and st.sel ~= st.cur) then return nil end
+  local a, b = math.min(st.sel, st.cur), math.max(st.sel, st.cur)
+  return a + 1, b
+end
+
+function B.text_sel_string(st)
+  local i, j = B.text_sel(st)
+  if not i then return nil end
+  local out = {}
+  for k = i, j do out[#out + 1] = st.chars[k] and st.chars[k].ch or "" end
+  return table.concat(out)
+end
+
+function B.text_cut_sel(st)
+  local i, j = B.text_sel(st)
+  st.sel = nil
+  if not i then return false end
+  for _ = i, j do table.remove(st.chars, i) end
+  st.cur = i - 1
+  return true
+end
+
+function B.text_paint_sel(st)
+  local i, j = B.text_sel(st)
+  if not i then return false end
+  for k = i, j do
+    local x = st.chars[k]
+    if x and x.ch ~= "\n" then x.c = st.brush end
+  end
+  return true
+end
+
+local function mod_down(...)
+  local kb = love.keyboard
+  return kb and kb.isDown and kb.isDown(...) or false
+end
+
+local function run_index(node)
+  local id = node and node.config and node.config.id
+  return type(id) == "string" and tonumber(id:match("^forge_run_(%d+)$")) or nil
+end
+
+function B.text_drag(C)
+  local st = B.state.text
+  if not (st and st.chars) then B._drag_from = nil return end
+  if C.is_cursor_down then
+    local from = B._drag_from or run_index(C.cursor_down and C.cursor_down.target)
+    if not from then return end
+    B._drag_from = from
+    local to = run_index(C.hovering and C.hovering.target)
+    if not to or to == from then return end
+    local fa, fb = DE.word_at(st.chars, from)
+    local ta, tb = DE.word_at(st.chars, to)
+    if not (fa and ta) then return end
+    local sel, cur
+    if to > from then sel, cur = fa - 1, tb else sel, cur = fb, ta - 1 end
+    if st.sel ~= sel or st.cur ~= cur then
+      st.sel, st.cur = sel, cur
+      B._dragging = true
+      B.text_redraw()
+    end
+  elseif B._drag_from then
+    if B._dragging then B._drag_selected = true end
+    B._drag_from, B._dragging = nil, nil
+    G.E_MANAGER:add_event(Event({blockable = false, blocking = false, trigger = "after", delay = 0.1, func = function() B._drag_selected = nil return true end}))
+  end
+end
+
 function B.text_insert(t)
   local st = B.state.text
   if not (st and st.chars) then return end
+  B.text_cut_sel(st)
   for _, ch in ipairs(DE.utf8(t)) do
     if ch == "\r" then ch = "\n" end
     if ch ~= "{" and ch ~= "}" and (ch == "\n" or ch:byte(1) >= 32) then
@@ -2230,14 +2305,38 @@ function B.text_insert(t)
   B.text_redraw()
 end
 
+local MOVE_KEYS = {left = true, right = true, up = true, down = true, home = true, ["end"] = true}
+
 function B.text_key(key)
   local st = B.state.text
   if not (st and st.chars) then return end
+  local ctrl = mod_down("lctrl", "rctrl", "lgui", "rgui")
+  if ctrl and (key == "a" or key == "c" or key == "x" or key == "v") then
+    if key == "a" then
+      st.sel, st.cur = 0, #st.chars
+    elseif key == "c" or key == "x" then
+      local t = B.text_sel_string(st)
+      if t and love.system and love.system.setClipboardText then pcall(love.system.setClipboardText, t) end
+      if key == "x" then B.text_cut_sel(st) end
+    else
+      local ok, t = pcall(love.system.getClipboardText)
+      if ok and type(t) == "string" and t ~= "" then B.text_insert(t) return end
+    end
+    B.text_redraw()
+    return
+  end
+  if MOVE_KEYS[key] then
+    if mod_down("lshift", "rshift") then
+      st.sel = st.sel or st.cur
+    else
+      st.sel = nil
+    end
+  end
   local n = #st.chars
   if key == "backspace" then
-    if st.cur > 0 then table.remove(st.chars, st.cur); st.cur = st.cur - 1 end
+    if not B.text_cut_sel(st) and st.cur > 0 then table.remove(st.chars, st.cur); st.cur = st.cur - 1 end
   elseif key == "delete" then
-    if st.cur < n then table.remove(st.chars, st.cur + 1) end
+    if not B.text_cut_sel(st) and st.cur < n then table.remove(st.chars, st.cur + 1) end
   elseif key == "return" then
     B.text_insert("\n")
     return
@@ -2294,12 +2393,34 @@ do
     B._text_was_focused = f
     return ...
   end
+  local EDIT_KEYS = {backspace = true, delete = true, left = true, right = true, up = true, down = true, home = true, ["end"] = true,
+    ["return"] = true, enter = true, kpenter = true}
+  Hooks.wrap("Controller", "key_press", function(orig) return function(self, key, ...)
+    local combo = (key == "a" or key == "c" or key == "x" or key == "v") and mod_down("lctrl", "rctrl", "lgui", "rgui")
+    if (EDIT_KEYS[key] or combo) and self.text_input_hook == B.TEXT_HOOK and B.text_active() then
+      B.text_key((key == "enter" or key == "kpenter") and "return" or key)
+      return
+    end
+    return orig(self, key, ...)
+  end end, {id = "forge.text.keypress"})
   Hooks.wrap("Controller", "update", function(orig) return function(self, ...)
     if self.text_input_hook == B.TEXT_HOOK and not B.text_active() then
 r 17 775 %20%20%20%20%20%20 -
-l 1084
+l 1096
       if UIK.touch() and love.keyboard and love.keyboard.setTextInput then pcall(love.keyboard.setTextInput, false) end
     end
+    local kb = love.keyboard
+    if kb and kb.setKeyRepeat then
+      local on = self.text_input_hook == B.TEXT_HOOK
+      if on and B._key_repeat == nil then
+        B._key_repeat = kb.hasKeyRepeat and kb.hasKeyRepeat() or false
+        kb.setKeyRepeat(true)
+      elseif not on and B._key_repeat ~= nil then
+        kb.setKeyRepeat(B._key_repeat)
+        B._key_repeat = nil
+      end
+    end
+    if B.state.text then pcall(B.text_drag, self) end
     return B.text_after_update(orig(self, ...))
   end end, {id = "forge.text.unhook"})
 end
@@ -3426,7 +3547,7 @@ G.FUNCS.forge_try_back = function(e)
     if love.timer.getTime() - left > 60 then return true end
     if not (G.STATE == G.STATES.MENU and G.STAGE == G.STAGES.MAIN_MENU and G.MAIN_MENU_UI) then return false end
 r 32 1825 %20%20%20%20 -
-l 188
+l 192
     B.edit(id)
     JokerForge.ui.open("builder")
     return true
@@ -3456,6 +3577,7 @@ G.FUNCS.forge_b_brush = function(e)
   else
     st.picking = nil
     st.brush = c ~= "plain" and DE.NAMES[c] and c or nil
+    B.text_paint_sel(st)
   end
   refresh()
   B.text_focus(true)
@@ -3466,6 +3588,7 @@ G.FUNCS.forge_b_rgb_use = function()
   if not st then return end
   st.brush = DE.custom(st.rgb.r, st.rgb.g, st.rgb.b)
   st.picking = nil
+  B.text_paint_sel(st)
   refresh()
   B.text_focus(true)
 end
@@ -3473,7 +3596,9 @@ end
 G.FUNCS.forge_b_word = function(e)
   local st = B.state.text
   local i = ref(e).i
+  if B._drag_selected then B._drag_selected = nil return end
   if not (st and st.chars and i and st.chars[i]) then return end
+  st.sel = nil
   local a, b = DE.word_at(st.chars, i)
   if a then
     local same = true
@@ -3571,18 +3696,18 @@ local function register_strings()
       ["Mult"] = "Multi", ["Chips"] = "Fichas", ["Money"] = "Dinero", ["Attention"] = "Atención", ["Green"] = "Verde", ["Purple"] = "Morado", ["Tarot"] = "Tarot",
       ["Planet"] = "Planeta", ["Spectral"] = "Espectral", ["Enhanced"] = "Mejorada", ["Legendary"] = "Legendario", ["Edition"] = "Edición", ["Negative"] = "Negativo",
       ["Hearts"] = "Corazones", ["Diamonds"] = "Diamantes", ["Spades"] = "Picas", ["Clubs"] = "Tréboles", ["Grey"] = "Gris",
-      ["No rules. Press + New to add one."] = "Sin reglas. Pulsa + Nueva para añadir una.", ["Effects"] = "Efectos", ["Show every setting"] = "Mostrar todos los ajustes", ["Jokers use every setting"] = "Los jokers usan todos los ajustes", ["SAVE YOUR CHANGES?"] = "¿GUARDAR LOS CAMBIOS?", ["This card has changes that are not saved yet."] = "Esta carta tiene cambios sin guardar.", ["KEEP EDITING"] = "SEGUIR EDITANDO", ["DON'T SAVE"] = "DESCARTAR", ["Rule"] = "Regla", ["+ New"] = "+ Nueva", ["Copy"] = "Copiar", ["Remove"] = "Quitar",
+      ["No rules. Press + New to add one."] = "Sin reglas. Pulsa + Nueva para añadir una.", ["Effects"] = "Efectos", ["Show every setting"] = "Mostrar todos los ajustes", ["Jokers use every setting"] = "Los comodines usan todos los ajustes", ["SAVE YOUR CHANGES?"] = "¿GUARDAR LOS CAMBIOS?", ["This card has changes that are not saved yet."] = "Esta carta tiene cambios sin guardar.", ["KEEP EDITING"] = "SEGUIR EDITANDO", ["DON'T SAVE"] = "DESCARTAR", ["Rule"] = "Regla", ["+ New"] = "+ Nueva", ["Copy"] = "Copiar", ["Remove"] = "Quitar",
       ["Game art"] = "Imagen", ["Draw it"] = "Dibujar", ["PICK ITS ART"] = "ELIGE SU IMAGEN", ["Blind type"] = "Tipo de ciega", ["Cards in deck"] = "Cartas en la baraja", ["Cards in hand"] = "Cartas en la mano",
       ["Consumables"] = "Consumibles", ["Hand level"] = "Nivel de la mano", ["Round"] = "Ronda", ["Destroy the card"] = "Destruir la carta", ["Add a card to the deck"] = "Añadir una carta a la baraja",
       ["Gains sell value"] = "Gana valor de venta", ["Random card"] = "Carta al azar", ["Random Tag"] = "Etiqueta al azar",
       ["Variables"] = "Variables", ["Variable"] = "Variable", ["VARIABLES"] = "VARIABLES", ["Change a variable"] = "Cambiar una variable", ["Set a variable"] = "Fijar una variable", ["+Chips for each point"] = "+Fichas por punto", ["+Mult for each point"] = "+multi por punto",
-      ["Values this joker remembers: a number, or a suit, rank, hand, edition, enhancement or seal. A rule can change one or check it, and a number can give Chips or Mult for each point."] = "Valores que este joker recuerda: un número, o un palo, un valor, una mano, una edición, una mejora o un sello. Una regla puede cambiar uno o comprobarlo, y un número puede dar Fichas o multi por cada punto.",
+      ["Values this joker remembers: a number, or a suit, rank, hand, edition, enhancement or seal. A rule can change one or check it, and a number can give Chips or Mult for each point."] = "Valores que este comodín recuerda: un número, o un palo, un valor, una mano, una edición, una mejora o un sello. Una regla puede cambiar uno o comprobarlo, y un número puede dar Fichas o multi por cada punto.",
       ["Starts at %s"] = "Empieza en %s", ["+ Add a variable"] = "+ Añadir variable", ["WHICH VARIABLE?"] = "¿QUÉ VARIABLE?", ["Count"] = "Cuenta", ["Add to %s"] = "Sumar a %s", ["Set %s to"] = "Poner %s en", ["Chips for each %s"] = "Fichas por cada %s", ["Mult for each %s"] = "multi por cada %s",
       ["WHAT ARE YOU MAKING?"] = "¿QUÉ VAS A CREAR?", ["MAKE A %s"] = "CREAR: %s", ["Blank"] = "En blanco", ["Another kind"] = "Otro tipo", ["Or start from a game card:"] = "O empieza desde una carta del juego:",
       ["Draw its pack art"] = "Dibujar su sobre",
       ["Page %d of %d"] = "Página %d de %d", ["Draw its art"] = "Dibujarlo", ["Draw a face card:"] = "Dibujar una figura:", ["Simple"] = "Simple", ["Advanced"] = "Avanzado",
       ["Poker hand"] = "Mano de póker", ["Suit"] = "Palo", ["Rank"] = "Valor", ["Enhancement"] = "Mejora", ["Seal"] = "Sello", ["Edition"] = "Edición", ["Cards played"] = "Cartas jugadas", ["Money"] = "Dinero", ["Hands left"] = "Manos restantes", ["Discards left"] = "Descartes restantes",
-      ["First hand"] = "Primera mano", ["Last hand"] = "Última mano", ["Ante"] = "Apuesta", ["Jokers"] = "Jokers", ["Boss blind"] = "Ciega jefe", ["Chance"] = "Probabilidad",
+      ["First hand"] = "Primera mano", ["Last hand"] = "Última mano", ["Ante"] = "Apuesta", ["Comodines"] = "Jokers", ["Boss blind"] = "Ciega jefe", ["Chance"] = "Probabilidad",
       ["+Chips"] = "+Fichas", ["+Mult"] = "+multi", ["XMult"] = "Xmulti", ["Retrigger"] = "Reactivar", ["Gains Chips"] = "Gana Fichas", ["Gains Mult"] = "Gana multi", ["Gains XMult"] = "Gana Xmulti", ["Create a card"] = "Crear una carta",
       ["Level up the hand"] = "Subir la mano", ["Change the card"] = "Cambiar la carta", ["+Hands"] = "+Manos", ["+Discards"] = "+Descartes", ["Destroys itself"] = "Se destruye",
       ["When"] = "Cuando", ["only if"] = "solo si", ["and"] = "y", ["give"] = "da", ["then"] = "entonces", ["otherwise"] = "si no", ["Otherwise"] = "Si no", ["+ Otherwise"] = "+ Si no", ["NOT:"] = "NO:", ["FLIP TO NOT"] = "INVERTIR: NO", ["FLIP TO IF"] = "INVERTIR: SÍ", ["OTHERWISE, WHAT DOES IT GIVE?"] = "SI NO, ¿QUÉ DA?", ["+ Only if"] = "+ Solo si", ["+ Give more"] = "+ Dar más", ["+ With a chance"] = "+ Con probabilidad",

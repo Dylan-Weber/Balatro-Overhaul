@@ -472,8 +472,8 @@ mod_loc_register{
   es = {
     ["Showcase"] = "Vitrina", ["Your profile card"] = "Tu tarjeta de perfil", ["Title"] = "Título", ["No title"] = "Sin título",
     ["Empty"] = "Vacío", ["CHANGE"] = "CAMBIAR", ["PICKED"] = "ELEGIDO", ["REMOVE"] = "QUITAR", ["PICK A JOKER"] = "ELIGE UN COMODÍN",
-    ["Jokers"] = "Comodines", ["No showcase"] = "Sin vitrina", ["Your opponent sees it in the MP lobby."] = "Tu rival la ve en la sala MP.", ["No jokers discovered yet."] = "Aún no has descubierto jokers.",
-    ["Discover jokers in your runs to pick them here."] = "Descubre jokers en tus partidas para elegirlos aquí.",
+    ["Jokers"] = "Comodines", ["No showcase"] = "Sin vitrina", ["Your opponent sees it in the MP lobby."] = "Tu rival la ve en la sala MP.", ["No jokers discovered yet."] = "Aún no has descubierto comodines.",
+    ["Discover jokers in your runs to pick them here."] = "Descubre comodines en tus partidas para elegirlos aquí.",
   },
 }
 

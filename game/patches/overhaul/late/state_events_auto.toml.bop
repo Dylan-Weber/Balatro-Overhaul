@@ -1256,7 +1256,7 @@ ${pre}            local win_ante = G.GAME.win_ante
                 end
             else
 r 15 111 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 136
+l 147
                     game_won = true
                     G.GAME.won = true
                 end
@@ -1393,4 +1393,15 @@ payload = '''
 ${pre}        if (not G.GAME.seeded and not G.GAME.challenge) or G.GAME.daily then
 ${post}'''
 optional = true
+
+[[patches]]
+[patches.regex]
+id = "auto.state_events.discard_count"
+target = "functions/state_events.lua"
+pattern = '''^(?<pre>)(?<post>[\t ]*for i=1, highlighted_count do\n[\t ]*G\.hand\.highlighted\[i\]:calculate_seal\(\{discard = true\}\)\n)'''
+position = "at"
+payload = '''
+${pre}        highlighted_count = math.min(highlighted_count, #G.hand.highlighted)
+${post}'''
+times = 1
 end

@@ -650,8 +650,8 @@ local function register()
       ["A bit weak"] = "Un peu faible", ["Very strong"] = "Très fort", ["Nicely balanced"] = "Bien équilibré", ["Most cost $%d"] = "La plupart coûtent %d $", ["Most cost $%d to $%d"] = "La plupart coûtent de %d à %d $",
     },
     es = {
-      ["New"] = "Nuevo", ["Levels up {C:attention}%s{}"] = "Sube {C:attention}%s{} un nivel", ["{C:mult}+%s{} Mult and {C:chips}+%s{} Chips per level"] = "{C:mult}+%s{} multi y {C:chips}+%s{} Fichas por nivel",
-      ["{C:chips}+%s{} Chips"] = "{C:chips}+%s{} Fichas", ["{C:mult}+%s{} Mult"] = "{C:mult}+%s{} multi", ["{X:mult,C:white}X%s{} Mult"] = "{X:mult,C:white}X%s{} multi",
+      ["New"] = "Nuevo", ["Levels up {C:attention}%s{}"] = "Sube {C:attention}%s{} un nivel", ["{C:mult}+%s{} Mult and {C:chips}+%s{} Chips per level"] = "{C:mult}+%s{} multi y {C:chips}+%s{} fichas por nivel",
+      ["{C:chips}+%s{} Chips"] = "{C:chips}+%s{} fichas", ["{C:mult}+%s{} Mult"] = "{C:mult}+%s{} multi", ["{X:mult,C:white}X%s{} Mult"] = "{X:mult,C:white}X%s{} multi",
       ["{X:mult,C:white}X%s{} Mult while this card stays in hand"] = "{X:mult,C:white}X%s{} multi mientras siga en la mano", ["{C:green}1 in %d{} chance to break"] = "{C:green}1 de %d{} probabilidades de romperse",
       ["{C:dark_edition}+1{} Joker slot"] = "{C:dark_edition}+1{} espacio de comodín", ["Choose {C:attention}%d{} of up to {C:attention}%d{} %s cards"] = "Elige {C:attention}%d{} de hasta {C:attention}%d{} cartas (%s)", ["Only {C:attention}your own{} creations"] = "Solo {C:attention}tus{} creaciones", ["Every card is {C:dark_edition}%s{}"] = "Cada carta es {C:dark_edition}%s{}",
       ["Face cards of {C:attention}%s{}"] = "Figuras de {C:attention}%s{}", ["Size {C:red}X%s{}, reward {C:money}$%d{}"] = "Tamaño {C:red}X%s{}, premio {C:money}$%d{}", ["Pick up to {C:attention}%d{} cards"] = "Elige hasta {C:attention}%d{} cartas",

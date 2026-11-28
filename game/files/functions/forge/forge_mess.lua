@@ -213,7 +213,7 @@ return function(R)
   if mod_loc_register then
     mod_loc_register{
       fr = {["Blind score x"] = "Score de la Blinde x", ["Set the Blind score"] = "Fixer le score de la Blinde", ["Change the ante"] = "Changer la mise", ["Level down the hand"] = "Baisser le niveau de la main", ["Level up a random hand"] = "Monter une main au hasard", ["Level up the most played hand"] = "Monter la main la plus jouée", ["Free rerolls"] = "Relances gratuites"},
-      es = {["Blind score x"] = "Puntaje de la ciega x", ["Set the Blind score"] = "Fijar el puntaje de la ciega", ["Change the ante"] = "Cambiar la apuesta", ["Level down the hand"] = "Bajar de nivel la mano", ["Level up a random hand"] = "Subir una mano al azar", ["Level up the most played hand"] = "Subir la mano más jugada", ["Free rerolls"] = "Renovaciones gratis"},
+      es = {["Blind score x"] = "Puntuación de la ciega x", ["Set the Blind score"] = "Fijar la puntuación de la ciega", ["Change the ante"] = "Cambiar la apuesta", ["Level down the hand"] = "Bajar de nivel la mano", ["Level up a random hand"] = "Subir una mano al azar", ["Level up the most played hand"] = "Subir la mano más jugada", ["Free rerolls"] = "Renovaciones gratis"},
     }
   end
 

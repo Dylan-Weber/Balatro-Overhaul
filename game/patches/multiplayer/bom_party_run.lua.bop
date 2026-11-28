@@ -482,7 +482,7 @@ function R.ensure_registered()
             G.P_BLINDS[key] = {
                 key = key, name = key, loc_name = R.NAME[k], dollars = 5, mult = 1, boss = {min = 1, max = 10}, blind_types = {"boss"},
                 boss_colour = own and own.colour and HEX(own.colour) or art.boss_colour or G.C.RED, atlas = own and own.atlas or art.atlas or "blind_chips", pos = own and own.pos or art.pos or {x = 0, y = 0},
-                discovered = true, order = 1001, no_collection = true, debuff = {}, loc_debuff_text = R.HUD_DESC[k], in_pool = function() return false end,
+                discovered = true, order = 1001, no_collection = true, debuff = {}, loc_debuff_text = table.concat(R.HUD_DESC[k] or {}, " "), in_pool = function() return false end,
             }
         end
         pcall(function()

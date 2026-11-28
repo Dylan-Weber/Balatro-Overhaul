@@ -407,7 +407,7 @@ function AchievementManager.unlock_achievement(achievement_id)
         end
     end
 
-    if UNLOCK_QUEUE and type(UNLOCK_QUEUE) == "table" then
+    if UNLOCK_QUEUE and type(UNLOCK_QUEUE) == "table" and not AchievementManager._quiet then
         table.insert(UNLOCK_QUEUE, achievement_id)
     end
 
@@ -1384,7 +1384,7 @@ function AchievementManager.check_periodic()
         end
 
 r 3 4751 %20%20%20%20%20%20%20%20 -
-l 278
+l 361
             local enhancements = {}
             local gold_count, steel_count, glass_count = 0, 0, 0
             for _, c in ipairs(G.playing_cards) do
@@ -1486,10 +1486,93 @@ end
 
 AchievementManager.SCORE_IDS = {"score_10k", "score_100k", "score_1m", "score_10m", "score_100m", "score_1b"}
 
+AchievementManager.VANILLA_COMPLETE = {ante_1 = 1, ante_4 = 4, ante_8 = 8, ante_12 = 12}
+AchievementManager.VANILLA_REACH = {"ante_5", "ante_10", "ante_15", "ante_20", "ante_25", "ante_30", "ante_39"}
+AchievementManager.VANILLA_HANDS = {
+    play_flush_five = "FlushFive", play_flush_house = "FlushHouse", play_five_of_kind = "FiveofaKind", play_straight_flush = "StraightFlush",
+    play_full_house = "FullHouse", play_full_house_25 = "FullHouse", play_pair_100 = "Pair", play_two_pair_50 = "TwoPair",
+    play_three_kind_50 = "ThreeofaKind", play_four_kind_25 = "FourofaKind", play_straight_25 = "Straight", play_flush_25 = "Flush",
+}
+AchievementManager.VANILLA_CAREER = {
+    c_hands_played = {"hands_played_100", "hands_played_500", "hands_played_1000", "hands_played_5000", "hands_played_10000"},
+    c_jokers_sold = {"sell_jokers_50", "jokers_sold_200"},
+    c_cards_discarded = {"discards_100", "discards_500"},
+    c_tarot_reading_used = {"tarots_50", "tarots_200"},
+    c_planetarium_used = {"planets_50", "planets_200"},
+    c_vouchers_bought = {"vouchers_used"},
+    c_shop_rerolls = {"rerolls_50", "rerolls_200"},
+    c_shop_dollars_spent = {"big_spender"},
+}
+AchievementManager.STAKE_IDS = {"stake_white", "stake_red", "stake_green", "stake_black", "stake_blue", "stake_purple", "stake_orange", "stake_gold",
+    "stake_chaos", "stake_apocalypse", "stake_oblivion", "stake_transcendent"}
+
+local function profile_num(v)
+    local f = rawget(_G, "progression_number")
+    local n = type(v) == "number" and v or (f and f(v)) or tonumber(v)
+    if type(n) ~= "number" or n ~= n then return 0 end
+    return n
+end
+
+function AchievementManager.sync_vanilla_profile(p)
+    local AM = AchievementManager
+    local up = AM.update_progress
+    local cs = type(p.career_stats) == "table" and p.career_stats or {}
+    local hs = type(p.high_scores) == "table" and p.high_scores or {}
+    local function high(k) return type(hs[k]) == "table" and profile_num(hs[k].amt) or 0 end
+    local wins, losses = profile_num(cs.c_wins), profile_num(cs.c_losses)
+    local furthest = high("furthest_ante")
+    local completed = math.max(furthest - 1, wins > 0 and 8 or 0)
+    for id, _ in pairs(AM.VANILLA_COMPLETE) do up(id, completed) end
+    for _, id in ipairs(AM.VANILLA_REACH) do up(id, furthest) end
+    for _, id in ipairs({"first_win", "wins_10", "wins_50", "wins_100"}) do up(id, wins) end
+    for _, id in ipairs({"runs_started", "runs_500"}) do up(id, wins + losses) end
+    local beaten = math.max(0, profile_num(cs.c_rounds) - losses)
+    for _, id in ipairs({"blinds_beaten_100", "blinds_beaten_500", "blinds_beaten_1000"}) do up(id, beaten) end
+    local best = high("hand")
+    for _, id in ipairs({"score_10k", "score_100k", "score_1m", "score_10m", "score_100m", "score_1b"}) do up(id, best) end
+    local money = high("most_money")
+    for _, id in ipairs({"money_100", "money_500", "money_1000", "money_2000", "money_5000"}) do up(id, money) end
+    up("win_streak_5", high("win_streak"))
+    for stat, ids in pairs(AM.VANILLA_CAREER) do
+        local n = profile_num(cs[stat])
+        for _, id in ipairs(ids) do up(id, n) end
+    end
+    local hu = type(p.hand_usage) == "table" and p.hand_usage or {}
+    for id, key in pairs(AM.VANILLA_HANDS) do
+        local h = hu[key]
+        up(id, type(h) == "table" and profile_num(h.count) or 0)
+    end
+    local stake_won = {}
+    for key, u in pairs(type(p.deck_usage) == "table" and p.deck_usage or {}) do
+        local any = false
+        for stake, n in pairs(type(u) == "table" and type(u.wins) == "table" and u.wins or {}) do
+            if profile_num(n) > 0 then
+                any = true
+                stake_won[tonumber(stake) or 0] = true
+            end
+        end
+        if any and AM.achievements["deck_win_" .. tostring(key)] then up("deck_win_" .. key, 1) end
+    end
+    for i, id in ipairs(AM.STAKE_IDS) do if stake_won[i] then up(id, 1) end end
+    local creative = 0
+    for i = 9, 12 do if stake_won[i] then creative = creative + 1 end end
+    for _, id in ipairs({"creative_first", "creative_3_stakes", "creative_all_stakes"}) do up(id, creative) end
+    local done = 0
+    local cp = type(p.challenge_progress) == "table" and p.challenge_progress or {}
+    for _, v in pairs(type(cp.completed) == "table" and cp.completed or {}) do if v then done = done + 1 end end
+    for _, id in ipairs({"challenge_first", "challenge_5", "challenge_10", "challenge_20", "challenge_30"}) do up(id, done) end
+end
+
 function AchievementManager.sync_profile_progress()
     if not AchievementManager.initialized then return end
     local p = G and G.PROFILES and G.SETTINGS and G.PROFILES[G.SETTINGS.profile]
     if not p then return end
+    local first = AchievementManager._vanilla_synced ~= p
+    AchievementManager._vanilla_synced = p
+    AchievementManager._quiet = first
+    local ok_v, err_v = pcall(AchievementManager.sync_vanilla_profile, p)
+    AchievementManager._quiet = nil
+    if not ok_v then print("[ACHIEVEMENTS] profile sync: " .. tostring(err_v)) end
     local prog = type(p.progression) == "table" and p.progression or {}
     AchievementManager.update_progress("bom_daily_streak", tonumber(prog.bom_daily_streak) or 0)
     local icons = type(prog.unlocked_icons) == "table" and #prog.unlocked_icons or 0

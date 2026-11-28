@@ -832,7 +832,7 @@ ProgressEvents.register_loc{
     ["Forge Master"] = "Maestro de La Forja",
     ["Make 10 cards in The Forge"] = "Crea 10 cartas en La Forja",
     ["Deck Designer"] = "Diseñador de barajas",
-    ["Save a deck in the Deck Creator"] = "Guarda una baraja en el Creador de Mazos",
+    ["Save a deck in the Deck Creator"] = "Guarda una baraja en el Creador de barajas",
     ["Pull Up a Chair"] = "Toma asiento",
     ["Play a Multiplayer match"] = "Juega una partida multijugador",
     ["Table Champion"] = "Campeón de la mesa",

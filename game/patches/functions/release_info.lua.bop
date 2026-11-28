@@ -991,7 +991,7 @@ mod_loc_register{
     ["Based on Balatro Multiplayer by Virtualized and the BMP team: the multiplayer in this mod builds on their work. Thank you."] = "Basado en Balatro Multiplayer de Virtualized y el equipo de BMP: el multijugador de este mod se apoya en su trabajo. Gracias.",
     ["Fonts"] = "Fuentes",
     ["m6x11plus by Daniel Linssen, Noto Sans and Go Noto (SIL Open Font Licence). They come from your copy of Balatro."] = "m6x11plus de Daniel Linssen, Noto Sans y Go Noto (licencia SIL Open Font). Vienen de tu copia de Balatro.",
-    ["The Deck Creator is ported from Balatro-DeckCreator by adambennett."] = "El Creador de mazos está portado de Balatro-DeckCreator, de adambennett.",
+    ["The Deck Creator is ported from Balatro-DeckCreator by adambennett."] = "El Creador de barajas está portado de Balatro-DeckCreator, de adambennett.",
     ["Some of the Deck Creator's random-value logic follows Cryptid, by MathIsFun_ and the Cryptid team."] = "Parte de la lógica de valores aleatorios del Creador de mazos sigue a Cryptid, de MathIsFun_ y el equipo de Cryptid.",
     ["Music and sounds"] = "Música y sonidos",
     ["Balatro's soundtrack by LouisF and its sounds come from your copy of Balatro. The public release ships no one else's music."] = "La banda sonora de Balatro de LouisF y sus sonidos vienen de tu copia de Balatro. La versión pública no incluye música de nadie más.",

@@ -271,3 +271,26 @@ ${pre}
         end
 ${post}'''
 times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_overrides.edition_load"
+target = '=[SMODS _ "src/overrides.lua"]'
+pattern = '''^(?<pre>)[\t ]*local on_edition_loaded = self\.edition and self\.edition\.key and G\.P_CENTERS\[self\.edition\.key\]\.on_load\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}	if self.edition and self.edition.key and not G.P_CENTERS[self.edition.key] then self.edition = nil end
+	local on_edition_loaded = self.edition and self.edition.key and G.P_CENTERS[self.edition.key].on_load
+${post}'''
+times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_overrides.straight_nil_id"
+target = '=[SMODS _ "src/overrides.lua"]'
+pattern = '''^(?<pre>[\t ]*local id = card:get_id\(\)\n[\t ]*)if id > 0 then\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}if id and id > 0 then
+${post}'''
+times = 1

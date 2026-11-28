@@ -248,9 +248,9 @@ local function register_strings()
     fr = {["When a Joker is sold"] = "Quand un Joker est vendu", ["When you get a Joker"] = "Quand vous obtenez un Joker", ["The amount"] = "Le montant",
       ["$ earned this run"] = "$ gagné dans la partie", ["$ spent this run"] = "$ dépensé dans la partie", ["Card drawn this run"] = "Carte piochée dans la partie",
       ["Joker sold this run"] = "Joker vendu dans la partie", ["Tag gained this run"] = "Étiquette obtenue dans la partie", ["Boss Blind beaten this run"] = "Blinde de boss battue dans la partie"},
-    es = {["When a Joker is sold"] = "Cuando se vende un joker", ["When you get a Joker"] = "Cuando consigues un joker", ["The amount"] = "La cantidad",
+    es = {["When a Joker is sold"] = "Cuando se vende un comodín", ["When you get a Joker"] = "Cuando consigues un comodín", ["The amount"] = "La cantidad",
       ["$ earned this run"] = "$ ganado en la partida", ["$ spent this run"] = "$ gastado en la partida", ["Card drawn this run"] = "Carta robada en la partida",
-      ["Joker sold this run"] = "Joker vendido en la partida", ["Tag gained this run"] = "Etiqueta conseguida en la partida", ["Boss Blind beaten this run"] = "Ciega jefe vencida en la partida"},
+      ["Joker sold this run"] = "Comodín vendido en la partida", ["Tag gained this run"] = "Etiqueta conseguida en la partida", ["Boss Blind beaten this run"] = "Ciega jefe vencida en la partida"},
   }
 end
 

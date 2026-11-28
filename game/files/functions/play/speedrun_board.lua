@@ -523,7 +523,7 @@ mod_loc_register{
     ["Player"] = "Joueur", ["Your rank"] = "Votre rang", ["Watch"] = "Regarder",
   },
   es = {
-    ["Ante %d (board)"] = "Ante %d",
+    ["Ante %d (board)"] = "Apuesta inicial %d",
     ["SPEEDRUNS"] = "SPEEDRUNS", ["SPEEDRUN"] = "SPEEDRUN", ["My runs"] = "Mis partidas", ["Date"] = "Fecha",
     ["All decks"] = "Todas las barajas", ["All stakes"] = "Todos los pozos", ["All seeds"] = "Todos los códigos",
     ["No finished speedrun here yet"] = "Aún no hay speedruns terminados aquí",

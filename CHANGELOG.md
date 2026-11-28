@@ -2,6 +2,32 @@
 
 Changelog for the updates, first being the latest changes. 
 
+## 2.1.5
+
+*Overhaul 2.1.5, 2026-11-28. Forge text editing, text selection with copy and paste, any card art in Start from, achievements from old saves, and crash fixes.*
+
+### The Forge
+- **Instant keys.** Fast typing no longer garbles card text, and holding a key repeats it.
+- **Text selection.** Drag across the text, use Shift with the arrows, or Ctrl+A. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste. Typing replaces the selection and a colour paints it.
+- **Any card art.** Jokers, Tarots, Planets, Spectrals, Vouchers, Boosters, deck backs, enhancements, seals, editions and card skins can start from the art of any of those kinds.
+
+### Achievements
+- **Old progress counts.** Wins, antes, best hand, deck and stake wins, challenges and more unlock once, without a flood of popups.
+
+### Phones
+- Turning the screen off and on no longer leaves the run shifted down.
+- Menus no longer leave gaps.
+
+### Spanish
+- Many Joker, Spectral, Tarot, Planet and Voucher texts that said the wrong thing are fixed, and the menus use Balatro's own Spanish words.
+
+### Fixes
+- The Rival Blind no longer crashes when a hand is refused in a PvP blind.
+- Entropy, Seals On Everything and Galdur no longer stop the game from starting.
+- Crashes with Frost Utils, Payasaka, Bunco and mods that unselect cards before a discard are fixed.
+- A saved run with a card whose mod edition is no longer installed loads again.
+- Closing a menu while dragging no longer crashes.
+
 ## 2.1.4
 
 *Overhaul 2.1.4, 2026-11-26. Auto Performance, a steadier frame rate at full quality, modded sessions about twice as fast, a Blue Stake rework toggle, and boot crash fixes.*

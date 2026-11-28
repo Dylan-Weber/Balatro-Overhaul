@@ -139,8 +139,19 @@ ${pre}local smods_hud_blind_badge = G.FUNCS.HUD_blind_badge
 G.FUNCS.SMODS_HUD_blind_badge = function(e)
     if G.FUNCS.HUD_blind_badge == smods_hud_blind_badge then return smods_hud_blind_badge(e) end
 r 32 2072 %20%20%20%20 -
-l 3
+l 14
 end
+${post}'''
+times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_ui.get_canvas_nil"
+target = '=[SMODS _ "src/ui.lua"]'
+pattern = '''^(?<pre>)[\t ]*return r\.depthstencil and r\[1\] or r\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}    return type(r) == 'table' and r.depthstencil and r[1] or r
 ${post}'''
 times = 1
 end

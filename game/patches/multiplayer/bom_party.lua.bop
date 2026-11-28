@@ -1252,7 +1252,7 @@ local function register_strings()
     es = {
         ["No fight this blind"] = "Sin duelo en esta ciega", ["One against one"] = "Uno contra uno", ["Visibility"] = "Visibilidad", ["Public"] = "Pública", ["Private"] = "Privada", ["Mode"] = "Modo",
         ["Create"] = "Crear", ["(update)"] = "(actualizar)", ["Ante"] = "Apuesta", ["In match"] = "En partida", ["MODS NEEDED"] = "FALTAN MODS",
-        ["MODE"] = "MODO", ["SLOTS"] = "PLAZAS", ["STATUS"] = "ESTADO", ["1v1"] = "1c1", ["All"] = "Todos", ["Slots"] = "Plazas", ["Any"] = "Todas",
+        ["MODE"] = "MODO", ["SLOTS"] = "PLAZAS", ["STATUS"] = "ESTADO", ["1v1"] = "1v1", ["All"] = "Todos", ["Slots"] = "Plazas", ["Any"] = "Todas",
         ["Free slots"] = "Plazas libres", ["Started"] = "Empezada", ["Not started"] = "Sin empezar", ["No room matches these filters."] = "Ninguna sala coincide con los filtros.",
         ["Battle Royale"] = "Battle Royale", ["Teams"] = "Equipos", ["Co-op Raid"] = "Raid cooperativo",
         ["Lowest score each PvP blind loses a life"] = "La puntuación más baja de cada ciega JcJ pierde una vida",

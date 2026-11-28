@@ -212,7 +212,7 @@ local function register_strings()
       ["Enhance starting cards"] = "Mejorar cartas iniciales", ["Seal on starting cards"] = "Sello en cartas iniciales", ["Edition on starting cards"] = "Edición en cartas iniciales",
       ["Rental on the last starting Joker"] = "Alquiler en el último comodín inicial", ["Perishable on the last starting Joker"] = "Perecedero en el último comodín inicial",
       ["Every starting card is there {C:attention}%d{} times"] = "Cada carta inicial está {C:attention}%d{} veces",
-      ["{C:attention}+%d{} {C:attention}%s{} cards in the deck"] = "{C:attention}+%d{} cartas {C:attention}%s{} en el mazo",
+      ["{C:attention}+%d{} {C:attention}%s{} cards in the deck"] = "{C:attention}+%d{} cartas {C:attention}%s{} en la baraja",
       ["{C:attention}%d{} starting cards are {C:attention}%s{}"] = "{C:attention}%d{} cartas iniciales son {C:attention}%s{}",
       ["{C:attention}%d{} starting cards have a {C:attention}%s{}"] = "{C:attention}%d{} cartas iniciales tienen un {C:attention}%s{}",
       ["{C:attention}%d{} starting cards are {C:dark_edition}%s{}"] = "{C:attention}%d{} cartas iniciales son {C:dark_edition}%s{}",

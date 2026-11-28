@@ -536,7 +536,7 @@ ${pre}            if v.children[1] and v.children[1].config.chosen then return v
         local c = chosen(self, 0)
         if c then return c:put_focused_cursor() end
 r 29 1004 %20%20%20%20%20%20%20%20 -
-l 92
+l 68
 ${post}'''
 times = 1
 
@@ -594,6 +594,25 @@ pattern = '''^(?<pre>[\t ]*function UIElement:click\(\)\n)(?<post>)'''
 position = "at"
 payload = '''
 ${pre}    if (self.config.button == 'select_blind' or self.config.button == 'skip_blind') and G.GAME and (G.GAME.STOP_USE or 0) > 0 then return end
+${post}'''
+times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.ui.text_recalc_once"
+target = "engine/ui.lua"
+pattern = '''^(?<pre>)[\t ]*if not self\.config\.no_recalc and self\.config\.prev_value and string\.len\(self\.config\.prev_value\) ~= string\.len\(self\.config\.text\) then self\.UIBox:recalculate\(\) end\n[\t ]*self\.config\.prev_value = self\.config\.ref_table\[self\.config\.ref_value\][\t ]*\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}        local _prev = self.config.prev_value
+r 29 398 %20%20%20%20%20%20%20%20 -
+l 2
+        if not self.config.no_recalc and not self.config.text_recalc and _prev and string.len(_prev) ~= string.len(self.config.text) then
+            self.config.text_recalc = true
+r 29 634 %20%20%20%20%20%20%20%20%20%20%20%20 -
+l 37
+            self.config.text_recalc = nil
+        end
 ${post}'''
 times = 1
 

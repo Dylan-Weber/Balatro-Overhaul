@@ -1858,7 +1858,7 @@ function P.load_state(o, s)
       if a.ref_table and a.ref_value and t.value ~= nil then a.ref_table[a.ref_value] = t.value end
       if s.hooked == i and G.CONTROLLER then
 r 29 1015 %20%20%20%20%20%20%20%20 -
-l 76
+l 81
         P._rehook = i
         G.E_MANAGER:add_event(Event({blockable = false, blocking = false, timer = 'REAL', func = function()
           local idx = P._rehook
@@ -1933,6 +1933,11 @@ end
 
 function P.after_resize(changed)
   if not (G and G.ROOM) then return end
+  local zoom = G.MENU_ZOOM or 1
+  if P._layout_zoom ~= zoom then
+    if P._layout_zoom ~= nil then P.dirty = true end
+    P._layout_zoom = zoom
+  end
   if not (changed or P.dirty) then return end
   P.dirty = false
 r 3 4157 %20%20 -
@@ -2237,7 +2242,7 @@ local function unchunk(s)
   end
   for q, k in ipairs(s.list) do
     k.parent = n
-    table.insert(n.children, s.first + q - 1, k)
+    table.insert(n.children, math.min(s.first + q - 1, #n.children + 1), k)
   end
   for _, w in ipairs(s.wraps) do
     for i = #w.children, 1, -1 do w.children[i] = nil end
@@ -2759,7 +2764,7 @@ local function unsplit(s)
   end
   for q, row in ipairs(s.rows) do
     row.parent = n
-    table.insert(n.children, s.i + q - 1, row)
+    table.insert(n.children, math.min(s.i + q - 1, #n.children + 1), row)
   end
   for _, col in ipairs(s.wrap.children) do
     for i = #col.children, 1, -1 do col.children[i] = nil end

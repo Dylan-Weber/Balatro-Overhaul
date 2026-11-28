@@ -535,7 +535,7 @@ l 580
         ["First discard"] = "Primer descarte", ["Once per discard"] = "Una vez por descarte", ["Cards discarded"] = "Cartas descartadas", ["Consumable type"] = "Tipo de consumible",
         ["Has an enhancement"] = "Tiene una mejora", ["Cards in full deck"] = "Cartas de la baraja completa", ["No discard used"] = "Ningún descarte usado", ["Lowest held card"] = "Carta más baja en mano",
         ["Reset its gains"] = "Reinicia sus ganancias", ["XMult for each point"] = "XMulti por punto", ["Money for each point"] = "Dinero por punto", ["Random Mult"] = "Multi al azar",
-        ["Mult from its rank"] = "Multi según su valor", ["Lose all discards"] = "Pierde todos los descartes", ["Create a Joker by rarity"] = "Crea un joker por rareza", ["Add a card to hand"] = "Añade una carta a la mano",
+        ["Mult from its rank"] = "Multi según su valor", ["Lose all discards"] = "Pierde todos los descartes", ["Create a Joker by rarity"] = "Crea un comodín por rareza", ["Add a card to hand"] = "Añade una carta a la mano",
         ["XMult for each %s"] = "XMulti por cada %s", ["Money for each %s"] = "Dinero por cada %s", ["WHICH CARDS?"] = "¿QUÉ CARTAS?", ["Random seal"] = "Sello al azar",
         ["Any card"] = "Cualquier carta", ["Enhanced card"] = "Carta mejorada", ["Common"] = "Común", ["Uncommon"] = "Poco común", ["Rare"] = "Raro", ["Legendary"] = "Legendario",
       },
@@ -776,9 +776,9 @@ l 580
       es = {
         ["+Chips for each"] = "+Fichas por cada", ["+Mult for each"] = "+Multi por cada", ["XMult for each"] = "XMulti por cada", ["Money for each"] = "Dinero por cada",
         ["Gains Mult for each"] = "Gana multi por cada", ["Gains XMult for each"] = "Gana XMulti por cada", ["Remove enhancements"] = "Quita las mejoras", ["FOR EACH WHAT?"] = "¿POR CADA QUÉ?",
-        ["Joker you have"] = "Joker que tienes", ["Empty Joker slot"] = "Espacio de joker vacío", ["Consumable you have"] = "Consumible que tienes", ["Card left in deck"] = "Carta que queda en la baraja",
+        ["Joker you have"] = "Comodín que tienes", ["Empty Joker slot"] = "Espacio de comodín vacío", ["Consumable you have"] = "Consumible que tienes", ["Card left in deck"] = "Carta que queda en la baraja",
         ["Card in full deck"] = "Carta de la baraja completa", ["Card held in hand"] = "Carta en la mano", ["Scoring card"] = "Carta que anota", ["Destroyed card"] = "Carta destruida",
-        ["Discard left"] = "Descarte restante", ["Hand left"] = "Mano restante", ["$1 you have"] = "$1 que tienes", ["$5 you have"] = "$5 que tienes", ["$1 of other Jokers' sell value"] = "$1 de venta de otros jokers",
+        ["Discard left"] = "Descarte restante", ["Hand left"] = "Mano restante", ["$1 you have"] = "$1 que tienes", ["$5 you have"] = "$5 que tienes", ["$1 of other Jokers' sell value"] = "$1 de venta de otros comodines",
         ["Time this hand was played"] = "Vez que se jugó la mano", ["Planet used this run"] = "Planeta usado en la partida", ["Hand played this run"] = "Mano jugada en la partida", ["Discard unused this run"] = "Descarte sin usar en la partida", ["Card below starting deck size"] = "Carta bajo el tamaño inicial",
       },
     }

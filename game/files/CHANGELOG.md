@@ -2,6 +2,47 @@
 
 What each version brings to players. The game shows this file in About > Changelog and in the What's new window on the title screen, in English, French or Spanish.
 
+## 2.1.5 | 2026-11-28
+
+### en Overhaul 2.1.5
+
++ [The Forge] Card text keys act the moment you press them, so fast typing no longer garbles the text, and holding a key repeats it.
++ [The Forge] Card text can be selected: drag across it, use Shift with the arrows, or Ctrl+A. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste, typing replaces the selection and a colour paints it.
++ [The Forge] Start from: Jokers, Tarots, Planets, Spectrals, Vouchers, Boosters, deck backs, enhancements, seals, editions and card skins can start from the art of any of those kinds.
++ [Achievements] Achievements count what your profile did before the Overhaul: wins, antes, best hand, deck and stake wins, challenges and more unlock once, without a flood of popups.
++ [Phones] Turning the screen off and on no longer leaves the run shifted down.
++ [Spanish] Many Joker, Spectral, Tarot, Planet and Voucher texts that said the wrong thing are fixed, and the Overhaul menus use Balatro's own Spanish words.
++ [Multiplayer] The Rival Blind no longer crashes when a hand is refused during a PvP blind.
++ [Mods] Entropy, Seals On Everything and Galdur no longer stop the game from starting, and crashes with Frost Utils, Payasaka, Bunco and mods that unselect cards before a discard are fixed.
++ [Mods] A saved run with a card whose mod edition is no longer installed loads again, without that edition.
++ [Fixes] A tap that closes a menu while dragging no longer crashes, a changing text outside its menu no longer crashes on phones, and phone menus no longer leave gaps.
+
+### fr Overhaul 2.1.5
+
++ [La Forge] Les touches du texte de carte agissent dès qu'on les presse, donc taper vite ne mélange plus le texte, et maintenir une touche la répète.
++ [La Forge] Le texte de carte peut être sélectionné : glissez dessus, utilisez Maj avec les flèches, ou Ctrl+A. Ctrl+C, Ctrl+X et Ctrl+V copient, coupent et collent, taper remplace la sélection et une couleur la peint.
++ [La Forge] Partir de : Jokers, Tarots, Planètes, Spectrales, Bons, Paquets, dos de jeu, améliorations, sceaux, éditions et skins de cartes peuvent partir du dessin de n'importe lequel de ces types.
++ [Succès] Les succès comptent ce que votre profil a fait avant l'Overhaul : victoires, mises, meilleure main, victoires par jeu et par mise, défis et plus se débloquent une fois, sans avalanche de bulles.
++ [Téléphones] Éteindre et rallumer l'écran ne laisse plus la partie décalée vers le bas.
++ [Espagnol] Beaucoup de textes de Jokers, Spectrales, Tarots, Planètes et Bons qui disaient faux sont corrigés, et les menus de l'Overhaul utilisent les mots espagnols de Balatro.
++ [Multijoueur] La Blinde rivale ne plante plus quand une main est refusée pendant une blinde PvP.
++ [Mods] Entropy, Seals On Everything et Galdur n'empêchent plus le jeu de démarrer, et les plantages avec Frost Utils, Payasaka, Bunco et les mods qui désélectionnent des cartes avant une défausse sont corrigés.
++ [Mods] Une partie sauvegardée avec une carte dont l'édition de mod n'est plus installée se charge de nouveau, sans cette édition.
++ [Corrections] Un appui qui ferme un menu pendant un glisser ne plante plus, un texte qui change hors de son menu ne plante plus sur téléphone, et les menus sur téléphone ne laissent plus de trous.
+
+### es Overhaul 2.1.5
+
++ [La Forja] Las teclas del texto de carta actúan en cuanto las pulsas, así que escribir rápido ya no desordena el texto, y mantener una tecla la repite.
++ [La Forja] El texto de carta se puede seleccionar: arrastra sobre él, usa Mayús con las flechas o Ctrl+A. Ctrl+C, Ctrl+X y Ctrl+V copian, cortan y pegan, escribir reemplaza la selección y un color la pinta.
++ [La Forja] Empezar desde: comodines, tarots, planetas, espectrales, vales, sobres, dorsos de baraja, mejoras, sellos, ediciones y aspectos de carta pueden empezar desde el dibujo de cualquiera de esos tipos.
++ [Logros] Los logros cuentan lo que tu perfil hizo antes del Overhaul: victorias, apuestas iniciales, mejor mano, victorias por baraja y por pozo, desafíos y más se desbloquean una vez, sin una lluvia de avisos.
++ [Móviles] Apagar y encender la pantalla ya no deja la partida desplazada hacia abajo.
++ [Español] Muchos textos de comodines, espectrales, tarots, planetas y vales que decían algo equivocado están corregidos, y los menús del Overhaul usan las palabras de Balatro en español.
++ [Multijugador] La ciega rival ya no falla cuando se rechaza una mano durante una ciega PvP.
++ [Mods] Entropy, Seals On Everything y Galdur ya no impiden que el juego arranque, y se corrigen los fallos con Frost Utils, Payasaka, Bunco y los mods que deseleccionan cartas antes de un descarte.
++ [Mods] Una partida guardada con una carta cuya edición de mod ya no está instalada vuelve a cargar, sin esa edición.
++ [Correcciones] Un toque que cierra un menú mientras arrastras ya no falla, un texto que cambia fuera de su menú ya no falla en móviles, y los menús en móviles ya no dejan huecos.
+
 ## 2.1.4 | 2026-11-26
 
 ### en Overhaul 2.1.4
