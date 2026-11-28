@@ -18,9 +18,6 @@ Changelog for the updates, first being the latest changes.
 - Turning the screen off and on no longer leaves the run shifted down.
 - Menus no longer leave gaps.
 
-### Spanish
-- Many Joker, Spectral, Tarot, Planet and Voucher texts that said the wrong thing are fixed, and the menus use Balatro's own Spanish words.
-
 ### Fixes
 - The Rival Blind no longer crashes when a hand is refused in a PvP blind.
 - Entropy, Seals On Everything and Galdur no longer stop the game from starting.
