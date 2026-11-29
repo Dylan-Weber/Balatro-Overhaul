@@ -1355,8 +1355,8 @@ return {
       file = "files/functions/forge/forge_extras.lua",
       kind = "own",
       path = "functions/forge/forge_extras.lua",
-      sha256 = "7dbe6460ab0b1dbf397b4a229127920a52bfb6bdd39b4f467f86c0e37e7d3830",
-      size = 39928,
+      sha256 = "e63b7bf35fe8f8a0d890080dcaa94c600c3be36e228b8a25831aa1fa15510842",
+      size = 39989,
     },
     {
       kind = "patch",
@@ -3063,7 +3063,7 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "bb106d984a90df81f12a5fd849e302a8e42aaa2812f3e249693c8011b87f7e29",
+      sha256 = "eecf2fee76aabb9690260782417ec19922c802c8971185aebd136903a2731a93",
       size = 148,
     },
     {
@@ -6547,7 +6547,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.5",
-  overhaul_version = "93",
+  overhaul_version = "94",
   vanilla = {
     {
       lines = "lines/1.txt",

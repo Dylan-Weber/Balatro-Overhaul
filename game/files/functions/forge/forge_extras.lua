@@ -677,6 +677,7 @@ function X.ink_list()
 end
 
 function X.ink_available()
+  if not rawget(_G, "BOM_DEBUG_BUILD") then return false end
   if X.ink_seen ~= nil then return X.ink_seen end
   local f = fs()
   local any = false
