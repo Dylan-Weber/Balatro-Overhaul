@@ -45,7 +45,7 @@
 - Integrated Mods support : Workshop with almost all existing mods made by the awesome community, so now mods are for EVERYONE!!
 - The Casino: quests, cosmetics, minigames and more !
 - New progression system : XP, levels, quests and 200+ achievements 
-- Lots of QoL changes, including Joker Info, game speed change, higher FPS cap, portrait mode for mobile, multiple input types support (controller, touch controls, keyboard, trackpad...) and way way more features for you to discover !!
+- Lots of QoL changes, including Tally Joker (a line under each Joker with its numbers), game speed change, higher FPS cap, portrait mode for mobile, multiple input types support (controller, touch controls, keyboard, trackpad...) and way way more features for you to discover !!
 - English, French and Spanish translations
 - As well as much more, but the rest is for you to discover ! Have fun !
 
