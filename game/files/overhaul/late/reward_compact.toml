@@ -1,0 +1,39 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+[[patches]]
+[patches.pattern]
+id = "reward_compact.blind_set"
+target = "blind.lua"
+pattern = "G.GAME.current_round.dollars_to_be_earned = self.dollars > 0 and (string.rep(localize('$'), self.dollars)..'') or ('')"
+position = "at"
+payload = "G.GAME.current_round.dollars_to_be_earned = self.dollars > 0 and (self.dollars > 8 and (localize('$')..self.dollars) or string.rep(localize('$'), self.dollars)) or ('')"
+times = 1
+
+[[patches]]
+[patches.pattern]
+id = "reward_compact.blind_reset"
+target = "blind.lua"
+pattern = "G.GAME.current_round.dollars_to_be_earned = string.rep(localize('$'), self.dollars)..''"
+position = "at"
+payload = "G.GAME.current_round.dollars_to_be_earned = (self.dollars > 8 and (localize('$')..self.dollars) or string.rep(localize('$'), self.dollars))"
+times = 1
+
+[[patches]]
+[patches.pattern]
+id = "reward_compact.choice"
+target = "functions/UI_definitions.lua"
+pattern = "{n=G.UIT.T, config={text = string.rep(localize(\"$\"), blind_choice.config.dollars)..'+', scale = 0.35, colour = disabled and G.C.UI.TEXT_INACTIVE or G.C.MONEY, shadow = not disabled}}"
+position = "at"
+payload = "{n=G.UIT.T, config={text = ((blind_choice.config.dollars or 0) > 8 and (localize('$')..blind_choice.config.dollars) or string.rep(localize(\"$\"), blind_choice.config.dollars))..'+', scale = 0.35, colour = disabled and G.C.UI.TEXT_INACTIVE or G.C.MONEY, shadow = not disabled}}"
+times = 1
+
+[[patches]]
+[patches.pattern]
+id = "reward_compact.payout"
+target = "functions/common_events.lua"
+pattern = "G.GAME.current_round.dollars_to_be_earned = G.GAME.current_round.dollars_to_be_earned:sub(2)"
+position = "at"
+payload = "G.GAME.current_round.dollars_to_be_earned = (function(s) local n = tonumber(tostring(s):match('(%d+)$')) if n then n = n - 1 return n > 8 and (localize('$')..n) or string.rep(localize('$'), math.max(n, 0)) end return tostring(s):sub(2) end)(G.GAME.current_round.dollars_to_be_earned)"
+times = 1

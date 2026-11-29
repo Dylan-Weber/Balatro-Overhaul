@@ -161,7 +161,7 @@ Run.each = each
 local function change_slots(area, n)
   if not area then return end
 r 3 617 %20%20 -
-l 62
+l 64
     area.config.card_limit = math.max(0, area.config.card_limit + n)
     return true
   end}))
@@ -193,6 +193,8 @@ local function random_cards(n)
   end
   return out
 end
+
+Run.RARITY_ROLL = {[1] = 0, [2] = 0.8, [3] = 0.99}
 
 function Run.apply(e, src)
   local g = game()
@@ -260,7 +262,7 @@ l 33
     if G.STATE == G.STATES.SHOP and g.current_round then
       g.current_round.free_rerolls = math.max(0, (g.current_round.free_rerolls or 0) + whole)
 r 3 603 %20%20%20%20%20%20 -
-l 393
+l 41
     end
   elseif id == "ante_now" then
     local d = math.max(whole, -g.round_resets.ante)
@@ -296,6 +298,55 @@ l 393
       end
       if playing_card_joker_effects then playing_card_joker_effects(made) end
     end
+  elseif id == "joker_rarity" then
+    local r = tonumber(e.v) or 1
+    local own = R.own_id("rarity", e.v) and e.v
+    for _ = 1, math.max(1, math.min(whole, 50)) do
+      if not R.has_room(G.jokers, "joker_buffer") then break end
+      g.joker_buffer = (g.joker_buffer or 0) + 1
+r 3 617 %20%20%20%20%20%20 -
+l 14
+        local j = create_card("Joker", G.jokers, r == 4 and not own, own or Run.RARITY_ROLL[r] or 0, nil, nil, nil, "forge_run_joker")
+        j:add_to_deck()
+        G.jokers:emplace(j)
+        j:start_materialize()
+        g.joker_buffer = 0
+        return true
+      end}))
+    end
+  elseif id == "copy_joker" then
+    for _ = 1, math.max(1, math.min(whole, 50)) do
+      local list = G.jokers and G.jokers.cards or {}
+      if #list == 0 or not R.has_room(G.jokers, "joker_buffer") then break end
+      local src_j = pseudorandom_element(list, pseudoseed("forge_run_copyj"))
+      g.joker_buffer = (g.joker_buffer or 0) + 1
+r 3 617 %20%20%20%20%20%20 -
+l 14
+        local j = copy_card(src_j, nil, nil, nil, src_j.edition and src_j.edition.negative)
+        j:add_to_deck()
+        G.jokers:emplace(j)
+        j:start_materialize()
+        g.joker_buffer = 0
+        return true
+      end}))
+    end
+  elseif id == "copy_consumable" then
+    for _ = 1, math.max(1, math.min(whole, 50)) do
+      local list = G.consumeables and G.consumeables.cards or {}
+      if #list == 0 or not R.has_room(G.consumeables, "consumeable_buffer") then break end
+      local src_c = pseudorandom_element(list, pseudoseed("forge_run_copyc"))
+      g.consumeable_buffer = (g.consumeable_buffer or 0) + 1
+r 3 617 %20%20%20%20%20%20 -
+l 367
+        local c2 = copy_card(src_c, nil)
+        c2:add_to_deck()
+        G.consumeables:emplace(c2)
+        g.consumeable_buffer = 0
+        return true
+      end}))
+    end
+  elseif id == "legendary_shop" then
+    g.forge_legendary_shop = true
   elseif id == "joker_edition" then
     local pool = {}
     for _, j in ipairs(G.jokers and G.jokers.cards or {}) do if not j.edition then pool[#pool + 1] = j end end
@@ -661,7 +712,7 @@ l 4
         if n ~= 0 and G.GAME.current_round then
           G.GAME.current_round.free_rerolls = math.max(0, (G.GAME.current_round.free_rerolls or 0) + n)
 r 3 603 %20%20%20%20%20%20%20%20%20%20 -
-l 108
+l 116
         end
         Run.fire("shop_enter")
         local Mess = require("functions/forge/forge_rules").MESS
@@ -705,6 +756,10 @@ if mod_loc_register then
       ["Change the ante"] = "Changer la mise", ["Ante {C:attention}%s{}"] = "Mise {C:attention}%s{}",
       ["Win at ante"] = "Victoire à la mise", ["Level up a hand"] = "Monter une main", ["Levels up {C:attention}%s{} %d times"] = "Monte {C:attention}%s{} de %d niveaux",
       ["Give tags"] = "Donner des badges", ["Gives {C:attention}%d{} %s"] = "Donne {C:attention}%d{} %s",
+      ["Make Jokers of a rarity"] = "Créer des Jokers d'une rareté", ["Makes {C:attention}%d{} %s Joker"] = "Crée {C:attention}%d{} Joker %s",
+      ["Copy a random Joker"] = "Copier un Joker au hasard", ["Makes {C:attention}%d{} copy of a random {C:attention}Joker{}"] = "Crée {C:attention}%d{} copie d'un {C:attention}Joker{} au hasard",
+      ["Copy a random consumable"] = "Copier un consommable au hasard", ["Makes {C:attention}%d{} copy of a random {C:attention}consumable{}"] = "Crée {C:attention}%d{} copie d'un {C:attention}consommable{} au hasard",
+      ["Legendaries can appear"] = "Les légendaires peuvent apparaître", ["{C:legendary,E:1}Legendary{} Jokers can appear in the shop and packs"] = "Les Jokers {C:legendary,E:1}légendaires{} peuvent apparaître en boutique et dans les paquets",
       ["Enhance random deck cards"] = "Améliorer des cartes du jeu au hasard", ["Turns {C:attention}%d{} random cards in your deck into {C:attention}%s{}"] = "Change {C:attention}%d{} cartes au hasard de votre jeu en {C:attention}%s{}",
       ["Add cards to the deck"] = "Ajouter des cartes au jeu", ["Adds {C:attention}%d{} %s to your deck"] = "Ajoute {C:attention}%d{} %s à votre jeu",
       ["Jokers gain sell value"] = "Les Jokers prennent de la valeur", ["Every Joker gains {C:money}%s{} sell value"] = "Chaque Joker gagne {C:money}%s{} de valeur de revente",
@@ -724,7 +779,7 @@ if mod_loc_register then
       ["Playing cards"] = "Cartes à jouer", ["a random hand"] = "une main au hasard", ["Random card"] = "Carte au hasard", ["Random Tag"] = "Étiquette au hasard",
       ["Right away"] = "Tout de suite", ["When bought"] = "À l'achat", ["At the start of the run"] = "Au début de la partie", ["When you discard"] = "Quand vous défaussez",
       ["When you enter the shop"] = "Quand vous entrez en boutique", ["When a new ante starts"] = "Quand une nouvelle mise commence", ["every {C:attention}%d{} times"] = "toutes les {C:attention}%d{} fois",
-      ["Appears in shops"] = "Apparaît en boutique", ["Times it can be bought"] = "Achats possibles", ["Shows from ante"] = "Apparaît dès la mise", ["Scores again"] = "Compte à nouveau", ["+$ sell value"] = "+$ de revente",
+      ["Appears in shops"] = "Apparaît en boutique", ["Upgrade of"] = "Amélioration de", ["Needs this Voucher first"] = "Demande ce bon d'abord", ["Times it can be bought"] = "Achats possibles", ["Shows from ante"] = "Apparaît dès la mise", ["Scores again"] = "Compte à nouveau", ["+$ sell value"] = "+$ de revente",
       ["+ Only if"] = "+ Seulement si", ["WHEN DOES IT HAPPEN?"] = "QUAND CELA ARRIVE-T-IL ?", ["Directly, no voucher needed"] = "Directement, sans autre bon", ["After %s is bought"] = "Après l'achat de %s",
       ["WHEN DOES IT SHOW UP?"] = "QUAND APPARAÎT-IL ?", ["Every N times"] = "Toutes les N fois", ["Needs {C:attention}%s{} first"] = "Demande {C:attention}%s{} avant", ["Can be bought {C:attention}%d{} times"] = "S'achète {C:attention}%d{} fois",
     },
@@ -743,6 +798,10 @@ if mod_loc_register then
       ["Change the ante"] = "Cambiar la apuesta", ["Ante {C:attention}%s{}"] = "Apuesta {C:attention}%s{}",
       ["Win at ante"] = "Ganar en la apuesta", ["Level up a hand"] = "Subir una mano", ["Levels up {C:attention}%s{} %d times"] = "Sube {C:attention}%s{} %d niveles",
       ["Give tags"] = "Dar etiquetas", ["Gives {C:attention}%d{} %s"] = "Da {C:attention}%d{} %s",
+      ["Make Jokers of a rarity"] = "Crear comodines de una rareza", ["Makes {C:attention}%d{} %s Joker"] = "Crea {C:attention}%d{} comodín %s",
+      ["Copy a random Joker"] = "Copiar un comodín al azar", ["Makes {C:attention}%d{} copy of a random {C:attention}Joker{}"] = "Crea {C:attention}%d{} copia de un {C:attention}comodín{} al azar",
+      ["Copy a random consumable"] = "Copiar un consumible al azar", ["Makes {C:attention}%d{} copy of a random {C:attention}consumable{}"] = "Crea {C:attention}%d{} copia de un {C:attention}consumible{} al azar",
+      ["Legendaries can appear"] = "Pueden salir legendarios", ["{C:legendary,E:1}Legendary{} Jokers can appear in the shop and packs"] = "Los comodines {C:legendary,E:1}legendarios{} pueden salir en la tienda y en los paquetes",
       ["Enhance random deck cards"] = "Mejorar cartas al azar de la baraja", ["Turns {C:attention}%d{} random cards in your deck into {C:attention}%s{}"] = "Convierte {C:attention}%d{} cartas al azar de tu baraja en {C:attention}%s{}",
       ["Add cards to the deck"] = "Añadir cartas a la baraja", ["Adds {C:attention}%d{} %s to your deck"] = "Añade {C:attention}%d{} %s a tu baraja",
       ["Jokers gain sell value"] = "Los comodines ganan valor", ["Every Joker gains {C:money}%s{} sell value"] = "Cada comodín gana {C:money}%s{} de valor de venta",
@@ -762,7 +821,7 @@ if mod_loc_register then
       ["Playing cards"] = "Cartas de juego", ["a random hand"] = "una mano al azar", ["Random card"] = "Carta al azar", ["Random Tag"] = "Etiqueta al azar",
       ["Right away"] = "Al momento", ["When bought"] = "Al comprarlo", ["At the start of the run"] = "Al empezar la partida", ["When you discard"] = "Cuando descartas",
       ["When you enter the shop"] = "Al entrar en la tienda", ["When a new ante starts"] = "Cuando empieza una apuesta nueva", ["every {C:attention}%d{} times"] = "cada {C:attention}%d{} veces",
-      ["Appears in shops"] = "Sale en la tienda", ["Times it can be bought"] = "Veces que se compra", ["Shows from ante"] = "Sale desde la apuesta", ["Scores again"] = "Anota otra vez", ["+$ sell value"] = "+$ de venta",
+      ["Appears in shops"] = "Sale en la tienda", ["Upgrade of"] = "Mejora de", ["Needs this Voucher first"] = "Necesita este vale antes", ["Times it can be bought"] = "Veces que se compra", ["Shows from ante"] = "Sale desde la apuesta", ["Scores again"] = "Anota otra vez", ["+$ sell value"] = "+$ de venta",
       ["+ Only if"] = "+ Solo si", ["WHEN DOES IT HAPPEN?"] = "¿CUÁNDO PASA?", ["Directly, no voucher needed"] = "Directamente, sin otro vale", ["After %s is bought"] = "Tras comprar %s",
       ["WHEN DOES IT SHOW UP?"] = "¿CUÁNDO SALE?", ["Every N times"] = "Cada N veces", ["Needs {C:attention}%s{} first"] = "Necesita {C:attention}%s{} antes", ["Can be bought {C:attention}%d{} times"] = "Se compra {C:attention}%d{} veces",
     },

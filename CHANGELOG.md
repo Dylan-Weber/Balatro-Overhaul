@@ -2,6 +2,23 @@
 
 Changelog for the updates, first being the latest changes. 
 
+## 2.1.6
+
+*Overhaul 2.1.6, 2026-11-29. A big Forge update: your own achievements, special shops, music, Vouchers that lead to Legendaries, and lots of new rules.*
+
+### The Forge
+- **Your own achievements.** Build the goal from rules: any moment and any condition, plus deck, stake, owned Joker and hand score. Choose how many times it is needed (over all runs, in one run or in one round) and make it secret. They get their own Forge tab in Achievements, and your creations can wait for one to unlock.
+- **Special shops.** Every few shops from an ante of your choice: change prices, put an edition on everything, sell only one card type or add slots.
+- **Music.** Blinds, Challenges and Decks can play one of the game's themes or one of your Jukebox songs.
+- **Vouchers.** They can make Jokers of a rarity, copy a random Joker or consumable, and let Legendary Jokers show up in the shop and packs. A chain of Vouchers can lead to the Soul.
+- **Tarots and Spectrals can pick Jokers.** Use the switch next to Cards, then give the Joker an edition, a sticker or more sell value, copy it, or destroy it for money.
+- **New rules.** 21 new moments, 29 new conditions and 29 new effects. For example: a Glass card breaks, you reroll the Boss Blind, the ante is odd, it is night on your clock, turn a random Joker into another, destroy a rank from your deck, +1 hand size this round, Chips for each $1 you have.
+- **Exactly a hand.** Hand conditions can say the hand is exactly a Flush, not only that it contains one.
+- **Voucher tiers.** Set with Upgrade of. Other creations say Needs this Voucher first.
+
+### Fixes
+- Blind rewards above $8 show as a number like $13+, so big modded rewards no longer stretch the blind boxes.
+
 ## 2.1.5
 
 *Overhaul 2.1.5, 2026-11-28. Forge text editing, text selection with copy and paste, any card art in Start from, achievements from old saves, and crash fixes.*

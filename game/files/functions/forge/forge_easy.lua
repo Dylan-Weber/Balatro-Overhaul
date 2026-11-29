@@ -47,7 +47,7 @@ do
   set("during", "card_scored card_held hand_played before after first_hand card_drawn hand_debuffed would_lose other_joker hand_leveled", w)
   set("discard", "discard before_discard", w)
   set("rounds", "blind_selected round_end blind_skipped boss_beaten ante_up", w)
-  set("shop", "reroll shop_end shop_opened card_bought card_sold self_sold pack_opened pack_skipped joker_sold", w)
+  set("shop", "reroll shop_end shop_opened card_bought card_sold self_sold pack_opened pack_skipped joker_sold voucher_redeemed", w)
   set("cards", "cards_destroyed card_added joker_added tag_added consumable_used consumable_added money_earned money_spent", w)
   set("always", "passive", w)
 end

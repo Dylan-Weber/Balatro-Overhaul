@@ -78,7 +78,7 @@ local W = {
   first_hand = {r = 1}, blind_selected = {r = 1}, round_end = {r = 1}, blind_skipped = {r = 0.3}, reroll = {r = 1},
   shop_end = {r = 1}, card_sold = {r = 0.5}, pack_opened = {r = 0.7}, consumable_used = {r = 1.5}, card_bought = {r = 1.5},
   pack_skipped = {r = 0.3}, cards_destroyed = {r = 0.2}, card_added = {r = 0.5}, shop_enter = {r = 1}, ante_up = {r = 1 / 3},
-  money_earned = {r = 3}, money_spent = {r = 2}, card_drawn = {r = 12, card = true}, joker_sold = {r = 0.3}, joker_added = {r = 0.5}, tag_added = {r = 0.4}, boss_beaten = {r = 1 / 3},
+  money_earned = {r = 3}, money_spent = {r = 2}, card_drawn = {r = 12, card = true}, joker_sold = {r = 0.3}, joker_added = {r = 0.5}, tag_added = {r = 0.4}, boss_beaten = {r = 1 / 3}, voucher_redeemed = {r = 0.15},
   shop_opened = {r = 1}, hand_leveled = {r = 0.7}, consumable_added = {r = 1.5}, before_discard = {r = 2},
   self_sold = {once = true}, would_lose = {once = true}, now = {once = true}, used = {once = true}, passive = {perm = true},
 }

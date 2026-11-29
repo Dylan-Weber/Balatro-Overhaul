@@ -1,0 +1,389 @@
+BOP 1
+eol lf
+final 1
+base 0
+l 93
+local P = {}
+
+P.WHEN = {"blind_overkill", "pack_card_taken", "broke", "boss_rerolled", "seal_added", "edition_added"}
+P.CARD_WHEN = {seal_added = true, edition_added = true}
+P.ONLY = {"money_multiple", "colour_majority", "boss_disabled", "blind_size", "skips", "vouchers_count", "tags_count", "round_score"}
+P.GIVE = {"hand_size_round", "money_sell_total", "deck_perma_chips", "rarity_shop", "shop_voucher_add", "neg_consumable", "money_to_chips", "seal_played"}
+P.CAP = 30
+
+P.TEXT = {
+  en = {
+    blind_overkill = "When one hand beats the whole blind", pack_card_taken = "When you take a card from a pack", broke = "When your money drops to {C:money}$0{} or less",
+    boss_rerolled = "When you reroll the Boss Blind", seal_added = "When a card gets a seal", edition_added = "When a card or Joker gets an edition",
+    money_multiple = "your money is a multiple of {C:money}$%s{}", colour_majority = {red = "your deck has more {C:red}red{} than black cards", black = "your deck has more {C:attention}black{} than red cards"},
+    boss_disabled = "the Boss Blind is disabled", blind_size = "the blind needs %s {C:attention}%s{} chips", skips = "you skipped %s {C:attention}%s{} blinds this run",
+    vouchers_count = "you redeemed %s {C:attention}%s{} Vouchers", tags_count = "you hold %s {C:attention}%s{} Tags", round_score = "you scored %s {C:chips}%s{} chips this round",
+    hand_size_round = "{C:attention}+%s{} hand size this round", money_sell_total = "earn the sell value of all your Jokers", deck_perma_chips = "every card in your deck gains {C:chips}+%s{} chips for good",
+    rarity_shop = "{C:attention}%s{} Jokers show up more in the shop this round", shop_voucher_add = "add a {C:attention}Voucher{} to the next shop", neg_consumable = "make a random consumable {C:dark_edition}Negative{}",
+    money_to_chips = "{C:chips}+%s{} chips for each {C:money}$1{} you have", seal_played = "give a {C:attention}%s{} to every scoring card",
+  },
+  fr = {
+    blind_overkill = "Quand une seule main bat toute la blinde", pack_card_taken = "Quand vous prenez une carte d'un paquet", broke = "Quand votre argent tombe à {C:money}0 ${} ou moins",
+    boss_rerolled = "Quand vous relancez la Blinde de boss", seal_added = "Quand une carte reçoit un sceau", edition_added = "Quand une carte ou un Joker reçoit une édition",
+    money_multiple = "votre argent est un multiple de {C:money}%s ${}", colour_majority = {red = "votre jeu a plus de cartes {C:red}rouges{} que noires", black = "votre jeu a plus de cartes {C:attention}noires{} que rouges"},
+    boss_disabled = "la Blinde de boss est désactivée", blind_size = "la blinde demande %s {C:attention}%s{} jetons", skips = "vous avez passé %s {C:attention}%s{} blindes dans la partie",
+    vouchers_count = "vous avez utilisé %s {C:attention}%s{} bons", tags_count = "vous avez %s {C:attention}%s{} étiquettes", round_score = "vous avez marqué %s {C:chips}%s{} jetons cette manche",
+    hand_size_round = "{C:attention}+%s{} cartes en main cette manche", money_sell_total = "gagnez la valeur de revente de tous vos Jokers", deck_perma_chips = "chaque carte de votre jeu gagne {C:chips}+%s{} jetons pour toujours",
+    rarity_shop = "les Jokers {C:attention}%s{} apparaissent plus en boutique cette manche", shop_voucher_add = "ajoute un {C:attention}bon{} à la prochaine boutique", neg_consumable = "rend un consommable au hasard {C:dark_edition}Négatif{}",
+    money_to_chips = "{C:chips}+%s{} jetons pour chaque {C:money}1 ${} que vous avez", seal_played = "donne un {C:attention}%s{} à chaque carte qui marque",
+  },
+  es = {
+    blind_overkill = "Cuando una sola mano supera toda la ciega", pack_card_taken = "Cuando tomas una carta de un paquete", broke = "Cuando tu dinero baja a {C:money}$0{} o menos",
+    boss_rerolled = "Cuando cambias la ciega jefe", seal_added = "Cuando una carta recibe un sello", edition_added = "Cuando una carta o un comodín recibe una edición",
+    money_multiple = "tu dinero es múltiplo de {C:money}$%s{}", colour_majority = {red = "tu baraja tiene más cartas {C:red}rojas{} que negras", black = "tu baraja tiene más cartas {C:attention}negras{} que rojas"},
+    boss_disabled = "la ciega jefe está desactivada", blind_size = "la ciega pide %s {C:attention}%s{} fichas", skips = "saltaste %s {C:attention}%s{} ciegas en la partida",
+    vouchers_count = "canjeaste %s {C:attention}%s{} vales", tags_count = "tienes %s {C:attention}%s{} etiquetas", round_score = "anotaste %s {C:chips}%s{} fichas esta ronda",
+    hand_size_round = "{C:attention}+%s{} de tamaño de mano esta ronda", money_sell_total = "gana el valor de venta de todos tus comodines", deck_perma_chips = "cada carta de tu baraja gana {C:chips}+%s{} fichas para siempre",
+    rarity_shop = "los comodines {C:attention}%s{} salen más en la tienda esta ronda", shop_voucher_add = "añade un {C:attention}vale{} a la próxima tienda", neg_consumable = "vuelve {C:dark_edition}negativo{} un consumible al azar",
+    money_to_chips = "{C:chips}+%s{} fichas por cada {C:money}$1{} que tienes", seal_played = "da un {C:attention}%s{} a cada carta que anota",
+  },
+}
+
+P.RARITY = {en = {Common = "Common", Uncommon = "Uncommon", Rare = "Rare"}, fr = {Common = "Communs", Uncommon = "Peu communs", Rare = "Rares"}, es = {Common = "comunes", Uncommon = "poco comunes", Rare = "raros"}}
+
+P.LABEL_ONLY = {money_multiple = "Money is a multiple of", colour_majority = "Deck colour majority", boss_disabled = "Boss Blind is disabled", blind_size = "Blind size (chips)",
+  skips = "Blinds skipped this run", vouchers_count = "Vouchers redeemed", tags_count = "Tags held", round_score = "Chips scored this round"}
+P.LABEL_GIVE = {hand_size_round = "Hand size this round", money_sell_total = "Cash in Joker sell values", deck_perma_chips = "Chips to the whole deck", rarity_shop = "More of a rarity in the shop",
+  shop_voucher_add = "Extra Voucher in the shop", neg_consumable = "Negative consumable", money_to_chips = "Chips from your money", seal_played = "Seal every scoring card"}
+P.LABEL_VALUE = {red = "More red cards", black = "More black cards", Common = "Common", Uncommon = "Uncommon", Rare = "Rare"}
+P.LOC = {
+  fr = {["Money is a multiple of"] = "Argent multiple de", ["Deck colour majority"] = "Couleur majoritaire du jeu", ["Boss Blind is disabled"] = "Blinde de boss désactivée", ["Blind size (chips)"] = "Taille de la blinde (jetons)",
+    ["Blinds skipped this run"] = "Blindes passées dans la partie", ["Vouchers redeemed"] = "Bons utilisés", ["Tags held"] = "Étiquettes possédées", ["Chips scored this round"] = "Jetons marqués cette manche",
+    ["Hand size this round"] = "Cartes en main cette manche", ["Cash in Joker sell values"] = "Encaisser la revente des Jokers", ["Chips to the whole deck"] = "Jetons pour tout le jeu", ["More of a rarity in the shop"] = "Plus d'une rareté en boutique",
+    ["Extra Voucher in the shop"] = "Bon en plus en boutique", ["Negative consumable"] = "Consommable négatif", ["Chips from your money"] = "Jetons selon votre argent", ["Seal every scoring card"] = "Sceller chaque carte qui marque",
+    ["More red cards"] = "Plus de cartes rouges", ["More black cards"] = "Plus de cartes noires", ["Common"] = "Commun", ["Uncommon"] = "Peu commun", ["Rare"] = "Rare"},
+  es = {["Money is a multiple of"] = "Dinero múltiplo de", ["Deck colour majority"] = "Color mayoritario de la baraja", ["Boss Blind is disabled"] = "Ciega jefe desactivada", ["Blind size (chips)"] = "Tamaño de la ciega (fichas)",
+    ["Blinds skipped this run"] = "Ciegas saltadas en la partida", ["Vouchers redeemed"] = "Vales canjeados", ["Tags held"] = "Etiquetas que tienes", ["Chips scored this round"] = "Fichas anotadas esta ronda",
+    ["Hand size this round"] = "Tamaño de mano esta ronda", ["Cash in Joker sell values"] = "Cobrar la venta de los comodines", ["Chips to the whole deck"] = "Fichas para toda la baraja", ["More of a rarity in the shop"] = "Más de una rareza en la tienda",
+    ["Extra Voucher in the shop"] = "Vale extra en la tienda", ["Negative consumable"] = "Consumible negativo", ["Chips from your money"] = "Fichas según tu dinero", ["Seal every scoring card"] = "Sellar cada carta que anota",
+    ["More red cards"] = "Más cartas rojas", ["More black cards"] = "Más cartas negras", ["Common"] = "Común", ["Uncommon"] = "Poco común", ["Rare"] = "Raro"},
+}
+
+local function lk(lang)
+  if lang == "es_ES" or lang == "es_419" or lang == "es" then return "es" end
+  if lang == "fr" then return "fr" end
+  return "en"
+end
+local function tx(lang) return P.TEXT[lk(lang)] end
+local function num(v) return tonumber(v) or 0 end
+local function game() return G and G.GAME end
+local function ev(fn, delay) G.E_MANAGER:add_event(Event({trigger = "after", delay = delay or 0.2, func = function() fn() return true end})) end
+local function set(list) local t = {} for _, v in ipairs(list) do t[v] = true end return t end
+
+function P.red_black()
+  local r, b = 0, 0
+  for _, c in ipairs(G.playing_cards or {}) do
+    local s = c.base and c.base.suit
+    if s == "Hearts" or s == "Diamonds" then r = r + 1 elseif s == "Spades" or s == "Clubs" then b = b + 1 end
+  end
+  return r, b
+end
+
+function P.capped(key)
+  local g = game()
+  if not g then return true end
+  g.forge_p6_cap = g.forge_p6_cap or {}
+  local k = key .. ":" .. tostring(g.round or 0)
+  if num(g.forge_p6_cap[k]) >= P.CAP then return true end
+  g.forge_p6_cap[k] = num(g.forge_p6_cap[k]) + 1
+  return false
+end
+
+function P.add_voucher()
+  if not (G.shop_vouchers and get_next_voucher_key) then return false end
+r 9 305 %20%20 -
+l 3
+  local key = get_next_voucher_key(true)
+  if not key or not G.P_CENTERS[key] then G.ARGS.voucher_tag = nil return false end
+  G.ARGS.voucher_tag[key] = true
+r 9 308 %20%20 -
+l 2
+  local card = Card(G.shop_vouchers.T.x + G.shop_vouchers.T.w / 2, G.shop_vouchers.T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.P_CENTERS[key], {bypass_discovery_center = true, bypass_discovery_ui = true})
+  create_shop_card_ui(card, "Voucher", G.shop_vouchers)
+r 3 1446 %20%20 -
+r 7 3131 %20%20 -
+r 9 314 %20%20 -
+l 176
+  return true
+end
+
+function P.rules(R, T)
+  if P.ruled then return end
+  P.ruled = true
+  for _, w in ipairs(P.WHEN) do
+    if not R.member(R.WHEN, w) then R.WHEN[#R.WHEN + 1] = w end
+    if not R.member(R.JOKER_WHEN, w) then R.JOKER_WHEN[#R.JOKER_WHEN + 1] = w end
+    if R.HOST_WHEN.run and not R.member(R.HOST_WHEN.run, w) then R.HOST_WHEN.run[#R.HOST_WHEN.run + 1] = w end
+    if P.CARD_WHEN[w] then R.CARD_WHEN[w] = true end
+    if R.V8_IDS then R.V8_IDS[w] = true end
+  end
+  local FA = package.loaded["functions/forge/forge_achievements"]
+  if FA and FA.WHENS then for _, w in ipairs(P.WHEN) do if not R.member(FA.WHENS, w) then FA.WHENS[#FA.WHENS + 1] = w end end end
+  for l, t in pairs(P.TEXT) do
+    if T.W and T.W[l] then for _, w in ipairs(P.WHEN) do T.W[l][w] = t[w] end end
+  end
+  local M = package.loaded["functions/forge/forge_moments"]
+  if M and M.TEXT then for l, t in pairs(P.TEXT) do M.TEXT[l] = M.TEXT[l] or {} for _, w in ipairs(P.WHEN) do M.TEXT[l][w] = t[w] end end end
+  for _, id in ipairs(P.ONLY) do if not R.member(R.ONLY, id) then R.ONLY[#R.ONLY + 1] = id end end
+  for _, id in ipairs(P.GIVE) do if not R.member(R.GIVE, id) then R.GIVE[#R.GIVE + 1] = id end end
+  for id, l in pairs(P.LABEL_ONLY) do R.LABEL_ONLY[id] = l end
+  for id, l in pairs(P.LABEL_GIVE) do R.LABEL_GIVE[id] = l end
+
+  local NUM = {money_multiple = {def = 5, lo = 1, hi = 1000, step = 1, big = 5}, blind_size = {def = 1000, lo = 0, hi = 1e15, step = 100, big = 1000},
+    skips = {def = 1, lo = 0, hi = 100, step = 1, big = 5}, vouchers_count = {def = 2, lo = 0, hi = 100, step = 1, big = 5},
+    tags_count = {def = 1, lo = 0, hi = 50, step = 1, big = 5}, round_score = {def = 300, lo = 0, hi = 1e15, step = 50, big = 500},
+    hand_size_round = {def = 1, lo = 1, hi = 20, step = 1, big = 5}, deck_perma_chips = {def = 2, lo = 1, hi = 1000, step = 1, big = 10},
+    money_to_chips = {def = 1, lo = 1, hi = 100, step = 1, big = 5}}
+  for k, v in pairs(NUM) do R.NUM[k] = v end
+  for _, id in ipairs({"blind_size", "skips", "vouchers_count", "tags_count", "round_score"}) do
+    R.DEFAULT_ONLY[id] = function() return {id = id, op = "at_least", n = NUM[id].def} end
+    R.CLEAN_ONLY[id] = function(c) c.v = nil c.op = c.op or "at_least" end
+  end
+  R.DEFAULT_ONLY.money_multiple = function() return {id = "money_multiple", n = 5} end
+  R.CLEAN_ONLY.money_multiple = function(c) c.v, c.op = nil, nil if num(c.n) < 1 then c.n = 1 end end
+  R.DEFAULT_ONLY.colour_majority = function() return {id = "colour_majority", v = "red"} end
+  R.CLEAN_ONLY.colour_majority = function(c) if c.v ~= "black" then c.v = "red" end c.op, c.n = nil, nil end
+  R.DEFAULT_ONLY.boss_disabled = function() return {id = "boss_disabled"} end
+  R.CLEAN_ONLY.boss_disabled = function(c) c.v, c.op, c.n = nil, nil, nil end
+
+  R.CHECKS.money_multiple = function(o)
+    local d, n = math.floor(num(game() and game().dollars)), math.max(1, math.floor(num(o.n)))
+    return d > 0 and d % n == 0
+  end
+  R.CHECKS.colour_majority = function(o)
+    local r, b = P.red_black()
+    if o.v == "black" then return b > r end
+    return r > b
+  end
+  R.CHECKS.boss_disabled = function()
+    local b = game() and game().blind
+    return b ~= nil and b.boss and b.disabled and true or false
+  end
+  R.CHECKS.blind_size = function(o) return R.compare(o.op, num(game() and game().blind and game().blind.chips), num(o.n)) end
+  R.CHECKS.skips = function(o) return R.compare(o.op, num(game() and game().skips), num(o.n)) end
+  R.CHECKS.vouchers_count = function(o)
+    local n = 0
+    for _, v in pairs(game() and game().used_vouchers or {}) do if v then n = n + 1 end end
+    return R.compare(o.op, n, num(o.n))
+  end
+  R.CHECKS.tags_count = function(o) return R.compare(o.op, #(game() and game().tags or {}), num(o.n)) end
+  R.CHECKS.round_score = function(o) return R.compare(o.op, num(game() and game().chips), num(o.n)) end
+
+  local TO, TG = R.TEXT_ONLY, R.TEXT_GIVE
+  local function op(s, o) return s[o.op or "at_least"] or s.at_least end
+  for _, id in ipairs({"blind_size", "skips", "vouchers_count", "tags_count", "round_score"}) do
+    TO[id] = function(o, s, lang) return string.format(tx(lang)[id], op(s, o), T.fmt_n(num(o.n))) end
+  end
+  TO.money_multiple = function(o, s, lang) return string.format(tx(lang).money_multiple, T.fmt_n(math.max(1, num(o.n)))) end
+  TO.colour_majority = function(o, s, lang) return tx(lang).colour_majority[o.v] or tx(lang).colour_majority.red end
+  TO.boss_disabled = function(o, s, lang) return tx(lang).boss_disabled end
+
+  R.VALUES_ONLY = R.VALUES_ONLY or {}
+  R.VALUES_GIVE = R.VALUES_GIVE or {}
+  local function lab(v) return mod_loc and mod_loc(P.LABEL_VALUE[v] or v) or (P.LABEL_VALUE[v] or v) end
+  R.VALUES_ONLY.colour_majority = function() return {{label = lab("red"), value = "red"}, {label = lab("black"), value = "black"}} end
+  R.VALUES_GIVE.rarity_shop = function() return {{label = lab("Common"), value = "Common"}, {label = lab("Uncommon"), value = "Uncommon"}, {label = lab("Rare"), value = "Rare"}} end
+  R.VALUES_GIVE.seal_played = function()
+    local out = {}
+    for _, v in ipairs(R.seals()) do out[#out + 1] = {label = T.seal_name and T.seal_name(v) or v, value = v} end
+    return out
+  end
+
+  local DEF = {hand_size_round = {n = 1}, money_sell_total = {}, deck_perma_chips = {n = 2}, rarity_shop = {v = "Rare"}, shop_voucher_add = {}, neg_consumable = {}, money_to_chips = {n = 1}, seal_played = {v = "Gold"}}
+  for id, d in pairs(DEF) do
+    R.DEFAULT_GIVE[id] = function() local g = {id = id} for k, v in pairs(d) do g[k] = v end return g end
+  end
+  for _, id in ipairs({"hand_size_round", "deck_perma_chips", "money_to_chips"}) do R.CLEAN_GIVE[id] = function(e) e.v = nil end end
+  for _, id in ipairs({"money_sell_total", "shop_voucher_add", "neg_consumable"}) do R.CLEAN_GIVE[id] = function(e) e.v, e.n = nil, nil end end
+  R.CLEAN_GIVE.rarity_shop = function(e) if e.v ~= "Common" and e.v ~= "Uncommon" then e.v = "Rare" end e.n = nil end
+  R.CLEAN_GIVE.seal_played = function(e) if type(e.v) ~= "string" then e.v = "Gold" end e.n = nil end
+
+  local SCORE = set({"card_scored", "card_held", "hand_played"})
+  local HAND = set({"card_scored", "hand_played", "before", "after"})
+  R.GIVE_WHEN.money_to_chips = SCORE
+  R.GIVE_WHEN.seal_played = HAND
+  R.SCORE_GIVE.money_to_chips = "chips"
+  R.AMOUNT.money_to_chips = function(g) return math.max(0, math.floor(num(game() and game().dollars))) * num(g.n) end
+
+  TG.hand_size_round = function(g, s, lang) return string.format(tx(lang).hand_size_round, T.fmt_n(num(g.n))) end
+  TG.money_sell_total = function(g, s, lang) return tx(lang).money_sell_total end
+  TG.deck_perma_chips = function(g, s, lang) return string.format(tx(lang).deck_perma_chips, T.fmt_n(num(g.n))) end
+  TG.rarity_shop = function(g, s, lang) return string.format(tx(lang).rarity_shop, (P.RARITY[lk(lang)] or P.RARITY.en)[g.v or "Rare"] or g.v) end
+  TG.shop_voucher_add = function(g, s, lang) return tx(lang).shop_voucher_add end
+  TG.neg_consumable = function(g, s, lang) return tx(lang).neg_consumable end
+  TG.money_to_chips = function(g, s, lang) return string.format(tx(lang).money_to_chips, T.fmt_n(num(g.n))) end
+  TG.seal_played = function(g, s, lang) return string.format(tx(lang).seal_played, T.seal_name and T.seal_name(g.v) or g.v) end
+
+  local D = R.DOS
+  D.hand_size_round = function(g)
+    local n = math.max(1, math.floor(num(g.n)))
+    if not G.hand then return end
+    game().forge_hs_round = num(game().forge_hs_round) + n
+    G.hand:change_size(n)
+  end
+  D.money_sell_total = function()
+    local t = 0
+    for _, j in ipairs(G.jokers and G.jokers.cards or {}) do t = t + num(j.sell_cost) end
+    if t > 0 then ease_dollars(t) end
+  end
+  D.deck_perma_chips = function(g)
+    local n = num(g.n)
+    for _, c in ipairs(G.playing_cards or {}) do
+      if c.ability then c.ability.perma_bonus = num(c.ability.perma_bonus) + n end
+    end
+    ev(function() for _, c in ipairs(G.hand and G.hand.cards or {}) do c:juice_up(0.3, 0.3) end end, 0.1)
+  end
+  D.rarity_shop = function(g)
+    local k = g.v == "Common" and "Common" or g.v == "Uncommon" and "Uncommon" or "Rare"
+    game().forge_rarity_round = {v = k, round = game().round}
+  end
+  D.shop_voucher_add = function()
+    if G.STATE == G.STATES.SHOP and G.shop_vouchers then
+      ev(P.add_voucher, 0.1)
+    else
+      game().forge_voucher_pending = num(game().forge_voucher_pending) + 1
+    end
+  end
+  D.neg_consumable = function()
+    local pool = {}
+    for _, c in ipairs(G.consumeables and G.consumeables.cards or {}) do if not c.edition then pool[#pool + 1] = c end end
+    if #pool == 0 then return end
+    local c = pseudorandom_element(pool, pseudoseed("forge_negcons"))
+    ev(function() c:set_edition({negative = true}, true) c:juice_up() end)
+  end
+  D.seal_played = function(g, card, src, context)
+    local list = {}
+    for _, c in ipairs(context and context.scoring_hand or {}) do if not c.debuff and c.seal ~= g.v then list[#list + 1] = c end end
+    if #list == 0 then return end
+    for _, c in ipairs(list) do c.forge_pending_seal = g.v end
+    ev(function()
+      for _, c in ipairs(list) do
+        if c.forge_pending_seal then c:set_seal(c.forge_pending_seal, nil, true) c.forge_pending_seal = nil end
+      end
+    end, 0.1)
+  end
+end
+
+function P.install()
+  if P.installed then return end
+  local okh, Hooks = pcall(require, "overhaul.hooks")
+  if not okh then return end
+  P.installed = true
+  local function fire(when, ctx)
+    local m = package.loaded["functions/forge/forge_moments"]
+    if m and m.fire then pcall(m.fire, when, ctx or {}) end
+  end
+  local function live(area)
+    return area ~= nil and (area == G.hand or area == G.deck or area == G.play or area == G.discard or area == G.jokers or area == G.consumeables)
+  end
+  Hooks.wrap("G.FUNCS", "evaluate_play", function(orig) return function(e, ...)
+    local g = G.GAME
+    local r = orig(e, ...)
+    if g and g.blind then
+r 3 617 %20%20%20%20%20%20 -
+l 19
+        local need = num(g.blind.chips)
+        local got = math.floor(num(rawget(_G, "hand_chips")) * num(rawget(_G, "mult")))
+        if need > 0 and got >= need then fire("blind_overkill", {}) end
+        return true
+      end}))
+    end
+    return r
+  end end, {id = "forge_p6.overkill"})
+  Hooks.wrap("G.FUNCS", "use_card", function(orig) return function(e, ...)
+    local card = e and e.config and e.config.ref_table
+    if card and G.pack_cards and card.area == G.pack_cards then
+      G.E_MANAGER:add_event(Event({func = function() fire("pack_card_taken", {forge_card = card}) return true end}))
+    end
+    return orig(e, ...)
+  end end, {id = "forge_p6.packtake"})
+  Hooks.wrap(_G, "ease_dollars", function(orig) return function(mod, instant, ...)
+    local g = G.GAME
+    local r = orig(mod, instant, ...)
+    if g and num(mod) < 0 then
+r 3 617 %20%20%20%20%20%20 -
+l 78
+        if num(g.dollars) <= 0 and not g.forge_broke then
+          g.forge_broke = true
+          fire("broke", {})
+        end
+        return true
+      end}))
+    elseif g and num(mod) > 0 then
+      G.E_MANAGER:add_event(Event({func = function() if num(g.dollars) > 0 then g.forge_broke = nil end return true end}))
+    end
+    return r
+  end end, {id = "forge_p6.broke"})
+  Hooks.wrap("G.FUNCS", "reroll_boss", function(orig) return function(...)
+    local r = orig(...)
+    G.E_MANAGER:add_event(Event({func = function() fire("boss_rerolled", {}) return true end}))
+    return r
+  end end, {id = "forge_p6.bossroll"})
+  Hooks.wrap("Card", "set_seal", function(orig) return function(self, seal, ...)
+    local had = self.seal
+    local r = orig(self, seal, ...)
+    if seal and self.seal and self.seal ~= had and G.GAME and live(self.area) and self.playing_card and not P.capped("seal") then
+      local c = self
+      G.E_MANAGER:add_event(Event({func = function() fire("seal_added", {other_card = c}) return true end}))
+    end
+    return r
+  end end, {id = "forge_p6.seal"})
+  Hooks.wrap("Card", "set_edition", function(orig) return function(self, edition, ...)
+    local had = self.edition and self.edition.type
+    local r = orig(self, edition, ...)
+    local now = self.edition and self.edition.type
+    if edition and now and now ~= had and G.GAME and live(self.area) and not P.capped("edition") then
+      local c = self
+      local ctx = c.ability and c.ability.set == "Joker" and {forge_joker = c} or c.playing_card and {other_card = c} or {forge_card = c}
+      G.E_MANAGER:add_event(Event({func = function() fire("edition_added", ctx) return true end}))
+    end
+    return r
+  end end, {id = "forge_p6.edition"})
+  Hooks.wrap("Game", "update_shop", function(orig) return function(self, dt, ...)
+    local r = orig(self, dt, ...)
+    local g = G.GAME
+    if g and num(g.forge_voucher_pending) > 0 and G.STATE_COMPLETE and G.shop_vouchers and not g.forge_voucher_busy then
+      g.forge_voucher_busy = true
+      G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.5, func = function()
+        while num(g.forge_voucher_pending) > 0 do
+          g.forge_voucher_pending = num(g.forge_voucher_pending) - 1
+          if not P.add_voucher() then g.forge_voucher_pending = 0 end
+        end
+        g.forge_voucher_busy = nil
+        return true
+      end}))
+    end
+    return r
+  end end, {id = "forge_p6.voucher"})
+  Hooks.wrap(_G, "get_current_pool", function(orig) return function(_type, _rarity, legendary, append, ...)
+    local g = G.GAME
+    local want = g and g.forge_rarity_round
+    if _type == "Joker" and not legendary and _rarity == nil and want and want.round == g.round and G.STATE == G.STATES.SHOP then
+      local roll = pseudorandom("forge_rarity_shop")
+      if roll < 0.5 then _rarity = ({Common = 0, Uncommon = 0.8, Rare = 0.99})[want.v] end
+    end
+    return orig(_type, _rarity, legendary, append, ...)
+  end end, {id = "forge_p6.rarity"})
+  Hooks.wrap(_G, "end_round", function(orig) return function(...)
+    local g = G.GAME
+    if g and num(g.forge_hs_round) > 0 and G.hand then
+      local n = num(g.forge_hs_round)
+      g.forge_hs_round = 0
+      G.hand:change_size(-n)
+    end
+    return orig(...)
+  end end, {id = "forge_p6.endround"})
+end
+
+local function register_strings()
+  if mod_loc_register then mod_loc_register{fr = P.LOC.fr, es = P.LOC.es} end
+end
+register_strings()
+
+return P
+end

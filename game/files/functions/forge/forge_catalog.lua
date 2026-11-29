@@ -36,15 +36,15 @@ Cat.KINDS = {
     adv_fields = {{id = "blueprint", label = "Blueprint copies it", type = "toggle", def = true}, {id = "eternal", label = "Can be Eternal", type = "toggle", def = true}, {id = "perishable", label = "Can be Perishable", type = "toggle", def = true}}},
   {id = "tarot", label = "Tarot", plural = "Tarots", set = "Tarot", sample = "c_fool", shape = "card", effects = "use", simple_max = 1, max = 3,
     fields = {{id = "cost", label = "Cost", type = "num", num = n(1, 10, 3, 1, "$")}, {id = "select", label = "Cards to pick", type = "num", num = n(0, 5, 2)}, {id = "ctype", label = "Card type", type = "choice", options = {}, def = "none", none = true, own = "ctype"}},
-    adv_fields = {{id = "requires", label = "Appears in shops", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
+    adv_fields = {{id = "requires", label = "Needs this Voucher first", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
   {id = "planet", label = "Planet", plural = "Planets", set = "Planet", sample = "c_mercury", shape = "card", effects = "planet", simple_max = 0, max = 2,
     fields = {{id = "hand", label = "Poker hand", type = "choice", options = Cat.HANDS, def = "Pair", all = true, own = "hand"}, {id = "levels", label = "Levels", type = "num", num = n(1, 5, 1)}},
-    adv_fields = {{id = "chips", label = "Chips per level", type = "num", num = n(0, 100, 15, 5)}, {id = "mult", label = "Mult per level", type = "num", num = n(0, 10, 1)}, {id = "cost", label = "Cost", type = "num", num = n(1, 10, 3, 1, "$")}, {id = "requires", label = "Appears in shops", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
+    adv_fields = {{id = "chips", label = "Chips per level", type = "num", num = n(0, 100, 15, 5)}, {id = "mult", label = "Mult per level", type = "num", num = n(0, 10, 1)}, {id = "cost", label = "Cost", type = "num", num = n(1, 10, 3, 1, "$")}, {id = "requires", label = "Needs this Voucher first", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
   {id = "spectral", label = "Spectral", plural = "Spectrals", set = "Spectral", sample = "c_familiar", shape = "card", effects = "spectral", simple_max = 2, max = 4,
     fields = {{id = "cost", label = "Cost", type = "num", num = n(1, 10, 4, 1, "$")}, {id = "select", label = "Cards to pick", type = "num", num = n(0, 5, 1)}, {id = "ctype", label = "Card type", type = "choice", options = {}, def = "none", none = true, own = "ctype"}},
-    adv_fields = {{id = "requires", label = "Appears in shops", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
+    adv_fields = {{id = "requires", label = "Needs this Voucher first", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}}},
   {id = "voucher", label = "Voucher", plural = "Vouchers", set = "Voucher", sample = "v_overstock_norm", shape = "card", effects = "voucher", simple_max = 1, max = 3, whens = "run",
-    fields = {{id = "cost", label = "Cost", type = "num", num = n(5, 20, 10, 1, "$")}, {id = "requires", label = "Appears in shops", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher"}},
+    fields = {{id = "cost", label = "Cost", type = "num", num = n(5, 20, 10, 1, "$")}, {id = "requires", label = "Upgrade of", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher"}},
     adv_fields = {{id = "max_buys", label = "Times it can be bought", type = "num", num = n(1, 1, 1), new = true}, {id = "min_ante", label = "Shows from ante", type = "num", num = n(1, 1, 1), new = true}, {id = "weight", label = "How often it shows", type = "num", num = n(0, 1, 1), new = true}}},
   {id = "enhancement", label = "Enhancement", plural = "Enhancements", set = "Enhanced", sample = "m_bonus", shape = "playing",
     fields = {{id = "chips", label = "+Chips when scored", type = "num", num = n(0, 200, 30, 5)}, {id = "mult", label = "+Mult when scored", type = "num", num = n(0, 30, 0)}, {id = "xmult", label = "XMult when scored", type = "num", num = n(1, 4, 1, 0.25, "x")}, {id = "money", label = "$ when scored", type = "num", num = n(0, 10, 0, 1, "$")}},
@@ -65,7 +65,7 @@ Cat.KINDS = {
   {id = "deck", label = "Deck", plural = "Decks", set = "Back", sample = "b_red", shape = "back", effects = "deck", simple_max = 3, max = 8, whens = "run", fields = {}},
   {id = "booster", label = "Booster", plural = "Booster packs", set = "Booster", sample = "p_arcana_normal_1", shape = "card",
     fields = {{id = "pack", label = "Cards inside", type = "choice", options = Cat.PACKS, def = "Arcana", own = "ctype"}, {id = "size", label = "Size", type = "choice", options = Cat.PACK_SIZES, def = "Normal"}, {id = "cost", label = "Cost", type = "num", num = n(2, 12, 4, 1, "$")}},
-    adv_fields = {{id = "shown", label = "Cards shown", type = "num", num = n(2, 6, 3)}, {id = "choose", label = "Cards to take", type = "num", num = n(1, 3, 1)}, {id = "weight", label = "How often it shows", type = "num", num = n(1, 20, 4)}, {id = "requires", label = "Appears in shops", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}, {id = "own_only", label = "Only my creations", type = "toggle", def = false, new = true}}},
+    adv_fields = {{id = "shown", label = "Cards shown", type = "num", num = n(2, 6, 3)}, {id = "choose", label = "Cards to take", type = "num", num = n(1, 3, 1)}, {id = "weight", label = "How often it shows", type = "num", num = n(1, 20, 4)}, {id = "requires", label = "Needs this Voucher first", type = "choice", options = Cat.VOUCHERS, def = "none", none = true, dynamic = "voucher", new = true}, {id = "own_only", label = "Only my creations", type = "toggle", def = false, new = true}}},
   {id = "collab", label = "Collab", plural = "Collabs", set = "Collab", sample = "H_K", shape = "playing",
     fields = {{id = "suit", label = "Suit", type = "choice", options = Cat.SUITS, def = "Hearts", own = "suit"}}},
   {id = "suit", label = "Suit", plural = "Suits", set = "Suit", sample = "S_A", shape = "playing",
@@ -110,6 +110,13 @@ Cat.KINDS = {
       {id = "keep", label = "Keeps upgrades", type = "toggle", def = false}}},
   {id = "sticker", label = "Sticker", plural = "Stickers", set = "Sticker", sample = "j_joker", shape = "card", effects = "sticker", simple_max = 2, max = 4,
     fields = {{id = "look", label = "Look", type = "choice", options = Cat.STICKER_LOOKS, def = "Purple"}, {id = "colour", label = "Colour", type = "choice", options = Cat.TYPE_COLOURS, def = "PURPLE"}, {id = "chance", label = "Shop chance", type = "num", num = n(0, 100, 10, 1, "%")}}},
+  {id = "shop", label = "Special shop", plural = "Special shops", set = "Shop", sample = "v_overstock_norm", atlas = "Voucher", shape = "card",
+    fields = {{id = "every", label = "Every Nth shop", type = "num", num = n(1, 20, 3)}, {id = "from_ante", label = "From ante", type = "num", num = n(1, 8, 1)},
+      {id = "price", label = "Price change", type = "num", num = n(-90, 300, 0, 10, "%")}, {id = "edition", label = "Edition on everything", type = "choice", options = {"foil", "holo", "polychrome", "negative"}, def = "none", none = true, what = "shader"},
+      {id = "only", label = "Only sells", type = "choice", options = {"Joker", "Tarot", "Planet", "Spectral", "Base"}, def = "none", none = true, what = "shoponly"}, {id = "slots", label = "Extra card slots", type = "num", num = n(0, 3, 0)}}},
+  {id = "achievement", label = "Achievement", plural = "Achievements", set = "Achievement", sample = "j_ticket", atlas = "Joker", shape = "card",
+    fields = {{id = "amount", label = "Times needed", type = "num", num = n(1, 1e9, 1, 1)}, {id = "scope", label = "Scope", type = "choice", options = {"all", "run", "round"}, def = "all", what = "achscope"},
+      {id = "tier", label = "Tier", type = "choice", options = {"Common", "Rare", "Epic", "Legendary"}, def = "Rare"}, {id = "secret", label = "Secret", type = "toggle", def = false}}},
   {id = "challenge", label = "Challenge", plural = "Challenges", set = "Challenge", sample = "b_challenge", shape = "back", effects = "challenge", simple_max = 4, max = 40, whens = "run", fields = {}},
 }
 
@@ -277,6 +284,10 @@ Cat.RUN = {
   run("tag", "Give tags", n(1, 1e3, 1), "Gives {C:attention}%d{} %s", {v = "tag"}),
   run("enhance_random", "Enhance random deck cards", n(1, 1e3, 2), "Turns {C:attention}%d{} random cards in your deck into {C:attention}%s{}", {v = "enhancement"}),
   run("add_cards", "Add cards to the deck", n(1, 1e3, 2), "Adds {C:attention}%d{} %s to your deck", {v = "addcard"}),
+  run("joker_rarity", "Make Jokers of a rarity", n(1, 50, 1), "Makes {C:attention}%d{} %s Joker", {v = "rarity", simple = true}),
+  run("copy_joker", "Copy a random Joker", n(1, 50, 1), "Makes {C:attention}%d{} copy of a random {C:attention}Joker{}"),
+  run("copy_consumable", "Copy a random consumable", n(1, 50, 1), "Makes {C:attention}%d{} copy of a random {C:attention}consumable{}"),
+  run("legendary_shop", "Legendaries can appear", nil, "{C:legendary,E:1}Legendary{} Jokers can appear in the shop and packs", {simple = true}),
   run("joker_edition", "Edition on a random Joker", nil, "Adds {C:dark_edition}%s{} to a random Joker", {v = "shader"}),
   run("sell_value", "Jokers gain sell value", n(-1e6, 1e9, 1, 1, "$"), "Every Joker gains {C:money}%s{} sell value", {args = {"n"}}),
   run("hands_round", "+Hands this round", n(-1e3, 1e3, 1), "{C:blue}%s{} hand this round", {args = {"n"}, sign = true, whens = Cat.ROUND_WHEN}),
@@ -340,6 +351,34 @@ for _, e in ipairs({
   Cat.EFFECTS.use[#Cat.EFFECTS.use + 1] = e
   Cat.EFFECTS.spectral[#Cat.EFFECTS.spectral + 1] = e
   if e.id == "level_random" or e.id == "tag" then Cat.EFFECTS.planet[#Cat.EFFECTS.planet + 1] = e end
+end
+Cat.JOKER_PICK = {jk_edition = true, jk_destroy = true, jk_copy = true, jk_sticker = true, jk_sell = true}
+for _, e in ipairs({
+  {id = "jk_edition", label = "Edition on the picked Joker", v = "jedition", line = "Gives the picked {C:attention}Joker{} {C:dark_edition}%s{}", simple = true, new = true},
+  {id = "jk_destroy", label = "Destroy the picked Joker for money", num = n(0, 10, 3, 1, "x"), line = "Destroys the picked {C:attention}Joker{}, gain {C:money}%s{} its sell value", args = {"n"}, simple = true, new = true},
+  {id = "jk_copy", label = "Copy the picked Joker", num = n(1, 5, 1), line = "Makes {C:attention}%d{} copy of the picked {C:attention}Joker{}", simple = true, new = true},
+  {id = "jk_sticker", label = "Sticker on the picked Joker", v = "jsticker", line = "Puts {C:attention}%s{} on the picked {C:attention}Joker{}", new = true},
+  {id = "jk_sell", label = "Picked Joker gains sell value", num = n(1, 1e6, 5, 1, "$"), line = "The picked {C:attention}Joker{} gains {C:money}$%d{} sell value", new = true},
+}) do
+  Cat.EFFECTS.use[#Cat.EFFECTS.use + 1] = e
+  Cat.EFFECTS.spectral[#Cat.EFFECTS.spectral + 1] = e
+end
+for _, kid in ipairs({"blind", "challenge", "deck"}) do
+  local k = Cat.BY_ID[kid]
+  if k then
+    k.fields = k.fields or {}
+    local have = false
+    for _, f in ipairs(k.fields) do if f.id == "music" then have = true end end
+    if not have then k.fields[#k.fields + 1] = {id = "music", label = "Music", type = "choice", options = {}, def = "none", none = true, what = "music", new = true} end
+  end
+end
+for _, kid in ipairs({"tarot", "spectral"}) do
+  local k = Cat.BY_ID[kid]
+  if k and k.fields then
+    local have = false
+    for _, f in ipairs(k.fields) do if f.id == "pick_jokers" then have = true end end
+    if not have then table.insert(k.fields, 3, {id = "pick_jokers", label = "Picks Jokers instead of cards", type = "toggle", def = false, new = true}) end
+  end
 end
 for _, e in ipairs({
   {id = "create", label = "Make cards", v = "set", num = n(1, 1e3, 1), line = "Makes {C:attention}%d{} %s card", new = true},
@@ -903,6 +942,17 @@ function Cat.value_label(what, v)
     local key = ({foil = "e_foil", holo = "e_holo", polychrome = "e_polychrome", negative = "e_negative"})[v]
     return (key and game_name("Edition", key)) or mod_loc(SHADER_NAME[v] or v)
   end
+  if what == "music" then return require("functions/forge/forge_music").label(v) end
+  if what == "shoponly" then
+    if v == "none" then return mod_loc("Everything") end
+    if v == "Base" then return mod_loc("Playing cards") end
+    return game_name and v and (mod_loc(v .. "s")) or tostring(v)
+  end
+  if what == "achscope" then return mod_loc(({all = "All runs", run = "In one run", round = "In one round"})[v] or tostring(v)) end
+  if what == "achgoal" then
+    local FA = require("functions/forge/forge_achievements")
+    return mod_loc(FA.LABEL[v] or tostring(v))
+  end
   if what == "voucher" or what == "requires" then
     if v == "none" then return mod_loc("Nothing") end
     return game_name("Voucher", v) or v
@@ -922,6 +972,11 @@ function Cat.value_label(what, v)
 end
 
 function Cat.field_values(f)
+  if f.what == "music" then
+    local list = {"none"}
+    for _, v in ipairs(require("functions/forge/forge_music").values()) do list[#list + 1] = v end
+    return list
+  end
   local list = {}
   if f.none then list[1] = "none" end
   for _, v in ipairs(f.options or {}) do list[#list + 1] = v end
@@ -1298,7 +1353,7 @@ if mod_loc_register then
       ["Debuff an enhancement"] = "Affaiblir une amélioration", ["Debuff a seal"] = "Affaiblir un sceau", ["Debuff an edition"] = "Affaiblir une édition",
       ["Every {C:attention}%s{} gets debuffed"] = "Toute {C:attention}%s{} est affaiblie", ["Every card with a {C:attention}%s{} is debuffed"] = "Toute carte avec un {C:attention}%s{} est affaiblie", ["Every {C:dark_edition}%s{} card is debuffed"] = "Toute carte {C:dark_edition}%s{} est affaiblie",
       ["Chosen cards"] = "Cartes choisies", ["Card in the pack"] = "Carte du paquet", ["+ Add a card"] = "+ Ajouter une carte", ["Choose {C:attention}%d{} of up to {C:attention}%d{} of these cards:"] = "Choisissez {C:attention}%d{} parmi jusqu'à {C:attention}%d{} de ces cartes :",
-      ["Add at least one card to the pack"] = "Ajoutez au moins une carte au paquet", ["WHICH KIND OF CARD?"] = "QUEL TYPE DE CARTE ?", ["Your own creations come first, in green."] = "Vos créations viennent en premier, en vert.", ["Create a chosen card"] = "Créer une carte choisie",
+      ["Add at least one card to the pack"] = "Ajoutez au moins une carte au paquet", ["WHICH KIND OF CARD?"] = "QUEL TYPE DE CARTE ?", ["Your own creations come first, in green."] = "Vos créations viennent en premier, en vert.", ["Picks Jokers instead of cards"] = "Choisit des Jokers au lieu de cartes", ["Edition on the picked Joker"] = "Édition sur le Joker choisi", ["Gives the picked {C:attention}Joker{} {C:dark_edition}%s{}"] = "Donne {C:dark_edition}%s{} au {C:attention}Joker{} choisi", ["Destroy the picked Joker for money"] = "Détruire le Joker choisi contre de l'argent", ["Destroys the picked {C:attention}Joker{}, gain {C:money}%s{} its sell value"] = "Détruit le {C:attention}Joker{} choisi, gagnez {C:money}%s{} sa valeur de revente", ["Copy the picked Joker"] = "Copier le Joker choisi", ["Makes {C:attention}%d{} copy of the picked {C:attention}Joker{}"] = "Crée {C:attention}%d{} copie du {C:attention}Joker{} choisi", ["Sticker on the picked Joker"] = "Autocollant sur le Joker choisi", ["Puts {C:attention}%s{} on the picked {C:attention}Joker{}"] = "Met {C:attention}%s{} sur le {C:attention}Joker{} choisi", ["Picked Joker gains sell value"] = "Le Joker choisi prend de la valeur", ["The picked {C:attention}Joker{} gains {C:money}$%d{} sell value"] = "Le {C:attention}Joker{} choisi gagne {C:money}$%d{} de valeur de revente", ["the hand contains a ..."] = "la main contient un ...", ["the hand is exactly a ..."] = "la main est exactement un ...", ["Create a chosen card"] = "Créer une carte choisie",
     },
     es = {
       ["Make a chosen card"] = "Crear una carta elegida", ["Makes {C:attention}%s{}"] = "Crea {C:attention}%s{}", ["Makes {C:attention}%d{} copies of {C:attention}%s{}"] = "Crea {C:attention}%d{} copias de {C:attention}%s{}",
@@ -1306,12 +1361,16 @@ if mod_loc_register then
       ["Debuff an enhancement"] = "Debilitar una mejora", ["Debuff a seal"] = "Debilitar un sello", ["Debuff an edition"] = "Debilitar una edición",
       ["Every {C:attention}%s{} gets debuffed"] = "Toda {C:attention}%s{} queda debilitada", ["Every card with a {C:attention}%s{} is debuffed"] = "Toda carta con {C:attention}%s{} queda debilitada", ["Every {C:dark_edition}%s{} card is debuffed"] = "Toda carta {C:dark_edition}%s{} queda debilitada",
       ["Chosen cards"] = "Cartas elegidas", ["Card in the pack"] = "Carta del sobre", ["+ Add a card"] = "+ Añadir una carta", ["Choose {C:attention}%d{} of up to {C:attention}%d{} of these cards:"] = "Elige {C:attention}%d{} de hasta {C:attention}%d{} de estas cartas:",
-      ["Add at least one card to the pack"] = "Añade al menos una carta al sobre", ["WHICH KIND OF CARD?"] = "¿QUÉ TIPO DE CARTA?", ["Your own creations come first, in green."] = "Tus creaciones van primero, en verde.", ["Create a chosen card"] = "Crear una carta elegida",
+      ["Add at least one card to the pack"] = "Añade al menos una carta al sobre", ["WHICH KIND OF CARD?"] = "¿QUÉ TIPO DE CARTA?", ["Your own creations come first, in green."] = "Tus creaciones van primero, en verde.", ["Picks Jokers instead of cards"] = "Elige comodines en vez de cartas", ["Edition on the picked Joker"] = "Edición en el comodín elegido", ["Gives the picked {C:attention}Joker{} {C:dark_edition}%s{}"] = "Da {C:dark_edition}%s{} al {C:attention}comodín{} elegido", ["Destroy the picked Joker for money"] = "Destruir el comodín elegido por dinero", ["Destroys the picked {C:attention}Joker{}, gain {C:money}%s{} its sell value"] = "Destruye el {C:attention}comodín{} elegido, gana {C:money}%s{} su valor de venta", ["Copy the picked Joker"] = "Copiar el comodín elegido", ["Makes {C:attention}%d{} copy of the picked {C:attention}Joker{}"] = "Crea {C:attention}%d{} copia del {C:attention}comodín{} elegido", ["Sticker on the picked Joker"] = "Pegatina en el comodín elegido", ["Puts {C:attention}%s{} on the picked {C:attention}Joker{}"] = "Pone {C:attention}%s{} en el {C:attention}comodín{} elegido", ["Picked Joker gains sell value"] = "El comodín elegido gana valor", ["The picked {C:attention}Joker{} gains {C:money}$%d{} sell value"] = "El {C:attention}comodín{} elegido gana {C:money}$%d{} de valor de venta", ["the hand contains a ..."] = "la mano contiene ...", ["the hand is exactly a ..."] = "la mano es exactamente ...", ["Create a chosen card"] = "Crear una carta elegida",
     },
   }
 end
 
 require("functions/forge/forge_power3").cat(Cat)
+pcall(function() require("functions/forge/forge_achievements").rules() end)
+pcall(function() require("functions/forge/forge_power4").rules(require("functions/forge/forge_rules"), require("functions/forge/forge_text")) end)
+pcall(function() require("functions/forge/forge_power5").rules(require("functions/forge/forge_rules"), require("functions/forge/forge_text")) end)
+pcall(function() require("functions/forge/forge_power6").rules(require("functions/forge/forge_rules"), require("functions/forge/forge_text")) end)
 require("functions/forge/forge_editions").cat(Cat)
 require("functions/forge/forge_always").cat(Cat)
 require("functions/forge/forge_looks").cat(Cat)

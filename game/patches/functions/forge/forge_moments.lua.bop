@@ -6,25 +6,25 @@ l 193
 local M = {}
 
 M.V = 16
-M.WHENS = {"money_earned", "money_spent", "card_drawn", "joker_sold", "joker_added", "tag_added", "boss_beaten", "ante_up", "shop_opened", "hand_leveled", "consumable_added"}
-M.NEW = {money_earned = true, money_spent = true, card_drawn = true, joker_sold = true, joker_added = true, tag_added = true, boss_beaten = true,
+M.WHENS = {"money_earned", "money_spent", "card_drawn", "joker_sold", "joker_added", "tag_added", "boss_beaten", "ante_up", "shop_opened", "hand_leveled", "consumable_added", "voucher_redeemed"}
+M.NEW = {voucher_redeemed = true, money_earned = true, money_spent = true, card_drawn = true, joker_sold = true, joker_added = true, tag_added = true, boss_beaten = true,
   shop_opened = true, hand_leveled = true, consumable_added = true, amount = true}
-M.RUN = {"money_earned", "money_spent", "card_drawn", "joker_sold", "joker_added", "tag_added", "boss_beaten", "hand_leveled", "consumable_added"}
+M.RUN = {"money_earned", "money_spent", "card_drawn", "joker_sold", "joker_added", "tag_added", "boss_beaten", "hand_leveled", "consumable_added", "voucher_redeemed"}
 M.MONEY = {money_earned = true, money_spent = true}
 
 M.TEXT = {
   en = {money_earned = "When you earn money", money_spent = "When you spend money", card_drawn = "When a card is drawn",
     joker_sold = "When another Joker is sold", joker_added = "When you get another Joker", tag_added = "When you get a Tag",
     boss_beaten = "When you beat a Boss Blind", ante_up = "When a new ante starts", shop_opened = "When you enter the shop",
-    hand_leveled = "When a poker hand levels up", consumable_added = "When you get a consumable"},
+    hand_leveled = "When a poker hand levels up", consumable_added = "When you get a consumable", voucher_redeemed = "When you redeem a Voucher"},
   fr = {money_earned = "Quand vous gagnez de l'argent", money_spent = "Quand vous dépensez de l'argent", card_drawn = "Quand une carte est piochée",
     joker_sold = "Quand un autre Joker est vendu", joker_added = "Quand vous obtenez un autre Joker", tag_added = "Quand vous obtenez une étiquette",
     boss_beaten = "Quand vous battez une Blinde de boss", ante_up = "Quand une nouvelle mise commence", shop_opened = "Quand vous entrez dans la boutique",
-    hand_leveled = "Quand une main de poker monte de niveau", consumable_added = "Quand vous obtenez un consommable"},
+    hand_leveled = "Quand une main de poker monte de niveau", consumable_added = "Quand vous obtenez un consommable", voucher_redeemed = "Quand vous utilisez un bon"},
   es = {money_earned = "Cuando ganas dinero", money_spent = "Cuando gastas dinero", card_drawn = "Cuando robas una carta",
     joker_sold = "Cuando se vende otro joker", joker_added = "Cuando consigues otro joker", tag_added = "Cuando consigues una etiqueta",
     boss_beaten = "Cuando vences a una ciega jefe", ante_up = "Cuando empieza una nueva apuesta", shop_opened = "Cuando entras en la tienda",
-    hand_leveled = "Cuando una mano de póker sube de nivel", consumable_added = "Cuando consigues un consumible"},
+    hand_leveled = "Cuando una mano de póker sube de nivel", consumable_added = "Cuando consigues un consumible", voucher_redeemed = "Cuando canjeas un vale"},
 }
 M.RUN_TEXT = {joker_sold = "When a Joker is sold", joker_added = "When you get a Joker"}
 M.TALLY = {money_earned = "t_earned", money_spent = "t_spent", card_drawn = "t_drawn", joker_sold = "t_jsold", tag_added = "t_tags", boss_beaten = "t_bosses"}
@@ -197,7 +197,7 @@ function M.install()
       local me = self
       if G and G.E_MANAGER and Event then
 r 3 617 %20%20%20%20%20%20%20%20 -
-l 29
+l 34
           if me.area == G.jokers then M.fire("joker_added", {forge_joker = me}, me) end
           return true
         end}))
@@ -207,6 +207,11 @@ l 29
     end
     return r
   end end, {id = "forge_moments.added"})
+  Hooks.wrap("Card", "redeem", function(orig) return function(self, ...)
+    local r = orig(self, ...)
+    M.fire("voucher_redeemed", {forge_voucher = self})
+    return r
+  end end, {id = "forge_moments.redeem"})
   Hooks.wrap(_G, "add_tag", function(orig) return function(tag, ...)
     local r = orig(tag, ...)
     M.fire("tag_added", {forge_tag = tag})

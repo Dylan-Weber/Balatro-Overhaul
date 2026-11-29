@@ -1,8 +1,8 @@
 local Gates = {}
 
-Gates.KINDS = {gone = true, own = true, played = true}
-Gates.ORDER = {"gone", "own", "played"}
-Gates.ASK = {gone = "After a Joker is destroyed", own = "While you own a Joker", played = "After a poker hand is played"}
+Gates.KINDS = {gone = true, own = true, played = true, ach = true}
+Gates.ORDER = {"gone", "own", "played", "ach"}
+Gates.ASK = {gone = "After a Joker is destroyed", own = "While you own a Joker", played = "After a poker hand is played", ach = "After one of your achievements"}
 
 function Gates.parse(v)
   if type(v) ~= "string" then return nil end
@@ -37,6 +37,9 @@ function Gates.met(v, g, jokers)
     end
     return false
   end
+  if kind == "ach" then
+    return require("functions/forge/forge_achievements").earned(what)
+  end
   if kind == "played" then
     local h = g.hands and g.hands[what]
     return (h and (tonumber(h.played) or 0) > 0) and true or false
@@ -60,6 +63,11 @@ function Gates.record_gone(card, g)
 end
 
 local function label_of(kind, what)
+  if kind == "ach" then
+    local S = JokerForge and JokerForge.store
+    local c = S and S.get_item and S.get_item(what)
+    return c and c.name or tostring(what)
+  end
   if kind == "played" then
     local Cat = require("functions/forge/forge_catalog")
     return Cat.value_label("hand", what)
@@ -74,6 +82,7 @@ function Gates.text(v)
   local name = label_of(kind, what)
   if kind == "gone" then return string.format(mod_loc("%s destroyed"), name) end
   if kind == "own" then return string.format(mod_loc("Own %s"), name) end
+  if kind == "ach" then return string.format(mod_loc("%s earned"), name) end
   return string.format(mod_loc("%s played"), name)
 end
 
@@ -83,6 +92,7 @@ function Gates.doc(v)
   local name = label_of(kind, what)
   if kind == "gone" then return string.format(mod_loc("Shows up after {C:attention}%s{} is destroyed"), name) end
   if kind == "own" then return string.format(mod_loc("Shows up while you own {C:attention}%s{}"), name) end
+  if kind == "ach" then return string.format(mod_loc("Shows up after you earn {C:attention}%s{}"), name) end
   return string.format(mod_loc("Shows up after {C:attention}%s{} is played"), name)
 end
 

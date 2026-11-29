@@ -1,0 +1,480 @@
+BOP 1
+eol lf
+final 1
+base 0
+l 328
+local P = {}
+
+P.WHEN = {"glass_broken", "lucky_triggered", "joker_destroyed", "interest_paid", "one_hand_win", "card_enhanced", "seal_triggered", "hand_drawn"}
+P.CARD_WHEN = {glass_broken = true, lucky_triggered = true, card_enhanced = true, seal_triggered = true}
+P.ONLY = {"position", "empty_slots", "scoring_cards", "cur_mult", "cur_chips", "hand_number", "hand_size", "own_voucher", "own_tag", "self_sell", "self_edition", "held_suit_count", "spent_round"}
+P.SELF_ONLY = {position = true, self_sell = true, self_edition = true}
+P.GIVE = {"balance", "set_money", "redeem_voucher", "give_pack", "shuffle_jokers", "held_seal", "held_edition", "held_enhance", "held_destroy", "fill_consumables", "interest_cap", "make_negative", "swap_neighbour"}
+P.JOKER_GIVE = {make_negative = true, swap_neighbour = true}
+
+P.TEXT = {
+  en = {
+    glass_broken = "When a Glass card breaks", lucky_triggered = "When a Lucky card triggers", joker_destroyed = "When a Joker is destroyed",
+    interest_paid = "When interest is paid", one_hand_win = "When a blind is beaten in one hand", card_enhanced = "When a playing card gets an enhancement",
+    seal_triggered = "When a seal triggers", hand_drawn = "When cards are drawn to your hand",
+    position = {leftmost = "this Joker is the {C:attention}leftmost{}", rightmost = "this Joker is the {C:attention}rightmost{}"},
+    empty_slots = "you have %s {C:attention}%s{} empty Joker slots", scoring_cards = "%s {C:attention}%s{} cards score", cur_mult = "the Mult is %s {C:mult}%s{}",
+    cur_chips = "the Chips are %s {C:chips}%s{}", hand_number = "it is hand number %s {C:attention}%s{} of the round", hand_size = "your hand size is %s {C:attention}%s{}",
+    own_voucher = "you have redeemed {C:attention}%s{}", own_tag = "you have {C:attention}%s{}", self_sell = "this Joker sells for %s {C:money}$%s{}",
+    self_edition = "this Joker is {C:dark_edition}%s{}", held_suit_count = "%s {C:attention}%s{} %s are held in hand", spent_round = "you spent %s {C:money}$%s{} this round",
+    balance = "balance {C:chips}Chips{} and {C:mult}Mult{}", set_money = "set money to {C:money}$%s{}", redeem_voucher = "redeem {C:attention}%s{}", redeem_random = "redeem a random {C:attention}Voucher{}",
+    give_pack = "get a free {C:attention}%s{}", shuffle_jokers = "shuffle your {C:attention}Jokers{}", held_seal = "add a {C:attention}%s{} to {C:attention}%s{} random held cards",
+    held_edition = "make {C:attention}%s{} random held cards {C:dark_edition}%s{}", held_enhance = "turn {C:attention}%s{} random held cards into {C:attention}%s{}",
+    held_destroy = "destroy {C:attention}%s{} random held cards", fill_consumables = "fill your consumable slots with {C:attention}%s{} cards",
+    interest_cap = "raise the interest cap by {C:money}$%s{}", make_negative = {self = "make this Joker {C:dark_edition}Negative{}", random = "make a random Joker {C:dark_edition}Negative{}"},
+    swap_neighbour = {left = "swap places with the Joker to the left", right = "swap places with the Joker to the right"},
+  },
+  fr = {
+    glass_broken = "Quand une carte de Verre se brise", lucky_triggered = "Quand une carte Chanceuse se déclenche", joker_destroyed = "Quand un Joker est détruit",
+    interest_paid = "Quand les intérêts sont versés", one_hand_win = "Quand une blinde est battue en une main", card_enhanced = "Quand une carte à jouer reçoit une amélioration",
+    seal_triggered = "Quand un sceau se déclenche", hand_drawn = "Quand des cartes sont piochées dans votre main",
+    position = {leftmost = "ce Joker est {C:attention}le plus à gauche{}", rightmost = "ce Joker est {C:attention}le plus à droite{}"},
+    empty_slots = "vous avez %s {C:attention}%s{} emplacements de Joker vides", scoring_cards = "%s {C:attention}%s{} cartes comptent", cur_mult = "le Multi est %s {C:mult}%s{}",
+    cur_chips = "les Jetons sont %s {C:chips}%s{}", hand_number = "c'est la main numéro %s {C:attention}%s{} de la manche", hand_size = "vous avez %s {C:attention}%s{} cartes en main au maximum",
+    own_voucher = "vous avez utilisé {C:attention}%s{}", own_tag = "vous avez {C:attention}%s{}", self_sell = "ce Joker se revend %s {C:money}%s ${}",
+    self_edition = "ce Joker est {C:dark_edition}%s{}", held_suit_count = "%s {C:attention}%s{} %s sont en main", spent_round = "vous avez dépensé %s {C:money}%s ${} cette manche",
+    balance = "équilibre les {C:chips}Jetons{} et le {C:mult}Multi{}", set_money = "met votre argent à {C:money}%s ${}", redeem_voucher = "utilise {C:attention}%s{}", redeem_random = "utilise un {C:attention}Bon{} au hasard",
+    give_pack = "donne un {C:attention}%s{} gratuit", shuffle_jokers = "mélange vos {C:attention}Jokers{}", held_seal = "ajoute un {C:attention}%s{} à {C:attention}%s{} cartes en main au hasard",
+    held_edition = "rend {C:attention}%s{} cartes en main au hasard {C:dark_edition}%s{}", held_enhance = "change {C:attention}%s{} cartes en main au hasard en {C:attention}%s{}",
+    held_destroy = "détruit {C:attention}%s{} cartes en main au hasard", fill_consumables = "remplit vos emplacements de consommable de cartes {C:attention}%s{}",
+    interest_cap = "monte le plafond d'intérêts de {C:money}%s ${}", make_negative = {self = "rend ce Joker {C:dark_edition}Négatif{}", random = "rend un Joker au hasard {C:dark_edition}Négatif{}"},
+    swap_neighbour = {left = "échange sa place avec le Joker de gauche", right = "échange sa place avec le Joker de droite"},
+  },
+  es = {
+    glass_broken = "Cuando se rompe una carta de vidrio", lucky_triggered = "Cuando se activa una carta de la suerte", joker_destroyed = "Cuando se destruye un comodín",
+    interest_paid = "Cuando se cobran intereses", one_hand_win = "Cuando superas una ciega en una sola mano", card_enhanced = "Cuando una carta de juego recibe una mejora",
+    seal_triggered = "Cuando se activa un sello", hand_drawn = "Cuando robas cartas a tu mano",
+    position = {leftmost = "este comodín está {C:attention}más a la izquierda{}", rightmost = "este comodín está {C:attention}más a la derecha{}"},
+    empty_slots = "tienes %s {C:attention}%s{} espacios de comodín vacíos", scoring_cards = "puntúan %s {C:attention}%s{} cartas", cur_mult = "el multi es %s {C:mult}%s{}",
+    cur_chips = "las fichas son %s {C:chips}%s{}", hand_number = "es la mano número %s {C:attention}%s{} de la ronda", hand_size = "tu tamaño de mano es %s {C:attention}%s{}",
+    own_voucher = "has canjeado {C:attention}%s{}", own_tag = "tienes {C:attention}%s{}", self_sell = "este comodín se vende por %s {C:money}$%s{}",
+    self_edition = "este comodín es {C:dark_edition}%s{}", held_suit_count = "tienes %s {C:attention}%s{} cartas de %s en la mano", spent_round = "gastaste %s {C:money}$%s{} esta ronda",
+    balance = "equilibra las {C:chips}fichas{} y el {C:mult}multi{}", set_money = "deja tu dinero en {C:money}$%s{}", redeem_voucher = "canjea {C:attention}%s{}", redeem_random = "canjea un {C:attention}vale{} al azar",
+    give_pack = "da un {C:attention}%s{} gratis", shuffle_jokers = "baraja tus {C:attention}comodines{}", held_seal = "añade un {C:attention}%s{} a {C:attention}%s{} cartas de la mano al azar",
+    held_edition = "vuelve {C:attention}%s{} cartas de la mano al azar {C:dark_edition}%s{}", held_enhance = "convierte {C:attention}%s{} cartas de la mano al azar en {C:attention}%s{}",
+    held_destroy = "destruye {C:attention}%s{} cartas de la mano al azar", fill_consumables = "llena tus espacios de consumible con cartas de {C:attention}%s{}",
+    interest_cap = "sube el tope de intereses en {C:money}$%s{}", make_negative = {self = "vuelve este comodín {C:dark_edition}negativo{}", random = "vuelve un comodín al azar {C:dark_edition}negativo{}"},
+    swap_neighbour = {left = "cambia de sitio con el comodín de la izquierda", right = "cambia de sitio con el comodín de la derecha"},
+  },
+}
+
+P.LABEL_ONLY = {position = "This Joker's position", empty_slots = "Empty Joker slots", scoring_cards = "Scoring cards", cur_mult = "Current Mult", cur_chips = "Current Chips",
+  hand_number = "Hand number this round", hand_size = "Hand size", own_voucher = "Own a Voucher", own_tag = "Own a Tag", self_sell = "This Joker's sell value",
+  self_edition = "This Joker's edition", held_suit_count = "Cards of a suit in hand", spent_round = "Money spent this round"}
+P.LABEL_GIVE = {balance = "Balance Chips and Mult", set_money = "Set money", redeem_voucher = "Redeem a Voucher", give_pack = "Give a booster pack", shuffle_jokers = "Shuffle Jokers",
+  held_seal = "Seal on held cards", held_edition = "Edition on held cards", held_enhance = "Enhance held cards", held_destroy = "Destroy held cards", fill_consumables = "Fill consumable slots",
+  interest_cap = "Raise the interest cap", make_negative = "Make a Joker Negative", swap_neighbour = "Swap with a neighbour Joker"}
+P.LABEL_VALUE = {leftmost = "Leftmost", rightmost = "Rightmost", left = "Joker to the left", right = "Joker to the right", self = "This Joker", random = "A random Joker", any = "Any Voucher (random)"}
+
+P.LOC = {
+  fr = {["This Joker's position"] = "Position de ce Joker", ["Empty Joker slots"] = "Emplacements de Joker vides", ["Scoring cards"] = "Cartes qui comptent", ["Current Mult"] = "Multi actuel",
+    ["Current Chips"] = "Jetons actuels", ["Hand number this round"] = "Numéro de la main", ["Hand size"] = "Taille de main", ["Own a Voucher"] = "Avoir un Bon", ["Own a Tag"] = "Avoir une étiquette",
+    ["This Joker's sell value"] = "Valeur de revente de ce Joker", ["This Joker's edition"] = "Édition de ce Joker", ["Cards of a suit in hand"] = "Cartes d'une couleur en main", ["Money spent this round"] = "Argent dépensé cette manche",
+    ["Balance Chips and Mult"] = "Équilibrer Jetons et Multi", ["Set money"] = "Fixer l'argent", ["Redeem a Voucher"] = "Utiliser un Bon", ["Give a booster pack"] = "Donner un paquet", ["Shuffle Jokers"] = "Mélanger les Jokers",
+    ["Seal on held cards"] = "Sceau sur les cartes en main", ["Edition on held cards"] = "Édition sur les cartes en main", ["Enhance held cards"] = "Améliorer les cartes en main", ["Destroy held cards"] = "Détruire des cartes en main",
+    ["Fill consumable slots"] = "Remplir les consommables", ["Raise the interest cap"] = "Monter le plafond d'intérêts", ["Make a Joker Negative"] = "Rendre un Joker Négatif", ["Swap with a neighbour Joker"] = "Échanger avec un Joker voisin",
+    ["Leftmost"] = "Le plus à gauche", ["Rightmost"] = "Le plus à droite", ["Joker to the left"] = "Joker de gauche", ["Joker to the right"] = "Joker de droite", ["This Joker"] = "Ce Joker", ["A random Joker"] = "Un Joker au hasard", ["Any Voucher (random)"] = "N'importe quel Bon (au hasard)"},
+  es = {["This Joker's position"] = "Posición de este comodín", ["Empty Joker slots"] = "Espacios de comodín vacíos", ["Scoring cards"] = "Cartas que puntúan", ["Current Mult"] = "Multi actual",
+    ["Current Chips"] = "Fichas actuales", ["Hand number this round"] = "Número de mano", ["Hand size"] = "Tamaño de mano", ["Own a Voucher"] = "Tener un vale", ["Own a Tag"] = "Tener una etiqueta",
+    ["This Joker's sell value"] = "Valor de venta de este comodín", ["This Joker's edition"] = "Edición de este comodín", ["Cards of a suit in hand"] = "Cartas de un palo en la mano", ["Money spent this round"] = "Dinero gastado esta ronda",
+    ["Balance Chips and Mult"] = "Equilibrar fichas y multi", ["Set money"] = "Fijar el dinero", ["Redeem a Voucher"] = "Canjear un vale", ["Give a booster pack"] = "Dar un paquete", ["Shuffle Jokers"] = "Barajar comodines",
+    ["Seal on held cards"] = "Sello en cartas de la mano", ["Edition on held cards"] = "Edición en cartas de la mano", ["Enhance held cards"] = "Mejorar cartas de la mano", ["Destroy held cards"] = "Destruir cartas de la mano",
+    ["Fill consumable slots"] = "Llenar los consumibles", ["Raise the interest cap"] = "Subir el tope de intereses", ["Make a Joker Negative"] = "Volver negativo un comodín", ["Swap with a neighbour Joker"] = "Cambiar con un comodín vecino",
+    ["Leftmost"] = "Más a la izquierda", ["Rightmost"] = "Más a la derecha", ["Joker to the left"] = "Comodín de la izquierda", ["Joker to the right"] = "Comodín de la derecha", ["This Joker"] = "Este comodín", ["A random Joker"] = "Un comodín al azar", ["Any Voucher (random)"] = "Cualquier vale (al azar)"},
+}
+
+local function lk(lang)
+  if lang == "es_ES" or lang == "es_419" or lang == "es" then return "es" end
+  if lang == "fr" then return "fr" end
+  return "en"
+end
+local function tx(lang) return P.TEXT[lk(lang)] end
+local function num(v) return tonumber(v) or 0 end
+local function game() return G and G.GAME end
+
+local function name_of(set, key)
+  local n = localize and localize{type = "name_text", set = set, key = key}
+  if not n or n == "ERROR" then local c = G.P_CENTERS and G.P_CENTERS[key] or (G.P_TAGS and G.P_TAGS[key]); n = c and c.name or tostring(key) end
+  return n
+end
+
+local function pick(list, n, seed)
+  local pool, out = {}, {}
+  for _, v in ipairs(list or {}) do pool[#pool + 1] = v end
+  for _ = 1, math.min(#pool, math.max(1, math.floor(n or 1))) do
+    local v, at = pseudorandom_element(pool, pseudoseed(seed))
+    out[#out + 1] = v
+    table.remove(pool, at)
+  end
+  return out
+end
+
+local function held(n, seed) return pick(G.hand and G.hand.cards or {}, n, seed) end
+
+function P.rules(R, T)
+  if P.ruled then return end
+  P.ruled = true
+  local M = package.loaded["functions/forge/forge_moments"]
+  for _, w in ipairs(P.WHEN) do
+    if not R.member(R.WHEN, w) then R.WHEN[#R.WHEN + 1] = w end
+    if not R.member(R.JOKER_WHEN, w) then R.JOKER_WHEN[#R.JOKER_WHEN + 1] = w end
+    if R.HOST_WHEN.run and not R.member(R.HOST_WHEN.run, w) then R.HOST_WHEN.run[#R.HOST_WHEN.run + 1] = w end
+    if P.CARD_WHEN[w] then R.CARD_WHEN[w] = true end
+    if R.V8_IDS then R.V8_IDS[w] = true end
+  end
+  local FA = package.loaded["functions/forge/forge_achievements"]
+  if FA and FA.WHENS then for _, w in ipairs(P.WHEN) do if not R.member(FA.WHENS, w) then FA.WHENS[#FA.WHENS + 1] = w end end end
+  for l, t in pairs(P.TEXT) do
+    if T.W and T.W[l] then for _, w in ipairs(P.WHEN) do T.W[l][w] = t[w] end end
+  end
+  if T.W and T.W["en-us"] == nil then end
+  for _, id in ipairs(P.ONLY) do if not R.member(R.ONLY, id) then R.ONLY[#R.ONLY + 1] = id end end
+  for _, id in ipairs(P.GIVE) do if not R.member(R.GIVE, id) then R.GIVE[#R.GIVE + 1] = id end end
+  local JOKER = {joker = true}
+  for id in pairs(P.SELF_ONLY) do R.HOST_ONLY[id] = JOKER end
+  for id in pairs(P.JOKER_GIVE) do R.HOST_GIVE[id] = JOKER end
+  R.GIVE_WHEN.balance = {hand_played = true}
+  R.ONLY_WHEN.scoring_cards = {hand_played = true, before = true, after = true, card_scored = true}
+  R.ONLY_WHEN.cur_mult = {hand_played = true, card_scored = true, after = true}
+  R.ONLY_WHEN.cur_chips = {hand_played = true, card_scored = true, after = true}
+  for id, l in pairs(P.LABEL_ONLY) do R.LABEL_ONLY[id] = l end
+  for id, l in pairs(P.LABEL_GIVE) do R.LABEL_GIVE[id] = l end
+  local NUM = {empty_slots = {def = 1, lo = 0, hi = 100, step = 1, big = 5}, scoring_cards = {def = 5, lo = 0, hi = 50, step = 1, big = 5},
+    cur_mult = {def = 20, lo = 0, hi = 1e15, step = 5, big = 50}, cur_chips = {def = 100, lo = 0, hi = 1e15, step = 10, big = 100},
+    hand_number = {def = 1, lo = 1, hi = 100, step = 1, big = 5}, hand_size = {def = 8, lo = 1, hi = 100, step = 1, big = 5},
+    self_sell = {def = 5, lo = 0, hi = 1e9, step = 1, big = 10}, held_suit_count = {def = 3, lo = 0, hi = 100, step = 1, big = 5},
+    spent_round = {def = 10, lo = 0, hi = 1e9, step = 1, big = 10},
+    set_money = {def = 10, lo = -1e6, hi = 1e9, step = 1, big = 10}, held_seal = {def = 1, lo = 1, hi = 100, step = 1, big = 5},
+    held_edition = {def = 1, lo = 1, hi = 100, step = 1, big = 5}, held_enhance = {def = 1, lo = 1, hi = 100, step = 1, big = 5},
+    held_destroy = {def = 1, lo = 1, hi = 100, step = 1, big = 5}, interest_cap = {def = 5, lo = 1, hi = 1e6, step = 5, big = 25}}
+  for k, v in pairs(NUM) do R.NUM[k] = v end
+  local OPS = {"empty_slots", "scoring_cards", "cur_mult", "cur_chips", "hand_number", "hand_size", "self_sell", "held_suit_count", "spent_round"}
+  for _, id in ipairs(OPS) do
+    R.DEFAULT_ONLY[id] = function() return {id = id, op = "at_least", n = NUM[id].def, v = id == "held_suit_count" and "Hearts" or nil} end
+    R.CLEAN_ONLY[id] = function(c) if id ~= "held_suit_count" then c.v = nil end c.op = c.op or "at_least" end
+    R.FILTER_ONLY = R.FILTER_ONLY or {}
+  end
+  R.FILTER_ONLY.held_suit_count = true
+  R.DEFAULT_ONLY.position = function() return {id = "position", v = "leftmost"} end
+  R.CLEAN_ONLY.position = function(c) if c.v ~= "rightmost" then c.v = "leftmost" end c.op, c.n = nil, nil end
+  R.DEFAULT_ONLY.own_voucher = function() return {id = "own_voucher", v = "v_overstock_norm"} end
+  R.CLEAN_ONLY.own_voucher = function(c) if type(c.v) ~= "string" then c.v = "v_overstock_norm" end c.op, c.n = nil, nil end
+  R.DEFAULT_ONLY.own_tag = function() return {id = "own_tag", v = "tag_double"} end
+  R.CLEAN_ONLY.own_tag = function(c) if type(c.v) ~= "string" then c.v = "tag_double" end c.op, c.n = nil, nil end
+  R.DEFAULT_ONLY.self_edition = function() return {id = "self_edition", v = "foil"} end
+  R.CLEAN_ONLY.self_edition = function(c) if type(c.v) ~= "string" then c.v = "foil" end c.op, c.n = nil, nil end
+
+  local function jpos(card)
+    for i, j in ipairs(G.jokers and G.jokers.cards or {}) do if j == card then return i, #G.jokers.cards end end
+  end
+  R.CHECKS.position = function(o, context, card)
+    local i, n = jpos(card)
+    if not i then return false end
+    if o.v == "rightmost" then return i == n end
+    return i == 1
+  end
+  R.CHECKS.empty_slots = function(o) return R.compare(o.op, G.jokers and (G.jokers.config.card_limit - #G.jokers.cards) or 0, num(o.n)) end
+  R.CHECKS.scoring_cards = function(o, context) return R.compare(o.op, context and type(context.scoring_hand) == "table" and #context.scoring_hand or 0, num(o.n)) end
+  R.CHECKS.cur_mult = function(o) return R.compare(o.op, num(rawget(_G, "mult")), num(o.n)) end
+  R.CHECKS.cur_chips = function(o) return R.compare(o.op, num(rawget(_G, "hand_chips")), num(o.n)) end
+  R.CHECKS.hand_number = function(o) local g = game() return R.compare(o.op, (g and g.current_round and g.current_round.hands_played or 0) + 1, num(o.n)) end
+  R.CHECKS.hand_size = function(o) return R.compare(o.op, G.hand and G.hand.config.card_limit or 0, num(o.n)) end
+  R.CHECKS.own_voucher = function(o) local g = game() return g ~= nil and g.used_vouchers ~= nil and g.used_vouchers[o.v] == true end
+  R.CHECKS.own_tag = function(o)
+    for _, t in ipairs(game() and game().tags or {}) do if t.key == o.v then return true end end
+    return false
+  end
+  R.CHECKS.self_sell = function(o, context, card) return R.compare(o.op, card and card.sell_cost or 0, num(o.n)) end
+  R.CHECKS.self_edition = function(o, context, card) return card ~= nil and card.edition ~= nil and R.has_edition(card, o.v) and true or false end
+  R.CHECKS.held_suit_count = function(o)
+    local n = 0
+    for _, c in ipairs(G.hand and G.hand.cards or {}) do if c.is_suit and c:is_suit(o.v) then n = n + 1 end end
+    return R.compare(o.op, n, num(o.n))
+  end
+  R.CHECKS.spent_round = function(o) return R.compare(o.op, num(game() and game().forge_spent_round), num(o.n)) end
+
+  local TO, TG = R.TEXT_ONLY, R.TEXT_GIVE
+  local function op(s, o) return s[o.op or "at_least"] or s.at_least end
+  TO.position = function(o, s, lang) return tx(lang).position[o.v] or tx(lang).position.leftmost end
+  for _, id in ipairs({"empty_slots", "scoring_cards", "cur_mult", "cur_chips", "hand_number", "hand_size", "self_sell", "spent_round"}) do
+    TO[id] = function(o, s, lang) return string.format(tx(lang)[id], op(s, o), T.fmt_n(num(o.n))) end
+  end
+  TO.held_suit_count = function(o, s, lang)
+    local suit = T.suit_name and T.suit_name(o.v or "Hearts", true) or tostring(o.v)
+    return string.format(tx(lang).held_suit_count, op(s, o), T.fmt_n(num(o.n)), suit)
+  end
+  TO.own_voucher = function(o, s, lang) return string.format(tx(lang).own_voucher, name_of("Voucher", o.v)) end
+  TO.own_tag = function(o, s, lang) return string.format(tx(lang).own_tag, name_of("Tag", o.v)) end
+  TO.self_edition = function(o, s, lang) return string.format(tx(lang).self_edition, T.edition_name and T.edition_name(o.v) or tostring(o.v)) end
+
+  R.VALUES_ONLY = R.VALUES_ONLY or {}
+  R.VALUES_GIVE = R.VALUES_GIVE or {}
+  local function lab(v) return mod_loc and mod_loc(P.LABEL_VALUE[v] or v) or (P.LABEL_VALUE[v] or v) end
+  R.VALUES_ONLY.position = function() return {{label = lab("leftmost"), value = "leftmost"}, {label = lab("rightmost"), value = "rightmost"}} end
+  local function vouchers(with_any)
+    local out = {}
+    if with_any then out[#out + 1] = {label = lab("any"), value = "any"} end
+    for _, v in ipairs(G.P_CENTER_POOLS and G.P_CENTER_POOLS.Voucher or {}) do out[#out + 1] = {label = name_of("Voucher", v.key), value = v.key} end
+    return out
+  end
+  R.VALUES_ONLY.own_voucher = function() return vouchers(false) end
+  R.VALUES_ONLY.own_tag = function()
+    local out = {}
+    for _, t in ipairs(G.P_CENTER_POOLS and G.P_CENTER_POOLS.Tag or {}) do out[#out + 1] = {label = name_of("Tag", t.key), value = t.key} end
+    return out
+  end
+  R.VALUES_ONLY.self_edition = function()
+    local out = {}
+    for _, v in ipairs(R.editions()) do out[#out + 1] = {label = T.edition_name and T.edition_name(v) or v, value = v} end
+    return out
+  end
+  R.VALUES_ONLY.held_suit_count = function()
+    local out = {}
+    for _, v in ipairs(R.suits()) do out[#out + 1] = {label = T.suit_name and T.suit_name(v, true) or v, value = v} end
+    return out
+  end
+
+  R.DEFAULT_GIVE.balance = function() return {id = "balance"} end
+  R.DEFAULT_GIVE.set_money = function() return {id = "set_money", n = 10} end
+  R.DEFAULT_GIVE.redeem_voucher = function() return {id = "redeem_voucher", v = "any"} end
+  R.DEFAULT_GIVE.give_pack = function() return {id = "give_pack", v = "p_buffoon_normal_1"} end
+  R.DEFAULT_GIVE.shuffle_jokers = function() return {id = "shuffle_jokers"} end
+  R.DEFAULT_GIVE.held_seal = function() return {id = "held_seal", v = "Gold", n = 1} end
+  R.DEFAULT_GIVE.held_edition = function() return {id = "held_edition", v = "foil", n = 1} end
+  R.DEFAULT_GIVE.held_enhance = function() return {id = "held_enhance", v = "m_glass", n = 1} end
+  R.DEFAULT_GIVE.held_destroy = function() return {id = "held_destroy", n = 1} end
+  R.DEFAULT_GIVE.fill_consumables = function() return {id = "fill_consumables", v = "Tarot"} end
+  R.DEFAULT_GIVE.interest_cap = function() return {id = "interest_cap", n = 5} end
+  R.DEFAULT_GIVE.make_negative = function() return {id = "make_negative", v = "self"} end
+  R.DEFAULT_GIVE.swap_neighbour = function() return {id = "swap_neighbour", v = "right"} end
+  R.CLEAN_GIVE.balance = function(e) e.v, e.n = nil, nil end
+  R.CLEAN_GIVE.shuffle_jokers = function(e) e.v, e.n = nil, nil end
+  R.CLEAN_GIVE.set_money = function(e) e.v = nil end
+  R.CLEAN_GIVE.interest_cap = function(e) e.v = nil end
+  R.CLEAN_GIVE.held_destroy = function(e) e.v = nil end
+  R.CLEAN_GIVE.redeem_voucher = function(e) if type(e.v) ~= "string" then e.v = "any" end e.n = nil end
+  R.CLEAN_GIVE.give_pack = function(e) if type(e.v) ~= "string" then e.v = "p_buffoon_normal_1" end e.n = nil end
+  R.CLEAN_GIVE.fill_consumables = function(e) if type(e.v) ~= "string" then e.v = "Tarot" end e.n = nil end
+  R.CLEAN_GIVE.make_negative = function(e) if e.v ~= "random" then e.v = "self" end e.n = nil end
+  R.CLEAN_GIVE.swap_neighbour = function(e) if e.v ~= "left" then e.v = "right" end e.n = nil end
+  R.CLEAN_GIVE.held_seal = function(e) if type(e.v) ~= "string" then e.v = "Gold" end end
+  R.CLEAN_GIVE.held_edition = function(e) if type(e.v) ~= "string" then e.v = "foil" end end
+  R.CLEAN_GIVE.held_enhance = function(e) if type(e.v) ~= "string" then e.v = "m_glass" end end
+
+  TG.balance = function(g, s, lang) return tx(lang).balance end
+  TG.set_money = function(g, s, lang) return string.format(tx(lang).set_money, T.fmt_n(num(g.n))) end
+  TG.redeem_voucher = function(g, s, lang) if g.v == "any" then return tx(lang).redeem_random end return string.format(tx(lang).redeem_voucher, name_of("Voucher", g.v)) end
+  TG.give_pack = function(g, s, lang) return string.format(tx(lang).give_pack, name_of("Booster", g.v)) end
+  TG.shuffle_jokers = function(g, s, lang) return tx(lang).shuffle_jokers end
+  TG.held_seal = function(g, s, lang) return string.format(tx(lang).held_seal, T.seal_name and T.seal_name(g.v) or g.v, T.fmt_n(num(g.n))) end
+  TG.held_edition = function(g, s, lang) return string.format(tx(lang).held_edition, T.fmt_n(num(g.n)), T.edition_name and T.edition_name(g.v) or g.v) end
+  TG.held_enhance = function(g, s, lang) return string.format(tx(lang).held_enhance, T.fmt_n(num(g.n)), T.enh_name and T.enh_name(g.v) or g.v) end
+  TG.held_destroy = function(g, s, lang) return string.format(tx(lang).held_destroy, T.fmt_n(num(g.n))) end
+  TG.fill_consumables = function(g, s, lang)
+    local set = g.v or "Tarot"
+    local name = set == "Tarot" and "Tarot" or set == "Planet" and (lk(lang) == "fr" and "Planète" or lk(lang) == "es" and "planeta" or "Planet") or (lk(lang) == "fr" and "Spectrale" or lk(lang) == "es" and "espectral" or "Spectral")
+    return string.format(tx(lang).fill_consumables, name)
+  end
+  TG.interest_cap = function(g, s, lang) return string.format(tx(lang).interest_cap, T.fmt_n(num(g.n))) end
+  TG.make_negative = function(g, s, lang) return tx(lang).make_negative[g.v] or tx(lang).make_negative.self end
+  TG.swap_neighbour = function(g, s, lang) return tx(lang).swap_neighbour[g.v] or tx(lang).swap_neighbour.right end
+
+  R.VALUES_GIVE.redeem_voucher = function() return vouchers(true) end
+  R.VALUES_GIVE.give_pack = function()
+    local out = {}
+    for _, b in ipairs(G.P_CENTER_POOLS and G.P_CENTER_POOLS.Booster or {}) do out[#out + 1] = {label = name_of("Booster", b.key), value = b.key} end
+    return out
+  end
+  R.VALUES_GIVE.fill_consumables = function()
+    return {{label = mod_loc and mod_loc("Tarot") or "Tarot", value = "Tarot"}, {label = mod_loc and mod_loc("Planet") or "Planet", value = "Planet"}, {label = mod_loc and mod_loc("Spectral") or "Spectral", value = "Spectral"}}
+  end
+  R.VALUES_GIVE.make_negative = function() return {{label = lab("self"), value = "self"}, {label = lab("random"), value = "random"}} end
+  R.VALUES_GIVE.swap_neighbour = function() return {{label = lab("left"), value = "left"}, {label = lab("right"), value = "right"}} end
+  R.VALUES_GIVE.held_seal = function()
+    local out = {}
+    for _, v in ipairs(R.seals()) do out[#out + 1] = {label = T.seal_name and T.seal_name(v) or v, value = v} end
+    return out
+  end
+  R.VALUES_GIVE.held_edition = function()
+    local out = {}
+    for _, v in ipairs(R.editions()) do out[#out + 1] = {label = T.edition_name and T.edition_name(v) or v, value = v} end
+    return out
+  end
+  R.VALUES_GIVE.held_enhance = function()
+    local out = {}
+    for _, v in ipairs(R.enhancements()) do out[#out + 1] = {label = T.enh_name and T.enh_name(v) or v, value = v} end
+    return out
+  end
+
+  local D = R.DOS
+  local function ev(fn, delay) G.E_MANAGER:add_event(Event({trigger = "after", delay = delay or 0.2, func = function() fn() return true end})) end
+  D.balance = function()
+    local c, m = num(rawget(_G, "hand_chips")), num(rawget(_G, "mult"))
+    local avg = math.floor((c + m) / 2)
+    _G.hand_chips, _G.mult = avg, avg
+    if update_hand_text then update_hand_text({delay = 0}, {chips = avg, mult = avg}) end
+    ev(function() play_sound("gong", 0.94, 0.3) end, 0)
+  end
+  D.set_money = function(g)
+    local d = num(g.n) - num(game() and game().dollars)
+    if d ~= 0 then ease_dollars(d) end
+  end
+  D.redeem_voucher = function(g, card)
+    local key = g.v
+    if key == "any" or not (G.P_CENTERS[key]) then key = get_next_voucher_key and get_next_voucher_key(true) end
+    if not (key and G.P_CENTERS[key]) or (game().used_vouchers and game().used_vouchers[key]) then return end
+    ev(function()
+      local v = Card(G.play.T.x + G.play.T.w / 2 - G.CARD_W / 2, G.play.T.y, G.CARD_W, G.CARD_H, G.P_CARDS.empty, G.P_CENTERS[key], {bypass_discovery_center = true, bypass_discovery_ui = true})
+      v.cost = 0
+r 7 3121 %20%20%20%20%20%20 -
+l 144
+      v:redeem()
+      G.E_MANAGER:add_event(Event({trigger = "after", delay = 1.2, func = function() v:start_dissolve() return true end}))
+    end)
+  end
+  D.give_pack = function(g)
+    local ok, SP = pcall(require, "functions/forge/forge_startpack")
+    if ok and SP and SP.queue and G.P_CENTERS[g.v] then SP.queue(g.v) end
+  end
+  D.shuffle_jokers = function() if G.jokers and #G.jokers.cards > 1 then ev(function() G.jokers:shuffle("forge_shuffle") play_sound("cardSlide1") end) end end
+  D.held_seal = function(g, card)
+    for _, c in ipairs(held(g.n, "forge_hseal")) do ev(function() c:set_seal(g.v, nil, true) c:juice_up() end, 0.1) end
+  end
+  D.held_edition = function(g)
+    local ed = R.edition_arg and R.edition_arg(g.v)
+    if not ed then return end
+    for _, c in ipairs(held(g.n, "forge_hed")) do ev(function() c:set_edition(ed, true) end, 0.1) end
+  end
+  D.held_enhance = function(g)
+    local cen = G.P_CENTERS[g.v]
+    if not cen then return end
+    for _, c in ipairs(held(g.n, "forge_henh")) do ev(function() c:set_ability(cen, nil, true) c:juice_up() end, 0.1) end
+  end
+  D.held_destroy = function(g)
+    local list = held(g.n, "forge_hdes")
+    if #list == 0 then return end
+    for _, c in ipairs(list) do c.destroyed = true end
+    ev(function()
+      for _, c in ipairs(list) do if c.ability and c.ability.name == "Glass Card" then c:shatter() else c:start_dissolve() end end
+      for _, j in ipairs(G.jokers and G.jokers.cards or {}) do eval_card(j, {cardarea = G.jokers, remove_playing_cards = true, removed = list}) end
+    end)
+  end
+  D.fill_consumables = function(g)
+    local area = G.consumeables
+    if not area then return end
+    local free = area.config.card_limit - #area.cards - num(game().consumeable_buffer)
+    for _ = 1, math.max(0, free) do
+      game().consumeable_buffer = num(game().consumeable_buffer) + 1
+      ev(function()
+        local c = create_card(g.v or "Tarot", area, nil, nil, nil, nil, nil, "forge_fill")
+        c:add_to_deck()
+        area:emplace(c)
+        game().consumeable_buffer = 0
+      end)
+    end
+  end
+  D.interest_cap = function(g) game().interest_cap = num(game().interest_cap ~= nil and game().interest_cap or 25) + num(g.n) end
+  D.make_negative = function(g, card)
+    local target = card
+    if g.v == "random" then
+      local pool = {}
+      for _, j in ipairs(G.jokers and G.jokers.cards or {}) do if not (j.edition and j.edition.negative) then pool[#pool + 1] = j end end
+      target = pick(pool, 1, "forge_neg")[1]
+    end
+    if target and target.set_edition and not (target.edition and target.edition.negative) then ev(function() target:set_edition({negative = true}, true) end) end
+  end
+  D.swap_neighbour = function(g, card)
+    local list = G.jokers and G.jokers.cards or {}
+    for i, j in ipairs(list) do
+      if j == card then
+        local k = g.v == "left" and i - 1 or i + 1
+        if list[k] then ev(function() list[i], list[k] = list[k], list[i] G.jokers:align_cards() end) end
+        return
+      end
+    end
+  end
+  if M then
+    for l, t in pairs(P.TEXT) do
+      M.TEXT[l] = M.TEXT[l] or {}
+      for _, w in ipairs(P.WHEN) do M.TEXT[l][w] = t[w] end
+    end
+  end
+end
+
+function P.install()
+  if P.installed then return end
+  local okh, Hooks = pcall(require, "overhaul.hooks")
+  if not okh then return end
+  P.installed = true
+  local function M() return package.loaded["functions/forge/forge_moments"] end
+  local function fire(when, ctx) local m = M() if m and m.fire then pcall(m.fire, when, ctx or {}) end end
+  Hooks.wrap("Card", "shatter", function(orig) return function(self, ...)
+    if self.ability and self.ability.set ~= "Joker" then fire("glass_broken", {other_card = self}) end
+    return orig(self, ...)
+  end end, {id = "forge_p4.shatter"})
+  for _, fname in ipairs({"get_chip_mult", "get_p_dollars"}) do
+    Hooks.wrap("Card", fname, function(orig) return function(self, ...)
+      local was = self.lucky_trigger
+      local r = orig(self, ...)
+      if self.lucky_trigger and not was and not self.forge_lucky_fired then
+        self.forge_lucky_fired = true
+        fire("lucky_triggered", {other_card = self})
+        G.E_MANAGER:add_event(Event({func = function() self.forge_lucky_fired = nil return true end}))
+      end
+      if fname == "get_p_dollars" and self.seal == "Gold" and not self.debuff then fire("seal_triggered", {other_card = self}) end
+      return r
+    end end, {id = "forge_p4." .. fname})
+  end
+  Hooks.wrap("Card", "calculate_seal", function(orig) return function(self, context, ...)
+    local r = orig(self, context, ...)
+    if r ~= nil and self.seal then fire("seal_triggered", {other_card = self}) end
+    return r
+  end end, {id = "forge_p4.seal"})
+  Hooks.wrap("CardArea", "remove_card", function(orig) return function(self, card, ...)
+    if G and self == G.jokers and card and not card.forge_selling and G.STAGE == G.STAGES.RUN and not G.forge_tearing_down and card.ability and card.ability.set == "Joker" and (card.getting_sliced or card.destroyed or card.dissolve) then
+      fire("joker_destroyed", {forge_joker = card})
+    end
+    return orig(self, card, ...)
+  end end, {id = "forge_p4.jremove"})
+  Hooks.wrap(_G, "add_round_eval_row", function(orig) return function(config, ...)
+    if type(config) == "table" and config.name == "interest" then fire("interest_paid", {forge_amount = tonumber(config.dollars) or 0}) end
+    return orig(config, ...)
+  end end, {id = "forge_p4.interest"})
+  Hooks.wrap(_G, "end_round", function(orig) return function(...)
+    local g = G.GAME
+    if g and g.current_round and (g.current_round.hands_played or 0) == 1 and g.blind and g.chips and g.blind.chips and g.chips >= g.blind.chips then fire("one_hand_win", {}) end
+    if g then g.forge_spent_round = 0 end
+    return orig(...)
+  end end, {id = "forge_p4.endround"})
+  Hooks.wrap("Card", "set_ability", function(orig) return function(self, center, initial, delay_sprites, ...)
+    local before = self.config and self.config.center and self.config.center.key
+    local r = orig(self, center, initial, delay_sprites, ...)
+    if not initial and center and center.set == "Enhanced" and before ~= center.key and self.playing_card and G.playing_cards then
+      for _, c in ipairs(G.playing_cards) do if c == self then fire("card_enhanced", {other_card = self}) break end end
+    end
+    return r
+  end end, {id = "forge_p4.enhance"})
+  Hooks.wrap("G.FUNCS", "draw_from_deck_to_hand", function(orig) return function(...)
+    local r = orig(...)
+    if G.STAGE == G.STAGES.RUN then G.E_MANAGER:add_event(Event({func = function() fire("hand_drawn", {}) return true end})) end
+    return r
+  end end, {id = "forge_p4.draw"})
+  Hooks.wrap(_G, "ease_dollars", function(orig) return function(mod, ...)
+    local g = G and G.GAME
+    if g and (tonumber(mod) or 0) < 0 then g.forge_spent_round = (tonumber(g.forge_spent_round) or 0) - mod end
+    return orig(mod, ...)
+  end end, {id = "forge_p4.spent"})
+end
+
+local function register_strings()
+  if mod_loc_register then mod_loc_register{fr = P.LOC.fr, es = P.LOC.es} end
+end
+register_strings()
+
+return P
+end

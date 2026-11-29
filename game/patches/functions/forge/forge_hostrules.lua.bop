@@ -321,7 +321,7 @@ local WHEN_CTX = {
   reroll = {reroll_shop = true}, shop_enter = {forge_when = "shop_enter"}, ante_up = {forge_when = "ante_up"}, now = {forge_when = "now"},
   money_earned = {forge_when = "money_earned"}, money_spent = {forge_when = "money_spent"}, card_drawn = {forge_when = "card_drawn"},
   joker_sold = {forge_when = "joker_sold"}, joker_added = {forge_when = "joker_added"}, tag_added = {forge_when = "tag_added"},
-  boss_beaten = {forge_when = "boss_beaten"},
+  boss_beaten = {forge_when = "boss_beaten"}, voucher_redeemed = {forge_when = "voucher_redeemed"},
 }
 
 local function host_card(it)

@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 611
+l 623
 
 
 local PAGE_SIZE = 8
@@ -336,6 +336,18 @@ AU.TABS = {
     {key = "Secret", label = "Secret"},
 }
 
+function AU.tabs()
+    local out = {}
+    for _, t in ipairs(AU.TABS) do out[#out + 1] = t end
+    for _, a in ipairs(type(ACHIEVEMENT_DEFINITIONS) == "table" and ACHIEVEMENT_DEFINITIONS or {}) do
+        if a.forge_made then
+            table.insert(out, #out, {key = "Forge", label = "Forge"})
+            break
+        end
+    end
+    return out
+end
+
 AU.CHIP = {Common = 1, Uncommon = 3, Rare = 5, Epic = 6, Legendary = 8, Secret = 4}
 AU.HOURS = {hours_played_10 = true, hours_played_50 = true, hours_played_100 = true}
 
@@ -562,7 +574,7 @@ function AU.overview()
         {L("Closest to unlock"), close and L(close.name) or "-", G.C.FILTER, close and AU.progress_text(close, AU.player(close.id)) or nil},
         {L("Legendary"), rar.Legendary[1] .. " / " .. rar.Legendary[2], G.C.GOLD},
     }
-    for _, tab in ipairs(AU.TABS) do
+    for _, tab in ipairs(AU.tabs()) do
         local g, n = AU.count(AU.list(tab.key))
         tiles[#tiles + 1] = {L(tab.key), g .. " / " .. n, g > 0 and G.C.WHITE or UIK.C.muted, n > 0 and string.format(L("%d%% complete"), math.floor(g * 100 / n)) or nil}
     end
@@ -578,7 +590,7 @@ function create_UIBox_achievements_main()
     if AchievementManager and AchievementManager.init then pcall(AchievementManager.init) end
     if AchievementManager and AchievementManager.check_all then pcall(AchievementManager.check_all) end
     local tabs = {{key = "overview", label = L("Overview"), build = AU.overview}}
-    for _, tab in ipairs(AU.TABS) do
+    for _, tab in ipairs(AU.tabs()) do
         local cat = tab.key
         tabs[#tabs + 1] = {key = cat, label = L(tab.label), build = function() return AU.category_tab(cat) end}
     end

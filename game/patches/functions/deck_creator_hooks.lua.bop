@@ -308,7 +308,7 @@ l 14
         if G.GAME.dc_negative_joker_money and G.GAME.dc_negative_joker_money > 0 then
             local neg_count = 0
 r 31 2531 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 38
+l 39
                 for _, joker in ipairs(G.jokers.cards) do
                     if joker.edition and joker.edition.negative then
                         neg_count = neg_count + 1
@@ -341,10 +341,11 @@ local original_get_current_pool = get_current_pool
 get_current_pool = function(_type, _rarity, _legendary, _append)
     local _pool, _pool_key = original_get_current_pool(_type, _rarity, _legendary, _append)
 
-    if not is_custom_deck() then return _pool, _pool_key end
+    local forge_leg = G.GAME and G.GAME.forge_legendary_shop
+    if not is_custom_deck() and not forge_leg then return _pool, _pool_key end
 
     pcall(function()
-        if G.GAME.dc_allow_legendary and _type == 'Joker' and not _legendary then
+        if (G.GAME.dc_allow_legendary or forge_leg) and _type == 'Joker' and not _legendary then
             if G.P_JOKER_RARITY_POOLS and G.P_JOKER_RARITY_POOLS[4] then
                 for _, v in ipairs(G.P_JOKER_RARITY_POOLS[4]) do
 r 31 1955 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -

@@ -2,6 +2,44 @@
 
 What each version brings to players. The game shows this file in About > Changelog and in the What's new window on the title screen, in English, French or Spanish.
 
+## 2.1.6 | 2026-11-29
+
+### en Overhaul 2.1.6
+
++ [The Forge] Vouchers can make Jokers of a rarity, copy a random Joker or consumable, and let Legendary Jokers show up in the shop and packs, so a chain of Vouchers can lead to the Soul.
++ [The Forge] Tarots and Spectrals can pick Jokers instead of cards: use the switch next to Cards, then give the picked Joker an edition, a sticker or more sell value, copy it, or destroy it for money.
++ [The Forge] Your own achievements: build the goal from rules (any moment and any Only if check, plus deck, stake, owned Joker and hand score), choose how many times it is needed over all runs, in one run or in one round, and make it secret. They have their own Forge tab in Achievements, and creations can wait for one of them to unlock.
++ [The Forge] Blinds, Challenges and Decks can choose music: one of the game's themes or one of your Jukebox songs.
++ [The Forge] Special shops: every few shops from an ante of your choice, change prices, put an edition on everything, sell only one card type or add slots.
++ [The Forge] 21 new moments, 29 new checks and 29 new effects for rules, like When a Glass card breaks, When you reroll the Boss Blind, If the ante is odd, If it is night on your clock, turn a random Joker into another, destroy a rank from your deck, +1 hand size this round and Chips for each $1 you have.
++ [The Forge] Hand conditions can say the hand is exactly a Flush, not only that it contains one.
++ [The Forge] Voucher tiers are set with Upgrade of, and other creations say Needs this Voucher first.
++ [Fixes] Blind rewards above $8 show as a number like $13+ instead of a long row of $ signs, so big modded rewards no longer stretch the blind boxes.
+
+### fr Overhaul 2.1.6
+
++ [La Forge] Les bons peuvent créer des Jokers d'une rareté, copier un Joker ou un consommable au hasard, et faire apparaître les Jokers légendaires en boutique et dans les paquets, donc une chaîne de bons peut mener à l'Âme.
++ [La Forge] Les Tarots et les Spectrales peuvent choisir des Jokers au lieu de cartes : utilisez l'interrupteur à côté de Cartes, puis donnez au Joker choisi une édition, un autocollant ou plus de valeur de revente, copiez-le, ou détruisez-le contre de l'argent.
++ [La Forge] Vos propres succès : construisez l'objectif avec des règles (n'importe quel moment et n'importe quelle condition Seulement si, plus le jeu, la mise, un Joker possédé et le score de la main), choisissez combien de fois il faut le faire sur toutes les parties, en une partie ou en une manche, et rendez-le secret. Ils ont leur propre onglet Forge dans les Succès, et les créations peuvent attendre que l'un d'eux soit débloqué.
++ [La Forge] Les blindes, les défis et les jeux peuvent choisir une musique : un thème du jeu ou une de vos chansons du Jukebox.
++ [La Forge] Boutiques spéciales : toutes les quelques boutiques à partir d'une mise de votre choix, changez les prix, mettez une édition sur tout, vendez un seul type de carte ou ajoutez des emplacements.
++ [La Forge] 21 nouveaux moments, 29 nouvelles conditions et 29 nouveaux effets pour les règles, comme Quand une carte de Verre se brise, Quand vous relancez la Blinde de boss, Si la mise est impaire, S'il fait nuit à votre horloge, changer un Joker au hasard en un autre, détruire une valeur de votre jeu, +1 carte en main cette manche et des jetons pour chaque 1 $ que vous avez.
++ [La Forge] Les conditions de main peuvent dire que la main est exactement une Couleur, pas seulement qu'elle en contient une.
++ [La Forge] Les niveaux de bons se règlent avec Amélioration de, et les autres créations disent Demande ce bon d'abord.
++ [Corrections] Les récompenses de blinde au-dessus de 8 $ s'affichent en nombre comme 13 $+ au lieu d'une longue rangée de $, donc les grosses récompenses des mods n'étirent plus les cases des blindes.
+
+### es Overhaul 2.1.6
+
++ [La Forja] Los vales pueden crear comodines de una rareza, copiar un comodín o un consumible al azar y hacer que los comodines legendarios salgan en la tienda y en los sobres, así que una cadena de vales puede llevar al Alma.
++ [La Forja] Los tarots y los espectrales pueden elegir comodines en vez de cartas: usa el interruptor junto a Cartas y luego dale al comodín elegido una edición, una pegatina o más valor de venta, cópialo o destrúyelo a cambio de dinero.
++ [La Forja] Tus propios logros: crea el objetivo con reglas (cualquier momento y cualquier condición Solo si, además de baraja, pozo, comodín que tienes y puntuación de la mano), elige cuántas veces hace falta en todas las partidas, en una partida o en una ronda, y hazlo secreto. Tienen su propia pestaña Forja en Logros, y las creaciones pueden esperar a que se desbloquee uno de ellos.
++ [La Forja] Las ciegas, los desafíos y las barajas pueden elegir música: uno de los temas del juego o una de tus canciones de la Jukebox.
++ [La Forja] Tiendas especiales: cada pocas tiendas desde la apuesta inicial que elijas, cambia los precios, pon una edición en todo, vende un solo tipo de carta o añade espacios.
++ [La Forja] 21 momentos nuevos, 29 condiciones nuevas y 29 efectos nuevos para las reglas, como Cuando se rompe una carta de vidrio, Cuando cambias la ciega jefe, Si la apuesta inicial es impar, Si es de noche en tu reloj, convertir un comodín al azar en otro, destruir un valor de tu baraja, +1 de tamaño de mano esta ronda y fichas por cada $1 que tienes.
++ [La Forja] Las condiciones de mano pueden decir que la mano es exactamente un color, no solo que lo contiene.
++ [La Forja] Los niveles de vales se ajustan con Mejora de, y las demás creaciones dicen Necesita este vale antes.
++ [Correcciones] Las recompensas de ciega por encima de $8 se muestran como un número, por ejemplo $13+, en vez de una larga fila de $, así que las recompensas grandes de mods ya no estiran las casillas de las ciegas.
+
 ## 2.1.5 | 2026-11-28
 
 ### en Overhaul 2.1.5

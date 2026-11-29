@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 158
+l 159
 local Store = require("functions/forge/forge_store")
 local FJ = require("functions/forge/forge_joker")
 local R = require("functions/forge/forge_rules")
@@ -24,7 +24,7 @@ local function touch() return UIK.touch() end
 local function lang() return D.lang() end
 local function draft() return B.state.draft end
 local function kind() return Cat.kind(draft() and draft().kind or "joker") end
-local function advanced() return draft() and (draft().kind == "joker" or draft().mode == "advanced") end
+local function advanced() return draft() and (draft().kind == "joker" or draft().kind == "achievement" or draft().mode == "advanced") end
 local function member_of(list, v)
   for _, x in ipairs(list or {}) do if x == v then return true end end
   return false
@@ -45,6 +45,7 @@ local function host_rules() return host() ~= "joker" end
 function B.first_rule(kind_id)
   local h = R.host_of(kind_id)
   local when = R.whens(kind_id)[1]
+  if kind_id == "achievement" then return {when = when, only = {}, give = {{id = "ach_count", n = 1}}} end
   if h == "joker" then return {when = "hand_played", only = {}, give = {R.default_give("mult")}} end
   if h == "card" then return {when = when, only = {}, give = {R.default_give("mult")}} end
   return {when = when, only = {}, give = {R.default_give("money")}}
@@ -270,7 +271,7 @@ local function draft_center(d, k)
   local sample = G.P_CENTERS[d.from or ""] or G.P_CENTERS[k.sample] or {}
   local atlas, pos = art_atlas(d)
   local c = {key = D.DRAFT_KEY[d.kind] or "c_forge_draft", set = k.set, name = d.name, unlocked = true, discovered = true, alerted = true, order = 1, cost = d.fields and d.fields.cost or 3,
-    atlas = atlas or sample.atlas or k.set, pos = pos or sample.pos or {x = 0, y = 0}, config = {}, forge_draft = true, effect = "", cost_mult = 1, consumeable = (k.set == "Tarot" or k.set == "Planet" or k.set == "Spectral") or nil}
+    atlas = atlas or sample.atlas or k.atlas or k.set, pos = pos or sample.pos or {x = 0, y = 0}, config = {}, forge_draft = true, effect = "", cost_mult = 1, consumeable = (k.set == "Tarot" or k.set == "Planet" or k.set == "Spectral") or nil}
   if d.kind == "planet" then c.config.hand_type = d.fields.hand ~= "all" and d.fields.hand or "Pair" end
   if d.kind == "booster" then
     c.config = {extra = 3, choose = 1}; c.kind = d.fields.pack
@@ -456,7 +457,7 @@ function B.card_node(scale)
   card.forge_preview = true
 r 7 1460 %20%20 -
 r 5 219 %20%20 -
-l 1975
+l 1985
   B.preview_card = card
   return area_for(w, h, card)
 end
@@ -704,7 +705,8 @@ local function left_column(w)
   local d = draft()
   local nodes = {B.card_node(touch() and 0.72 or 0.78)}
   nodes[#nodes + 1] = {n = G.UIT.R, config = {align = "cm"}, nodes = {boxed(UIK.input{ref_table = d, ref_value = "name", max_length = Store.MAX_NAME, w = w, iw = w - 0.2, extended_corpus = true, callback = function() if #B.warnings(d) > 0 then refresh() end end})}}
-  local okb, bal = pcall(require("functions/forge/forge_balance").builder_node, d, w, {scale = touch() and 0.32 or 0.3})
+  local okb, bal = false, nil
+  if d.kind ~= "achievement" and d.kind ~= "shop" then okb, bal = pcall(require("functions/forge/forge_balance").builder_node, d, w, {scale = touch() and 0.32 or 0.3}) end
   B.balance_h = okb and bal and bal.bal_h or 0
   if okb and bal then nodes[#nodes + 1] = bal end
   local bw = w - 0.2
@@ -719,7 +721,7 @@ local function left_column(w)
       art[#art + 1] = button(mod_loc("InkJoker art"), "forge_x_ink", nil, G.C.SECONDARY_SET.Spectral, bw, touch() and 0.7 or 0.56, "forge_ink")
     end
   end
-  if d.kind == "hand" or d.kind == "challenge" or d.kind == "rarity" or d.kind == "sticker" or d.kind == "fusion" then art = {} end
+  if d.kind == "hand" or d.kind == "challenge" or d.kind == "rarity" or d.kind == "sticker" or d.kind == "fusion" or d.kind == "achievement" or d.kind == "shop" then art = {} end
   if d.kind == "ctype" then art = {button(mod_loc("Draw its pack art"), "forge_b_art", nil, UIK.C.purple, bw, touch() and 0.7 or 0.56, "forge_draw")} end
   if d.kind == "collab" then
     local fw = (bw - 0.16) / 3
@@ -1452,7 +1454,7 @@ local function joker_body(w)
     local per = Always.per_row()
     local fw = (w - 0.2 * (per - 1)) / per - 0.05
     local _, ch, cw = B.cell_dims(fw)
-    local shop = B.requires_cell("Appears in shops", d.requires, fw)
+    local shop = B.requires_cell("Needs this Voucher first", d.requires, fw)
     local ed = B.cell(Always.label(), B.flat_cycle(af, Cat.value_label("always_edition", d.always_ed), cw, ch), fw)
     if per == 2 then
       nodes[#nodes + 1] = hrow({shop, ed}, w, 0.2)
@@ -1719,6 +1721,7 @@ local function items_body(w)
   local pick_field
   if d.kind == "tarot" or d.kind == "spectral" then
     for i = #fields, 1, -1 do if fields[i].id == "select" then pick_field = table.remove(fields, i) end end
+    for i = #fields, 1, -1 do if fields[i].id == "pick_jokers" then B._pick_jokers_field = table.remove(fields, i) end end
   end
   local step = 1
   local sec = advanced() and (B.state.sec or "rules") or "all"
@@ -1750,7 +1753,15 @@ local function items_body(w)
   local max = Cat.max_for(d, advanced())
   if sec ~= "basics" and Cat.max_for(d, true) > 0 and (max > 0 or #(d.effects or {}) > 0) then
     nodes[#nodes + 1] = step_title(step, k.id == "booster" and upper(mod_loc("Cards inside")) or mod_loc("WHAT IT DOES"), w)
-    if pick_field then nodes[#nodes + 1] = hrow({field_row(d, pick_field, UIK.portrait() and w - 0.05 or (w - 0.2) / 2 - 0.05)}, w, 0.2) end
+    if pick_field then
+      local pj = (d.kind == "tarot" or d.kind == "spectral") and B._pick_jokers_field
+      if pj and not UIK.portrait() then
+        nodes[#nodes + 1] = hrow({field_row(d, pick_field, (w - 0.2) / 2 - 0.05), field_row(d, pj, (w - 0.2) / 2 - 0.05)}, w, 0.2)
+      else
+        nodes[#nodes + 1] = hrow({field_row(d, pick_field, UIK.portrait() and w - 0.05 or (w - 0.2) / 2 - 0.05)}, w, 0.2)
+        if pj then nodes[#nodes + 1] = hrow({field_row(d, pj, w - 0.05)}, w, 0.2) end
+      end
+    end
     local list = d.effects or {}
     local adding = #list < max
     if k.id == "booster" then
@@ -2433,7 +2444,7 @@ do
   Hooks.wrap("Controller", "update", function(orig) return function(self, ...)
     if self.text_input_hook == B.TEXT_HOOK and not B.text_active() then
 r 17 775 %20%20%20%20%20%20 -
-l 1096
+l 1123
       if UIK.touch() and love.keyboard and love.keyboard.setTextInput then pcall(love.keyboard.setTextInput, false) end
     end
     local kb = love.keyboard
@@ -2574,10 +2585,16 @@ end
 
 local function give_options(r, alt)
   local out = {}
+  if draft() and draft().kind == "achievement" then
+    return {{label = mod_loc(GIVE_LABEL.ach_count or "Counts toward the achievement"), value = "ach_count", colour = G.C.RED}}
+  end
   for _, id in ipairs(R.GIVE) do
+    if id == "ach_count" then goto continue end
     if R.allowed_give(r.when, id, host()) and (advanced() or Cat.JOKER.give_simple[id] or R.SIMPLE_GIVE[id]) and not (alt and id == "change") and (not R.VAR_GIVE[id] or count_vars(id == "var_pick") > 0) and not (id == "var_pick" and count_vars(false) > 0) then out[#out + 1] = {label = mod_loc(GIVE_LABEL[id] or id), value = id, colour = G.C.RED} end
+    ::continue::
   end
   local HR = package.loaded["functions/forge/forge_hostrules"]
+  if draft() and draft().kind == "achievement" then return out end
   if host_rules() and HR then
     for _, e in ipairs(HR.extra_values(draft().kind)) do
       if not (e.whens and not member_of(e.whens, r.when)) then out[#out + 1] = {label = mod_loc(e.label), value = "run:" .. e.id, colour = UIK.C.purple} end
@@ -2704,9 +2721,23 @@ local function ask_only_value(o)
   o.var_asked = nil
   local opts = only_values(o)
   if #opts == 0 then refresh() return end
+  if o.id == "hand" then
+    local is = o.mode == "is"
+    local top = {
+      {label = mod_loc("the hand contains a ..."), value = "__mode_contains", colour = (not is) and G.C.GREEN or UIK.C.inactive},
+      {label = mod_loc("the hand is exactly a ..."), value = "__mode_is", colour = is and G.C.GREEN or UIK.C.inactive},
+    }
+    for _, x in ipairs(opts) do top[#top + 1] = x end
+    opts = top
+  end
   local filter = R.FILTER_ONLY[o.id] and not o.op_next
   B.pick{title = filter and mod_loc(o.id == "jokers_with" and "WHICH EDITION?" or "WHICH CARDS?") or mod_loc(ONLY_LABEL[o.id] or o.id), options = opts, colour = G.C.BLUE, choose = function(v)
     B.state.pick = nil
+    if v == "__mode_contains" or v == "__mode_is" then
+      o.mode = v == "__mode_is" and "is" or "contains"
+      B.dirty = true
+      return ask_only_value(o)
+    end
     if filter then
       o.v = v
       o.op_next = true
@@ -2939,6 +2970,13 @@ G.FUNCS.forge_b_requires = function()
   end
   B.pick{title = mod_loc("WHEN DOES IT SHOW UP?"), options = opts, choose = function(v)
     local gk = type(v) == "string" and v:match("^%?(%a+)$")
+    if gk == "ach" then
+      local aopts = {}
+      for _, c in ipairs(require("functions/forge/forge_achievements").items()) do aopts[#aopts + 1] = {label = c.name or c.id, value = c.id} end
+      if #aopts == 0 then aopts[1] = {label = mod_loc("Make an Achievement in the Builder first"), value = "__none"} end
+      B.pick{title = upper(mod_loc(Gates.ASK.ach)), options = aopts, choose = function(a) if a ~= "__none" then set(Gates.make("ach", a)) else B.state.pick = nil refresh() end end}
+      return
+    end
     if gk == "played" then
       local hopts = {}
       for _, h in ipairs(Cat.field_values({options = Cat.HANDS, own = "hand"})) do hopts[#hopts + 1] = {label = Cat.value_label("hand", h), value = h, colour = R.own_id("hand", h) and G.C.GREEN or nil} end
@@ -3677,7 +3715,7 @@ G.FUNCS.forge_b_word = function(e)
   if not (st and st.chars and i and st.chars[i]) then return end
   local now = G.TIMERS and G.TIMERS.REAL or 0
   local last = B._last_tap
-  if last and last.i == i and now - last.t < 0.4 and st.chars[i].ch ~= " " then
+  if last and last.i == i and now - last.t < 0.5 and st.chars[i].ch ~= " " then
     local a, b = DE.word_at(st.chars, i)
     if a then st.sel, st.cur = a - 1, b end
     B._last_tap = nil

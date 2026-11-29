@@ -1,0 +1,430 @@
+BOP 1
+eol lf
+final 1
+base 0
+l 322
+local P = {}
+
+P.WHEN = {"card_retriggered", "deck_empty", "joker_bought", "consumable_sold", "tag_triggered", "held_triggered"}
+P.CARD_WHEN = {card_retriggered = true, held_triggered = true}
+P.ONLY = {"joker_age", "discarded_round", "suits_played", "ante_parity", "consumables_of", "jokers_side", "hand_times", "real_time"}
+P.SELF_ONLY = {joker_age = true, jokers_side = true}
+P.GIVE = {"rank_up_held", "suit_held", "transform_joker", "debuff_joker", "add_sealed_card", "blind_reward", "destroy_rank", "dup_held"}
+P.RANKS = {14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2}
+P.LETTER = {[2] = "2", [3] = "3", [4] = "4", [5] = "5", [6] = "6", [7] = "7", [8] = "8", [9] = "9", [10] = "T", [11] = "J", [12] = "Q", [13] = "K", [14] = "A"}
+P.SUIT_LETTER = {Hearts = "H", Diamonds = "D", Spades = "S", Clubs = "C"}
+
+P.TEXT = {
+  en = {
+    card_retriggered = "When a card is retriggered", deck_empty = "When your deck runs out of cards", joker_bought = "When you buy a Joker",
+    consumable_sold = "When you sell a consumable", tag_triggered = "When a Tag triggers", held_triggered = "When a Steel or Gold card triggers in hand",
+    joker_age = "this Joker was owned for %s {C:attention}%s{} rounds", discarded_round = "you discarded %s {C:attention}%s{} cards this round",
+    suits_played = "the hand has %s {C:attention}%s{} different suits", ante_parity = {odd = "the ante is {C:attention}odd{}", even = "the ante is {C:attention}even{}"},
+    consumables_of = "you hold %s {C:attention}%s{} %s cards", jokers_side = {left = "%s {C:attention}%s{} Jokers are to the left of this one", right = "%s {C:attention}%s{} Jokers are to the right of this one"},
+    hand_times = "this poker hand was played %s {C:attention}%s{} times this run", real_time = {day = "it is {C:attention}daytime{} on your clock", night = "it is {C:attention}night{} on your clock"},
+    rank_up_held = "raise the rank of {C:attention}%s{} random held cards", suit_held = "turn {C:attention}%s{} random held cards into {C:attention}%s{}",
+    transform_joker = "turn a random Joker into another of the same rarity", debuff_joker = "debuff a random Joker this round",
+    add_sealed_card = "add a random card with a {C:attention}%s{} to your deck", blind_reward = "the blind gives {C:money}$%s{} more",
+    destroy_rank = "destroy every {C:attention}%s{} in your deck", dup_held = "copy {C:attention}%s{} random held cards into your hand",
+  },
+  fr = {
+    card_retriggered = "Quand une carte est redéclenchée", deck_empty = "Quand votre jeu est vide", joker_bought = "Quand vous achetez un Joker",
+    consumable_sold = "Quand vous vendez un consommable", tag_triggered = "Quand une étiquette se déclenche", held_triggered = "Quand une carte d'Acier ou d'Or se déclenche en main",
+    joker_age = "ce Joker est possédé depuis %s {C:attention}%s{} manches", discarded_round = "vous avez défaussé %s {C:attention}%s{} cartes cette manche",
+    suits_played = "la main a %s {C:attention}%s{} couleurs différentes", ante_parity = {odd = "la mise est {C:attention}impaire{}", even = "la mise est {C:attention}paire{}"},
+    consumables_of = "vous avez %s {C:attention}%s{} cartes %s", jokers_side = {left = "%s {C:attention}%s{} Jokers sont à gauche de celui-ci", right = "%s {C:attention}%s{} Jokers sont à droite de celui-ci"},
+    hand_times = "cette main de poker a été jouée %s {C:attention}%s{} fois dans la partie", real_time = {day = "il fait {C:attention}jour{} à votre horloge", night = "il fait {C:attention}nuit{} à votre horloge"},
+    rank_up_held = "monte la valeur de {C:attention}%s{} cartes en main au hasard", suit_held = "change {C:attention}%s{} cartes en main au hasard en {C:attention}%s{}",
+    transform_joker = "change un Joker au hasard en un autre de même rareté", debuff_joker = "affaiblit un Joker au hasard cette manche",
+    add_sealed_card = "ajoute une carte au hasard avec un {C:attention}%s{} à votre jeu", blind_reward = "la blinde rapporte {C:money}%s ${} de plus",
+    destroy_rank = "détruit tous les {C:attention}%s{} de votre jeu", dup_held = "copie {C:attention}%s{} cartes en main au hasard dans votre main",
+  },
+  es = {
+    card_retriggered = "Cuando una carta se reactiva", deck_empty = "Cuando tu baraja se queda sin cartas", joker_bought = "Cuando compras un comodín",
+    consumable_sold = "Cuando vendes un consumible", tag_triggered = "Cuando se activa una etiqueta", held_triggered = "Cuando una carta de acero u oro se activa en la mano",
+    joker_age = "tienes este comodín desde hace %s {C:attention}%s{} rondas", discarded_round = "descartaste %s {C:attention}%s{} cartas esta ronda",
+    suits_played = "la mano tiene %s {C:attention}%s{} palos distintos", ante_parity = {odd = "la apuesta inicial es {C:attention}impar{}", even = "la apuesta inicial es {C:attention}par{}"},
+    consumables_of = "tienes %s {C:attention}%s{} cartas de %s", jokers_side = {left = "hay %s {C:attention}%s{} comodines a la izquierda de este", right = "hay %s {C:attention}%s{} comodines a la derecha de este"},
+    hand_times = "esta mano de póker se jugó %s {C:attention}%s{} veces en la partida", real_time = {day = "es de {C:attention}día{} en tu reloj", night = "es de {C:attention}noche{} en tu reloj"},
+    rank_up_held = "sube el valor de {C:attention}%s{} cartas de la mano al azar", suit_held = "convierte {C:attention}%s{} cartas de la mano al azar en {C:attention}%s{}",
+    transform_joker = "convierte un comodín al azar en otro de la misma rareza", debuff_joker = "debilita un comodín al azar esta ronda",
+    add_sealed_card = "añade a tu baraja una carta al azar con un {C:attention}%s{}", blind_reward = "la ciega da {C:money}$%s{} más",
+    destroy_rank = "destruye todos los {C:attention}%s{} de tu baraja", dup_held = "copia {C:attention}%s{} cartas de la mano al azar en tu mano",
+  },
+}
+
+P.LABEL_ONLY = {joker_age = "This Joker's age (rounds)", discarded_round = "Cards discarded this round", suits_played = "Different suits in the hand", ante_parity = "Odd or even ante",
+  consumables_of = "Consumables of a type", jokers_side = "Jokers beside this one", hand_times = "Times this hand was played", real_time = "Real clock"}
+P.LABEL_GIVE = {rank_up_held = "Rank up held cards", suit_held = "Change held cards' suit", transform_joker = "Transform a random Joker", debuff_joker = "Debuff a random Joker",
+  add_sealed_card = "Add a card with a seal", blind_reward = "Raise the blind reward", destroy_rank = "Destroy a rank from the deck", dup_held = "Duplicate held cards"}
+P.LABEL_VALUE = {odd = "Odd", even = "Even", left = "To the left", right = "To the right", day = "Daytime (7:00 to 19:00)", night = "Night (19:00 to 7:00)"}
+P.LOC = {
+  fr = {["This Joker's age (rounds)"] = "Âge de ce Joker (manches)", ["Cards discarded this round"] = "Cartes défaussées cette manche", ["Different suits in the hand"] = "Couleurs différentes dans la main",
+    ["Odd or even ante"] = "Mise paire ou impaire", ["Consumables of a type"] = "Consommables d'un type", ["Jokers beside this one"] = "Jokers à côté de celui-ci", ["Times this hand was played"] = "Fois où cette main a été jouée",
+    ["Real clock"] = "Horloge réelle", ["Rank up held cards"] = "Monter la valeur des cartes en main", ["Change held cards' suit"] = "Changer la couleur des cartes en main", ["Transform a random Joker"] = "Transformer un Joker au hasard",
+    ["Debuff a random Joker"] = "Affaiblir un Joker au hasard", ["Add a card with a seal"] = "Ajouter une carte avec un sceau", ["Raise the blind reward"] = "Augmenter la récompense de la blinde",
+    ["Destroy a rank from the deck"] = "Détruire une valeur du jeu", ["Duplicate held cards"] = "Dupliquer des cartes en main", ["Odd"] = "Impaire", ["Even"] = "Paire", ["To the left"] = "À gauche", ["To the right"] = "À droite",
+    ["Daytime (7:00 to 19:00)"] = "Jour (7 h à 19 h)", ["Night (19:00 to 7:00)"] = "Nuit (19 h à 7 h)"},
+  es = {["This Joker's age (rounds)"] = "Edad de este comodín (rondas)", ["Cards discarded this round"] = "Cartas descartadas esta ronda", ["Different suits in the hand"] = "Palos distintos en la mano",
+    ["Odd or even ante"] = "Apuesta par o impar", ["Consumables of a type"] = "Consumibles de un tipo", ["Jokers beside this one"] = "Comodines al lado de este", ["Times this hand was played"] = "Veces que se jugó esta mano",
+    ["Real clock"] = "Reloj real", ["Rank up held cards"] = "Subir el valor de cartas de la mano", ["Change held cards' suit"] = "Cambiar el palo de cartas de la mano", ["Transform a random Joker"] = "Transformar un comodín al azar",
+    ["Debuff a random Joker"] = "Debilitar un comodín al azar", ["Add a card with a seal"] = "Añadir una carta con sello", ["Raise the blind reward"] = "Subir la recompensa de la ciega",
+    ["Destroy a rank from the deck"] = "Destruir un valor de la baraja", ["Duplicate held cards"] = "Duplicar cartas de la mano", ["Odd"] = "Impar", ["Even"] = "Par", ["To the left"] = "A la izquierda", ["To the right"] = "A la derecha",
+    ["Daytime (7:00 to 19:00)"] = "Día (de 7:00 a 19:00)", ["Night (19:00 to 7:00)"] = "Noche (de 19:00 a 7:00)"},
+}
+
+local function lk(lang)
+  if lang == "es_ES" or lang == "es_419" or lang == "es" then return "es" end
+  if lang == "fr" then return "fr" end
+  return "en"
+end
+local function tx(lang) return P.TEXT[lk(lang)] end
+local function num(v) return tonumber(v) or 0 end
+local function game() return G and G.GAME end
+local function pick(list, n, seed)
+  local pool, out = {}, {}
+  for _, v in ipairs(list or {}) do pool[#pool + 1] = v end
+  for _ = 1, math.min(#pool, math.max(1, math.floor(n or 1))) do
+    local v, at = pseudorandom_element(pool, pseudoseed(seed))
+    out[#out + 1] = v
+    table.remove(pool, at)
+  end
+  return out
+end
+local function ev(fn, delay) G.E_MANAGER:add_event(Event({trigger = "after", delay = delay or 0.2, func = function() fn() return true end})) end
+local function set_name(set, lang)
+  local k = lk(lang)
+  local N = {en = {Tarot = "Tarot", Planet = "Planet", Spectral = "Spectral"}, fr = {Tarot = "Tarot", Planet = "Planète", Spectral = "Spectrale"}, es = {Tarot = "tarot", Planet = "planeta", Spectral = "espectral"}}
+  return (N[k] or N.en)[set] or set
+end
+function P.day() local h = tonumber(os.date("*t").hour) or 12 return h >= 7 and h < 19 end
+
+function P.rules(R, T)
+  if P.ruled then return end
+  P.ruled = true
+  for _, w in ipairs(P.WHEN) do
+    if not R.member(R.WHEN, w) then R.WHEN[#R.WHEN + 1] = w end
+    if not R.member(R.JOKER_WHEN, w) then R.JOKER_WHEN[#R.JOKER_WHEN + 1] = w end
+    if R.HOST_WHEN.run and not R.member(R.HOST_WHEN.run, w) then R.HOST_WHEN.run[#R.HOST_WHEN.run + 1] = w end
+    if P.CARD_WHEN[w] then R.CARD_WHEN[w] = true end
+    if R.V8_IDS then R.V8_IDS[w] = true end
+  end
+  local FA = package.loaded["functions/forge/forge_achievements"]
+  if FA and FA.WHENS then for _, w in ipairs(P.WHEN) do if not R.member(FA.WHENS, w) then FA.WHENS[#FA.WHENS + 1] = w end end end
+  for l, t in pairs(P.TEXT) do
+    if T.W and T.W[l] then for _, w in ipairs(P.WHEN) do T.W[l][w] = t[w] end end
+  end
+  local M = package.loaded["functions/forge/forge_moments"]
+  if M and M.TEXT then for l, t in pairs(P.TEXT) do M.TEXT[l] = M.TEXT[l] or {} for _, w in ipairs(P.WHEN) do M.TEXT[l][w] = t[w] end end end
+  for _, id in ipairs(P.ONLY) do if not R.member(R.ONLY, id) then R.ONLY[#R.ONLY + 1] = id end end
+  for _, id in ipairs(P.GIVE) do if not R.member(R.GIVE, id) then R.GIVE[#R.GIVE + 1] = id end end
+  local JOKER = {joker = true}
+  for id in pairs(P.SELF_ONLY) do R.HOST_ONLY[id] = JOKER end
+  R.ONLY_WHEN.suits_played = {hand_played = true, before = true, after = true, card_scored = true}
+  R.ONLY_WHEN.hand_times = {hand_played = true, before = true, after = true, card_scored = true}
+  for id, l in pairs(P.LABEL_ONLY) do R.LABEL_ONLY[id] = l end
+  for id, l in pairs(P.LABEL_GIVE) do R.LABEL_GIVE[id] = l end
+  local NUM = {joker_age = {def = 3, lo = 0, hi = 1000, step = 1, big = 5}, discarded_round = {def = 5, lo = 0, hi = 200, step = 1, big = 5},
+    suits_played = {def = 4, lo = 1, hi = 8, step = 1, big = 2}, consumables_of = {def = 1, lo = 0, hi = 50, step = 1, big = 5},
+    jokers_side = {def = 1, lo = 0, hi = 50, step = 1, big = 5}, hand_times = {def = 5, lo = 0, hi = 1e6, step = 1, big = 10},
+    rank_up_held = {def = 1, lo = 1, hi = 50, step = 1, big = 5}, suit_held = {def = 1, lo = 1, hi = 50, step = 1, big = 5},
+    blind_reward = {def = 3, lo = 1, hi = 1e6, step = 1, big = 10}, dup_held = {def = 1, lo = 1, hi = 20, step = 1, big = 5}}
+  for k, v in pairs(NUM) do R.NUM[k] = v end
+  R.FILTER_ONLY = R.FILTER_ONLY or {}
+  for _, id in ipairs({"joker_age", "discarded_round", "suits_played", "consumables_of", "jokers_side", "hand_times"}) do
+    R.DEFAULT_ONLY[id] = function() return {id = id, op = "at_least", n = NUM[id].def, v = id == "consumables_of" and "Tarot" or id == "jokers_side" and "left" or nil} end
+    R.CLEAN_ONLY[id] = function(c) if id ~= "consumables_of" and id ~= "jokers_side" then c.v = nil end c.op = c.op or "at_least" end
+  end
+  R.FILTER_ONLY.consumables_of = true
+  R.FILTER_ONLY.jokers_side = true
+  R.DEFAULT_ONLY.ante_parity = function() return {id = "ante_parity", v = "odd"} end
+  R.CLEAN_ONLY.ante_parity = function(c) if c.v ~= "even" then c.v = "odd" end c.op, c.n = nil, nil end
+  R.DEFAULT_ONLY.real_time = function() return {id = "real_time", v = "night"} end
+  R.CLEAN_ONLY.real_time = function(c) if c.v ~= "day" then c.v = "night" end c.op, c.n = nil, nil end
+
+  R.CHECKS.joker_age = function(o, context, card)
+    local start = card and card.ability and card.ability.forge_born
+    return R.compare(o.op, start and (num(game().round) - num(start)) or 0, num(o.n))
+  end
+  R.CHECKS.discarded_round = function(o) return R.compare(o.op, num(game() and game().forge_disc_round), num(o.n)) end
+  R.CHECKS.suits_played = function(o, context)
+    local seen, n = {}, 0
+    for _, c in ipairs(context and (context.scoring_hand or context.full_hand) or {}) do
+      local s = c.base and c.base.suit
+      if s and not seen[s] then seen[s] = true n = n + 1 end
+    end
+    return R.compare(o.op, n, num(o.n))
+  end
+  R.CHECKS.ante_parity = function(o)
+    local a = num(game() and game().round_resets and game().round_resets.ante)
+    return (a % 2 == 0) == (o.v == "even")
+  end
+  R.CHECKS.consumables_of = function(o)
+    local n = 0
+    for _, c in ipairs(G.consumeables and G.consumeables.cards or {}) do if c.ability and c.ability.set == o.v then n = n + 1 end end
+    return R.compare(o.op, n, num(o.n))
+  end
+  R.CHECKS.jokers_side = function(o, context, card)
+    local list = G.jokers and G.jokers.cards or {}
+    for i, j in ipairs(list) do
+      if j == card then return R.compare(o.op, o.v == "right" and (#list - i) or (i - 1), num(o.n)) end
+    end
+    return false
+  end
+  R.CHECKS.hand_times = function(o, context)
+    local name = context and context.scoring_name
+    local h = name and game() and game().hands[name]
+    return R.compare(o.op, h and num(h.played) or 0, num(o.n))
+  end
+  R.CHECKS.real_time = function(o) return P.day() == (o.v == "day") end
+
+  local TO, TG = R.TEXT_ONLY, R.TEXT_GIVE
+  local function op(s, o) return s[o.op or "at_least"] or s.at_least end
+  for _, id in ipairs({"joker_age", "discarded_round", "suits_played", "hand_times"}) do
+    TO[id] = function(o, s, lang) return string.format(tx(lang)[id], op(s, o), T.fmt_n(num(o.n))) end
+  end
+  TO.consumables_of = function(o, s, lang) return string.format(tx(lang).consumables_of, op(s, o), T.fmt_n(num(o.n)), set_name(o.v or "Tarot", lang)) end
+  TO.jokers_side = function(o, s, lang) return string.format(tx(lang).jokers_side[o.v] or tx(lang).jokers_side.left, op(s, o), T.fmt_n(num(o.n))) end
+  TO.ante_parity = function(o, s, lang) return tx(lang).ante_parity[o.v] or tx(lang).ante_parity.odd end
+  TO.real_time = function(o, s, lang) return tx(lang).real_time[o.v] or tx(lang).real_time.night end
+
+  R.VALUES_ONLY = R.VALUES_ONLY or {}
+  R.VALUES_GIVE = R.VALUES_GIVE or {}
+  local function lab(v) return mod_loc and mod_loc(P.LABEL_VALUE[v] or v) or (P.LABEL_VALUE[v] or v) end
+  local function sets() return {{label = mod_loc and mod_loc("Tarot") or "Tarot", value = "Tarot"}, {label = mod_loc and mod_loc("Planet") or "Planet", value = "Planet"}, {label = mod_loc and mod_loc("Spectral") or "Spectral", value = "Spectral"}} end
+  R.VALUES_ONLY.consumables_of = sets
+  R.VALUES_ONLY.jokers_side = function() return {{label = lab("left"), value = "left"}, {label = lab("right"), value = "right"}} end
+  R.VALUES_ONLY.ante_parity = function() return {{label = lab("odd"), value = "odd"}, {label = lab("even"), value = "even"}} end
+  R.VALUES_ONLY.real_time = function() return {{label = lab("day"), value = "day"}, {label = lab("night"), value = "night"}} end
+
+  local DEF = {rank_up_held = {n = 1}, suit_held = {v = "Hearts", n = 1}, transform_joker = {}, debuff_joker = {}, add_sealed_card = {v = "Red"}, blind_reward = {n = 3}, destroy_rank = {v = 2}, dup_held = {n = 1}}
+  for id, d in pairs(DEF) do
+    R.DEFAULT_GIVE[id] = function() local g = {id = id} for k, v in pairs(d) do g[k] = v end return g end
+  end
+  R.CLEAN_GIVE.rank_up_held = function(e) e.v = nil end
+  R.CLEAN_GIVE.blind_reward = function(e) e.v = nil end
+  R.CLEAN_GIVE.dup_held = function(e) e.v = nil end
+  R.CLEAN_GIVE.transform_joker = function(e) e.v, e.n = nil, nil end
+  R.CLEAN_GIVE.debuff_joker = function(e) e.v, e.n = nil, nil end
+  R.CLEAN_GIVE.suit_held = function(e) if type(e.v) ~= "string" then e.v = "Hearts" end end
+  R.CLEAN_GIVE.add_sealed_card = function(e) if type(e.v) ~= "string" then e.v = "Red" end e.n = nil end
+  R.CLEAN_GIVE.destroy_rank = function(e) local v = tonumber(e.v) if not (v and v >= 2 and v <= 14) then v = 2 end e.v, e.n = v, nil end
+
+  TG.rank_up_held = function(g, s, lang) return string.format(tx(lang).rank_up_held, T.fmt_n(num(g.n))) end
+  TG.suit_held = function(g, s, lang) return string.format(tx(lang).suit_held, T.fmt_n(num(g.n)), T.suit_name and T.suit_name(g.v, true) or g.v) end
+  TG.transform_joker = function(g, s, lang) return tx(lang).transform_joker end
+  TG.debuff_joker = function(g, s, lang) return tx(lang).debuff_joker end
+  TG.add_sealed_card = function(g, s, lang) return string.format(tx(lang).add_sealed_card, T.seal_name and T.seal_name(g.v) or g.v) end
+  TG.blind_reward = function(g, s, lang) return string.format(tx(lang).blind_reward, T.fmt_n(num(g.n))) end
+  TG.destroy_rank = function(g, s, lang) return string.format(tx(lang).destroy_rank, T.rank_name and T.rank_name(tonumber(g.v) or 2, lk(lang)) or tostring(g.v)) end
+  TG.dup_held = function(g, s, lang) return string.format(tx(lang).dup_held, T.fmt_n(num(g.n))) end
+
+  R.VALUES_GIVE.suit_held = function()
+    local out = {}
+    for _, v in ipairs(R.suits()) do out[#out + 1] = {label = T.suit_name and T.suit_name(v, true) or v, value = v} end
+    return out
+  end
+  R.VALUES_GIVE.add_sealed_card = function()
+    local out = {}
+    for _, v in ipairs(R.seals()) do out[#out + 1] = {label = T.seal_name and T.seal_name(v) or v, value = v} end
+    return out
+  end
+  R.VALUES_GIVE.destroy_rank = function()
+    local out = {}
+    for _, v in ipairs(P.RANKS) do out[#out + 1] = {label = T.rank_name and T.rank_name(v) or tostring(v), value = v} end
+    return out
+  end
+
+  local D = R.DOS
+  local function held(n, seed) return pick(G.hand and G.hand.cards or {}, n, seed) end
+  local function rebase(c, id, suit)
+    local s = P.SUIT_LETTER[suit or (c.base and c.base.suit)] or "H"
+    local key = s .. "_" .. (P.LETTER[id] or "2")
+    if G.P_CARDS[key] then c:set_base(G.P_CARDS[key]) end
+  end
+  D.rank_up_held = function(g)
+    for _, c in ipairs(held(g.n, "forge_rankup")) do
+      ev(function()
+        local id = c.base and c.base.id or 2
+        rebase(c, id >= 14 and 2 or id + 1)
+        c:juice_up()
+      end, 0.1)
+    end
+  end
+  D.suit_held = function(g)
+    for _, c in ipairs(held(g.n, "forge_suit")) do
+      ev(function()
+        if c.change_suit and P.SUIT_LETTER[g.v] then c:change_suit(g.v) else rebase(c, c.base and c.base.id or 2, g.v) end
+        c:juice_up()
+      end, 0.1)
+    end
+  end
+  D.transform_joker = function(g, card)
+    local pool = {}
+    for _, j in ipairs(G.jokers and G.jokers.cards or {}) do if j ~= card and not (j.ability and j.ability.eternal) then pool[#pool + 1] = j end end
+    local j = pick(pool, 1, "forge_transform")[1]
+    if not j then return end
+    local rarity = j.config.center.rarity
+    ev(function()
+      local at
+      for i, x in ipairs(G.jokers.cards) do if x == j then at = i end end
+      local roll = ({[1] = 0, [2] = 0.8, [3] = 0.99})[rarity]
+      local new = create_card("Joker", G.jokers, rarity == 4, type(rarity) == "string" and rarity or roll, nil, nil, nil, "forge_transform")
+      local ed = j.edition
+      j:start_dissolve(nil, true)
+      new:add_to_deck()
+      if ed then new:set_edition(ed, true, true) end
+      G.jokers:emplace(new)
+      if at then
+        table.remove(G.jokers.cards, #G.jokers.cards)
+        table.insert(G.jokers.cards, math.min(at, #G.jokers.cards + 1), new)
+      end
+      new:start_materialize()
+    end)
+  end
+  D.debuff_joker = function(g, card)
+    local pool = {}
+    for _, j in ipairs(G.jokers and G.jokers.cards or {}) do if j ~= card and not j.debuff then pool[#pool + 1] = j end end
+    local j = pick(pool, 1, "forge_debuffj")[1]
+    if not j then return end
+    game().forge_debuffed = game().forge_debuffed or {}
+    j.ability.forge_debuffed = true
+    ev(function() j:set_debuff(true) j:juice_up() end)
+  end
+  D.add_sealed_card = function(g)
+    ev(function()
+      local keys = {}
+      for k in pairs(G.P_CARDS) do if k:match("^[HDSC]_") then keys[#keys + 1] = k end end
+      table.sort(keys)
+      local front = G.P_CARDS[pseudorandom_element(keys, pseudoseed("forge_sealcard"))]
+      local c = create_playing_card({front = front, center = G.P_CENTERS.c_base}, G.deck, nil, nil, {G.C.SECONDARY_SET.Enhanced})
+      if c and c.set_seal then c:set_seal(g.v, true, true) end
+      if playing_card_joker_effects then playing_card_joker_effects({c}) end
+    end)
+  end
+  D.blind_reward = function(g)
+    local b = game() and game().blind
+    if not b then return end
+    b.dollars = num(b.dollars) + num(g.n)
+    local d = b.dollars
+    game().current_round.dollars_to_be_earned = d > 8 and (localize("$") .. d) or string.rep(localize("$"), d)
+  end
+  D.destroy_rank = function(g)
+    local want = tonumber(g.v) or 2
+    local list = {}
+    for _, c in ipairs(G.playing_cards or {}) do if c.base and c.base.id == want and not c.destroyed then list[#list + 1] = c end end
+    if #list == 0 then return end
+    for _, c in ipairs(list) do c.destroyed = true end
+    ev(function()
+      for _, c in ipairs(list) do
+        if c.area == G.hand or c.area == G.play then c:start_dissolve() else c:remove() end
+      end
+      for _, j in ipairs(G.jokers and G.jokers.cards or {}) do eval_card(j, {cardarea = G.jokers, remove_playing_cards = true, removed = list}) end
+    end)
+  end
+  D.dup_held = function(g)
+    for _, src in ipairs(held(g.n, "forge_dupheld")) do
+      ev(function()
+r 3 1207 %20%20%20%20%20%20%20%20 -
+l 2
+        local c = copy_card(src, nil, nil, G.playing_card)
+        c:add_to_deck()
+r 3 1210 %20%20%20%20%20%20%20%20 -
+l 26
+        table.insert(G.playing_cards, c)
+        G.hand:emplace(c)
+        c:start_materialize()
+        if playing_card_joker_effects then playing_card_joker_effects({c}) end
+      end, 0.1)
+    end
+  end
+end
+
+function P.install()
+  if P.installed then return end
+  local okh, Hooks = pcall(require, "overhaul.hooks")
+  if not okh then return end
+  P.installed = true
+  local function fire(when, ctx)
+    local m = package.loaded["functions/forge/forge_moments"]
+    if m and m.fire then pcall(m.fire, when, ctx or {}) end
+  end
+  Hooks.wrap(_G, "card_eval_status_text", function(orig) return function(card, eval_type, amt, percent, dir, extra, ...)
+    if type(extra) == "table" and extra.message and localize and extra.message == localize("k_again_ex") and card and card.ability and card.ability.set ~= "Joker" then
+      fire("card_retriggered", {other_card = card})
+    end
+    return orig(card, eval_type, amt, percent, dir, extra, ...)
+  end end, {id = "forge_p5.retrigger"})
+  Hooks.wrap("G.FUNCS", "draw_from_deck_to_hand", function(orig) return function(...)
+    local r = orig(...)
+r 3 617 %20%20%20%20 -
+l 68
+      local g = G.GAME
+      if g and G.deck and #G.deck.cards == 0 and g.forge_empty_round ~= g.round then
+        g.forge_empty_round = g.round
+        fire("deck_empty", {})
+      end
+      return true
+    end}))
+    return r
+  end end, {id = "forge_p5.empty"})
+  Hooks.wrap("G.FUNCS", "buy_from_shop", function(orig) return function(e, ...)
+    local card = e and e.config and e.config.ref_table
+    local r = orig(e, ...)
+    if card and card.ability and card.ability.set == "Joker" then
+      G.E_MANAGER:add_event(Event({func = function() fire("joker_bought", {forge_joker = card}) return true end}))
+    end
+    return r
+  end end, {id = "forge_p5.buy"})
+  Hooks.wrap("Card", "sell_card", function(orig) return function(self, ...)
+    if self.ability and self.ability.consumeable and self.ability.set ~= "Joker" then fire("consumable_sold", {forge_card = self}) end
+    return orig(self, ...)
+  end end, {id = "forge_p5.sellcons"})
+  Hooks.wrap("Tag", "yep", function(orig) return function(self, ...)
+    fire("tag_triggered", {forge_tag = self})
+    return orig(self, ...)
+  end end, {id = "forge_p5.tag"})
+  Hooks.wrap("Card", "get_chip_h_x_mult", function(orig) return function(self, ...)
+    local r = orig(self, ...)
+    if (tonumber(r) or 0) > 1 and not self.debuff then fire("held_triggered", {other_card = self}) end
+    return r
+  end end, {id = "forge_p5.steel"})
+  Hooks.wrap("Card", "get_end_of_round_effect", function(orig) return function(self, ...)
+    local r = orig(self, ...)
+    if type(r) == "table" and (tonumber(r.h_dollars) or 0) > 0 then fire("held_triggered", {other_card = self}) end
+    return r
+  end end, {id = "forge_p5.gold"})
+  Hooks.wrap("Card", "add_to_deck", function(orig) return function(self, ...)
+    local r = orig(self, ...)
+    if self.ability and self.ability.set == "Joker" and self.ability.forge_born == nil and G.GAME then self.ability.forge_born = G.GAME.round or 0 end
+    return r
+  end end, {id = "forge_p5.born"})
+  Hooks.wrap("G.FUNCS", "discard_cards_from_highlighted", function(orig) return function(e, hook, ...)
+    local g = G.GAME
+    if g and G.hand and not hook then g.forge_disc_round = (tonumber(g.forge_disc_round) or 0) + #G.hand.highlighted end
+    return orig(e, hook, ...)
+  end end, {id = "forge_p5.disc"})
+  Hooks.wrap("Blind", "debuff_card", function(orig) return function(self, card, ...)
+    local r = orig(self, card, ...)
+    if card and card.ability and card.ability.forge_debuffed and not card.debuff then card:set_debuff(true) end
+    return r
+  end end, {id = "forge_p5.keepdebuff"})
+  Hooks.wrap(_G, "end_round", function(orig) return function(...)
+    local g = G.GAME
+    if g then
+      g.forge_disc_round = 0
+      for _, j in ipairs(G.jokers and G.jokers.cards or {}) do
+        if j.ability and j.ability.forge_debuffed then j.ability.forge_debuffed = nil pcall(j.set_debuff, j, false) end
+      end
+    end
+    return orig(...)
+  end end, {id = "forge_p5.endround"})
+end
+
+local function register_strings()
+  if mod_loc_register then mod_loc_register{fr = P.LOC.fr, es = P.LOC.es} end
+end
+register_strings()
+
+return P
+end

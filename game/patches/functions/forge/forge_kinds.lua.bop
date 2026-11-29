@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 498
+l 526
 local Store = require("functions/forge/forge_store")
 local Cat = require("functions/forge/forge_catalog")
 local D = require("functions/forge/forge_doc")
@@ -274,6 +274,17 @@ function K.register_all()
   if not ok then log_once("more", "more kinds failed: " .. tostring(err)) end
   local ok2, err2 = pcall(require("functions/forge/forge_challenges").register)
   if not ok2 then log_once("challenges", "challenges failed: " .. tostring(err2)) end
+  pcall(require("functions/forge/forge_music").install)
+  pcall(require("functions/forge/forge_power4").install)
+  pcall(require("functions/forge/forge_power5").install)
+  pcall(require("functions/forge/forge_power6").install)
+  pcall(require("functions/forge/forge_shops").install)
+  local FA = require("functions/forge/forge_achievements")
+  pcall(FA.install)
+  pcall(FA.rules)
+  pcall(FA.listen)
+  local ok3, err3 = pcall(FA.register)
+  if not ok3 then log_once("achievements", "achievements failed: " .. tostring(err3)) end
 end
 
 function K.refresh(id)
@@ -283,6 +294,7 @@ function K.refresh(id)
   pcall(require("functions/forge/forge_challenges").register)
   if c0 and c0.kind == "rarity" then FJ.register_all() end
   if c0 and c0.kind == "sticker" then pcall(require("functions/forge/forge_stickers").register) end
+  if (c0 and c0.kind == "achievement") or not c0 then pcall(require("functions/forge/forge_achievements").register) end
   if c0 and c0.kind == "ctype" then
     K.register_all()
     return
@@ -309,9 +321,14 @@ local function item_of(card)
   return Store.get_item(center.forge_id)
 end
 
-local function highlighted()
+local function picks_jokers(c)
+  return c and fields(c).pick_jokers == true
+end
+
+local function highlighted(c)
   local out = {}
-  for _, v in ipairs(G.hand and G.hand.highlighted or {}) do out[#out + 1] = v end
+  local area = picks_jokers(c) and G.jokers or G.hand
+  for _, v in ipairs(area and area.highlighted or {}) do out[#out + 1] = v end
   table.sort(out, function(a, b) return a.T.x < b.T.x end)
   return out
 end
@@ -329,6 +346,10 @@ function K.can_use(card, any_state, skip_check)
   if not (any_state or (G.STATE ~= G.STATES.HAND_PLAYED and G.STATE ~= G.STATES.DRAW_TO_HAND and G.STATE ~= G.STATES.PLAY_TAROT)) then return false end
   local sel = tonumber(fields(c).select) or 0
   if K.CONS[c.kind] and not Parity.can_use(c, card) then return false end
+  if c.kind ~= "planet" and picks_jokers(c) then
+    local nj = G.jokers and #G.jokers.highlighted or 0
+    return nj >= 1 and nj <= math.max(1, sel)
+  end
   if c.kind == "planet" or sel == 0 then return true end
   local n = G.hand and #G.hand.highlighted or 0
   return n >= math.max(1, needs(c)) and n <= sel
@@ -477,6 +498,56 @@ local function effect(e, c, used, hl, ctx)
   elseif id == "hand_size_plus" or id == "joker_slots_plus" or id == "level_random" or id == "tag" or id == "sell_value" or id == "give_pack" or id == "free_pack"
     or (R.SELECT and R.SELECT.RUN[id]) or (R.STICKERS and R.STICKERS.RUN[id]) then
     G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.3, func = function() Run.apply(e); used:juice_up(0.3, 0.5); return true end}))
+  elseif id == "jk_edition" then
+    for _, j in ipairs(hl) do
+      local ed = e.v == "random" and Parity.random_edition(c) or R.edition_arg(e.v or "foil")
+      if ed and j.ability and j.ability.set == "Joker" then
+        ctx.keep[j] = true
+        G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.4, func = function() j:set_edition(ed, true); check_for_unlock({type = "have_edition"}); used:juice_up(0.3, 0.5); return true end}))
+      end
+    end
+    delay(0.5)
+  elseif id == "jk_destroy" then
+    local gain = 0
+    for _, j in ipairs(hl) do
+      if j.ability and j.ability.set == "Joker" and not j.ability.eternal then
+        gain = gain + (j.sell_cost or 0) * n
+        G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.3, func = function() j:start_dissolve(); return true end}))
+      end
+    end
+    gain = math.floor(gain)
+    if gain > 0 then G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.4, func = function() play_sound("timpani"); used:juice_up(0.3, 0.5); ease_dollars(gain, true); return true end})) end
+    delay(0.5)
+  elseif id == "jk_copy" then
+    for _, j in ipairs(hl) do
+      for _ = 1, math.max(1, math.floor(n)) do
+        local neg = j.edition and j.edition.negative
+        if not R.has_room(G.jokers, "joker_buffer") then break end
+        G.GAME.joker_buffer = (G.GAME.joker_buffer or 0) + 1
+        G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.4, func = function()
+          local cp = copy_card(j, nil, nil, nil, neg)
+          cp:add_to_deck()
+          G.jokers:emplace(cp)
+          cp:start_materialize()
+r 3 2539 %20%20%20%20%20%20%20%20%20%20 -
+l 41
+          used:juice_up(0.3, 0.5)
+          return true
+        end}))
+      end
+    end
+    delay(0.4)
+  elseif id == "jk_sticker" then
+    local X = require("functions/forge/forge_stickerrules")
+    for _, j in ipairs(hl) do
+      G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.4, func = function() if X.put(j, e.v) then play_sound("gold_seal", 1.2, 0.4); j:juice_up(0.3, 0.5) end; used:juice_up(0.3, 0.5); return true end}))
+    end
+    delay(0.4)
+  elseif id == "jk_sell" then
+    for _, j in ipairs(hl) do
+      G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.3, func = function() j.ability.extra_value = (j.ability.extra_value or 0) + n; j:set_cost(); j:juice_up(0.3, 0.5); used:juice_up(0.3, 0.5); return true end}))
+    end
+    delay(0.3)
   elseif id == "joker_edition" then
     local ed = e.v == "random" and Parity.random_edition(c) or R.edition_arg(e.v or "foil")
     local j = ed and Parity.pick_editionless(c)
@@ -502,7 +573,7 @@ local function effect(e, c, used, hl, ctx)
         G.jokers:emplace(j)
         used:juice_up(0.3, 0.5)
 r 3 2539 %20%20%20%20%20%20%20%20 -
-l 67
+l 68
         return true
       end}))
     end
@@ -517,7 +588,7 @@ function K.use(card, area, copier)
   if not c then return end
   local used = copier or card
   local f = fields(c)
-  local hl = highlighted()
+  local hl = highlighted(c)
   if c.kind == "planet" and not c.unset then
     local levels = math.max(1, math.floor(tonumber(f.levels) or 1))
     if f.hand == "all" then level_every(used, levels) else level(used, f.hand or "Pair", levels, f, c) end
@@ -531,7 +602,8 @@ function K.use(card, area, copier)
   local okr, errr = pcall(require("functions/forge/forge_hostrules").use, c, used)
   if not okr then log_once("use_rules_" .. c.id, "rules of " .. c.id .. " failed: " .. tostring(errr)) end
   if #hl > 0 then
-    G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.2, func = function() G.hand:unhighlight_all(); return true end}))
+    local area = picks_jokers(c) and G.jokers or G.hand
+    G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.2, func = function() if area then area:unhighlight_all() end; return true end}))
   end
 end
 
