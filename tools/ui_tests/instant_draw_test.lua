@@ -18,12 +18,24 @@ local function read_file(path)
   return source
 end
 
--- Loads one top-level function from a game file, from its first line to the "end" that closes it.
+-- Loads one function from a game file, from its first line to the "end" that closes it:
+-- the first "end" alone on a line at the first line's indent or at no indent (the game
+-- closes some indented functions at no indent).
 local function load_game_function(path, first_line)
   local source = read_file(path)
   local start_position = assert(source:find(first_line, 1, true), first_line .. " not found in " .. path)
-  local end_position = assert(source:find("\nend\n", start_position, true), "no end for " .. first_line)
-  assert(loadstring(source:sub(start_position, end_position + 4), "=" .. path))()
+  local line_start = start_position
+  while line_start > 1 and source:sub(line_start - 1, line_start - 1) ~= "\n" do line_start = line_start - 1 end
+  local indent = source:sub(line_start, start_position - 1)
+  local function_end
+  for _, closing_end in ipairs({"\n" .. indent .. "end\n", "\nend\n"}) do
+    local end_position = source:find(closing_end, start_position, true)
+    if end_position and (not function_end or end_position + #closing_end - 1 < function_end) then
+      function_end = end_position + #closing_end - 1
+    end
+  end
+  assert(function_end, "no end for " .. first_line)
+  assert(loadstring(source:sub(start_position, function_end), "=" .. path))()
 end
 
 local FRAME_TIME = 1 / 60
@@ -46,6 +58,10 @@ load_game_function("assets/functions/common_events.lua", "function delay(")
 load_game_function("assets/functions/common_events.lua", "function draw_card(")
 load_game_function("assets/functions/state_events.lua", "G.FUNCS.draw_from_deck_to_hand = function(e)")
 local base_draw_from_deck_to_hand = G.FUNCS.draw_from_deck_to_hand
+load_game_function("assets/functions/state_events.lua", "G.FUNCS.draw_from_hand_to_discard = function(e)")
+load_game_function("assets/functions/state_events.lua", "G.FUNCS.draw_from_discard_to_deck = function(e)")
+load_game_function("assets/functions/state_events.lua", "G.FUNCS.draw_from_hand_to_deck = function(e)")
+local base_draw_from_discard_to_deck = G.FUNCS.draw_from_discard_to_deck
 
 SMODS = {drawn_cards = {}, heard_contexts = {}}
 function SMODS.calculate_context(context)
@@ -80,6 +96,7 @@ local function new_round(hand_size)
   G.deck = new_card_area(52)
   for card_number = 1, DECK_SIZE do G.deck.cards[card_number] = {id = card_number, playing_card = true} end
   G.hand = new_card_area(hand_size or HAND_SIZE)
+  G.discard = new_card_area(500)
   G.GAME = {blind = {name = "Small Blind", stay_flipped = function() return false end}, modifiers = {},
     current_round = {hands_played = 0, discards_used = 0}, facing_blind = true}
   G.E_MANAGER = EventManager()
@@ -127,6 +144,9 @@ local function hand_ids()
   return table.concat(ids, ",")
 end
 
+Game = {start_run_count = 0}
+function Game.start_run() Game.start_run_count = Game.start_run_count + 1 end
+
 QOL = {
   modules = {},
   feature = function(key, module) QOL.modules[key] = module return module end,
@@ -141,6 +161,7 @@ local instant_draw = assert(loadfile("assets/functions/qol/instant_draw.lua"))()
 instant_draw.init()
 instant_draw.init()
 ok(G.FUNCS.draw_from_deck_to_hand ~= base_draw_from_deck_to_hand, "instant draw wraps the hand draw")
+ok(G.FUNCS.draw_from_discard_to_deck ~= base_draw_from_discard_to_deck, "instant draw wraps putting the discard pile back")
 ok(instant_draw.wrap_draw(G.FUNCS.draw_from_deck_to_hand) == G.FUNCS.draw_from_deck_to_hand, "a wrapped draw is not wrapped twice")
 
 -- the game's own timing, with instant draw off
@@ -256,6 +277,96 @@ FairLock = {blocks = function(key) return key == "instant_draw" and "Off in Spee
 local speedrun_seconds = draw_hand_then_select(G.FUNCS.draw_from_deck_to_hand)
 FairLock = nil
 ok(speedrun_seconds and speedrun_seconds >= 1.0, "speedruns keep the game's timing, took " .. tostring(speedrun_seconds))
+
+-- putting cards back at the end of a round, as end_round does it: the hand goes to the
+-- discard pile, then the discard pile goes back into the deck from an event that queues one
+-- event per card. Those per-card events land behind the round's 0.3s wait for the cash out
+-- screen, with or without instant draw, so the deck fills just after that wait.
+local ROUND_EVAL_WAIT = 0.3
+local function end_round()
+  local hand_size_at_cash_out
+  G.E_MANAGER:add_event(Event({func = function()
+    G.FUNCS.draw_from_hand_to_discard()
+    G.FUNCS.draw_from_discard_to_deck()
+    G.E_MANAGER:add_event(Event({trigger = "after", delay = ROUND_EVAL_WAIT, func = function()
+      G.STATE = G.STATES.ROUND_EVAL
+      hand_size_at_cash_out = #G.hand.cards
+      return true
+    end}))
+    return true
+  end}))
+  local started_at = G.TIMERS.TOTAL
+  run_until(function() return #G.hand.cards == 0 end)
+  local seconds_until_hand_empty = G.TIMERS.TOTAL - started_at
+  run_until(function() return #G.deck.cards == DECK_SIZE end)
+  local seconds_until_deck_full = G.TIMERS.TOTAL - started_at
+  return seconds_until_hand_empty, seconds_until_deck_full, hand_size_at_cash_out
+end
+
+local function deal_big_hand_with_discards()
+  new_round(BIG_HAND_SIZE)
+  for _ = 1, BIG_HAND_SIZE do G.hand.cards[#G.hand.cards + 1] = table.remove(G.deck.cards) end
+  for _ = 1, #G.deck.cards do G.discard.cards[#G.discard.cards + 1] = table.remove(G.deck.cards) end
+  G.STATE = G.STATES.SELECTING_HAND
+end
+
+G.SETTINGS.qol_instant_draw = false
+deal_big_hand_with_discards()
+local normal_hand_seconds, normal_deck_seconds, normal_hand_at_cash_out = end_round()
+ok(normal_hand_seconds >= 3.5, "with instant draw off a 52 card hand takes the game's 3.6s to leave, took " .. normal_hand_seconds)
+ok(normal_deck_seconds >= normal_hand_seconds + ROUND_EVAL_WAIT + 0.5, "with instant draw off the deck fills card by card after that, took " .. normal_deck_seconds)
+ok(normal_hand_at_cash_out == 0, "with instant draw off the hand is empty by the cash out")
+
+G.SETTINGS.qol_instant_draw = true
+deal_big_hand_with_discards()
+local instant_hand_seconds, instant_deck_seconds, instant_hand_at_cash_out = end_round()
+ok(instant_hand_seconds <= 3 * FRAME_TIME, "with instant draw on a 52 card hand leaves within 3 frames, took " .. instant_hand_seconds)
+ok(instant_deck_seconds <= ROUND_EVAL_WAIT + 5 * FRAME_TIME, "with instant draw on the whole discard pile is back right after the cash out wait, took " .. instant_deck_seconds)
+ok(instant_hand_at_cash_out == 0, "with instant draw on the hand is empty by the cash out")
+ok(#G.hand.cards == 0 and #G.discard.cards == 0, "the hand and the discard pile are empty")
+ok(played_sounds <= 2 * instant_draw.DRAW_SOUNDS_PER_FRAME, "cards going back together play a few sounds, played " .. played_sounds)
+ok(instant_draw.draw_depth == 0 and instant_draw.reaching_depth == 0, "instant draw is off again once the cards are back")
+
+-- events queued later by events that a return queued keep their waits when they are not part of it
+deal_big_hand_with_discards()
+local unrelated_event_ran_at, unrelated_event_queued_at
+G.E_MANAGER:add_event(Event({func = function()
+  G.FUNCS.draw_from_discard_to_deck()
+  return true
+end}))
+run_until(function() return #G.discard.cards == 0 end)
+G.E_MANAGER:add_event(Event({trigger = "after", delay = 0.5, func = function() unrelated_event_ran_at = G.TIMERS.TOTAL return true end}))
+unrelated_event_queued_at = G.TIMERS.TOTAL
+run_until(function() return unrelated_event_ran_at ~= nil end)
+ok(unrelated_event_ran_at - unrelated_event_queued_at >= 0.5, "an event queued after the cards are back keeps its 0.5s wait")
+
+-- the Code card ://REBOOT: Cryptid replaces draw_from_discard_to_deck when it loads, after
+-- instant draw is set up, so instant draw wraps it again when a run starts
+G.FUNCS.draw_from_discard_to_deck = function()
+  G.E_MANAGER:add_event(Event({trigger = "immediate", func = function()
+    local discard_count = #G.discard.cards
+    for discard_number = 1, discard_count do
+      local card = G.discard.cards[discard_number]
+      if not card.destroyed then draw_card(G.discard, G.deck, discard_number * 100 / discard_count, "up", nil, card, 0.005, discard_number % 2 == 0) end
+    end
+    return true
+  end}))
+end
+local function remove_specific_card(card_area, card)
+  for card_number, area_card in ipairs(card_area.cards) do
+    if area_card == card then return table.remove(card_area.cards, card_number) end
+  end
+end
+local mod_remove_card = function(self, card) if card then return remove_specific_card(self, card) end return table.remove(self.cards) end
+Game.start_run()
+ok(Game.start_run_count == 1, "the game's start_run still runs")
+ok(instant_draw.wrapped_draw_functions[G.FUNCS.draw_from_discard_to_deck], "a mod's replacement is wrapped when a run starts")
+deal_big_hand_with_discards()
+G.discard.remove_card = mod_remove_card
+G.hand.remove_card = mod_remove_card
+local reboot_hand_seconds, reboot_deck_seconds = end_round()
+ok(reboot_hand_seconds <= 3 * FRAME_TIME and reboot_deck_seconds <= ROUND_EVAL_WAIT + 5 * FRAME_TIME,
+  "with a mod's version the cards go back as fast, took " .. reboot_hand_seconds .. "s and " .. reboot_deck_seconds .. "s")
 
 -- the game's results and errors come back through the wrapper
 new_round()

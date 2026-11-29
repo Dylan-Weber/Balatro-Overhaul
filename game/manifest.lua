@@ -2013,8 +2013,8 @@ return {
       file = "files/functions/qol/instant_draw.lua",
       kind = "own",
       path = "functions/qol/instant_draw.lua",
-      sha256 = "3f0b0e3496b6e5dd0437f7adf669e9e465ed531cbb406b7b798948e93e3666ad",
-      size = 5677,
+      sha256 = "d84e8b53feff8d7b134685892ac708b2d4949be1805eacbf0b3ec14c1dee0882",
+      size = 7625,
     },
     {
       kind = "patch",
