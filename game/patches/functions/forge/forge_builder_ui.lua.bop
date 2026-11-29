@@ -2043,7 +2043,7 @@ local function swatches(w)
     }, w, 0.2)
   end
   local name = DE.hex(st.brush) and mod_loc("Custom colour") or mod_loc(st.brush and DE.NAMES[st.brush] or "Plain")
-  local hint = string.format(mod_loc("%s: what you type now is in this colour. Tap a word to paint it."), name)
+  local hint = string.format(mod_loc("%s: what you type now is in this colour. Select text, then tap a colour to paint it."), name)
   rows[#rows + 1] = {n = G.UIT.R, config = {align = "cm", minw = w, padding = 0.04}, nodes = {UIK.text(hint, {scale = fit(hint, w, touch() and 0.36 or 0.32), colour = st.brush and loc_colour(st.brush) or UIK.C.text})}}
   return rows
 end
@@ -2095,7 +2095,7 @@ local function box_def(st, w)
         j = j + 1
       end
       local t = table.concat(buf)
-      nodes[#nodes + 1] = {n = G.UIT.C, config = {align = "cm", padding = 0, button = not is_sp and "forge_b_word" or nil, ref_table = {i = first.i}, colour = picked and B.SEL_COLOUR or G.C.CLEAR, id = "forge_run_" .. first.i}, nodes = {
+      nodes[#nodes + 1] = {n = G.UIT.C, config = {align = "cm", padding = 0, button = "forge_b_word", ref_table = {i = first.i, n = #buf, sc = sc}, colour = picked and B.SEL_COLOUR or G.C.CLEAR, id = "forge_run_" .. first.i}, nodes = {
         {n = G.UIT.T, config = {text = t, scale = sc, colour = text_colour(c)}},
       }}
       k = j
@@ -3574,7 +3574,7 @@ G.FUNCS.forge_try_back = function(e)
     if love.timer.getTime() - left > 60 then return true end
     if not (G.STATE == G.STATES.MENU and G.STAGE == G.STAGES.MAIN_MENU and G.MAIN_MENU_UI) then return false end
 r 32 1825 %20%20%20%20 -
-l 199
+l 274
     B.edit(id)
     JokerForge.ui.open("builder")
     return true
@@ -3627,26 +3627,101 @@ for _, k in ipairs({"a", "c", "x", "v"}) do
   end
 end
 
+local function tap_point()
+  local C = G.CONTROLLER
+  local p = C and C.cursor_down and C.cursor_down.T
+  if not (p and p.x) then p = G.CURSOR and G.CURSOR.T end
+  return p and {x = p.x, y = p.y} or {x = 0, y = 0}
+end
+
+local function local_point(node)
+  local p = tap_point()
+  if not (node and node.collides_with_point and node.T) then return false, p.x, p.y end
+  local hit = node:collides_with_point({x = p.x, y = p.y})
+  local q = node.ARGS and node.ARGS.collides_with_point_point
+  if q and q.x then return hit, q.x, q.y end
+  return hit, p.x, p.y
+end
+
+local function tap_x(node)
+  local _, x = local_point(node)
+  return x
+end
+
+function B.text_tap_index(node, r)
+  local st = B.state.text
+  if not (st and st.chars and node and node.T and r and r.i) then return nil end
+  local n = r.n or 1
+  local widths, total = {}, 0
+  for k = 0, n - 1 do
+    local ch = st.chars[r.i + k]
+    local w = ch and UIK.text_w(ch.ch, r.sc or 0.4) or 0
+    widths[#widths + 1] = w
+    total = total + w
+  end
+  if total <= 0 or node.T.w <= 0 then return r.i - 1 end
+  local x = (tap_x(node) - node.T.x) / node.T.w * total
+  local acc = 0
+  for k, w in ipairs(widths) do
+    if x < acc + w / 2 then return r.i - 1 + k - 1 end
+    acc = acc + w
+  end
+  return r.i - 1 + n
+end
+
 G.FUNCS.forge_b_word = function(e)
   local st = B.state.text
-  local i = ref(e).i
+  local r = ref(e)
+  local i = r.i
   if B._drag_selected then B._drag_selected = nil return end
   if not (st and st.chars and i and st.chars[i]) then return end
-  st.sel = nil
-  local a, b = DE.word_at(st.chars, i)
-  if a then
-    local same = true
-    for k = a, b do if st.chars[k].c ~= st.brush then same = false end end
-    for k = a, b do st.chars[k].c = (not same) and st.brush or nil end
-    st.cur = b
-    if play_sound then play_sound("paper1", 1.2, 0.5) end
+  local now = G.TIMERS and G.TIMERS.REAL or 0
+  local last = B._last_tap
+  if last and last.i == i and now - last.t < 0.4 and st.chars[i].ch ~= " " then
+    local a, b = DE.word_at(st.chars, i)
+    if a then st.sel, st.cur = a - 1, b end
+    B._last_tap = nil
+  else
+    local pos = B.text_tap_index(e, r)
+    st.sel = nil
+    st.cur = math.max(0, math.min(#st.chars, pos or st.cur))
+    B._last_tap = {i = i, t = now}
   end
+  B.text_redraw()
   B.text_focus(true)
 end
 
-G.FUNCS.forge_b_box = function()
+G.FUNCS.forge_b_box = function(e)
   local st = B.state.text
   if not st then return end
+  local _, _, y = local_point(e)
+  local rows = e and e.children and e.children[1] and e.children[1].children
+  if type(rows) == "table" then
+    for _, row in ipairs(rows) do
+      for _, run in ipairs(row.children or {}) do
+        local rr = run.config and run.config.ref_table
+        if rr and rr.i and local_point(run) then
+          return G.FUNCS.forge_b_word(run)
+        end
+      end
+    end
+  end
+  if y and st.chars and type(rows) == "table" then
+    local best, line_end = nil, nil
+    local start = 0
+    for li, row in ipairs(rows) do
+      local runs = row.children or {}
+      local last = 0
+      for _, run in ipairs(runs) do
+        local rr = run.config and run.config.ref_table
+        if rr and rr.i then last = math.max(last, rr.i - 1 + (rr.n or 1)) end
+      end
+      if last == 0 then last = (li == 1) and 0 or (start + 1) end
+      if row.T and y >= row.T.y then best, line_end = row, last end
+      start = last
+    end
+    if best then st.sel, st.cur = nil, math.max(0, math.min(#st.chars, line_end or #st.chars)) B.text_redraw() end
+  end
   B.text_focus(true)
 end
 
@@ -3692,7 +3767,7 @@ local function register_strings()
       ["Disable the Boss Blind"] = "Désactiver la Blinde de boss", ["Destroy a random joker"] = "Détruire un joker au hasard", ["Type"] = "Écrire", ["OK"] = "OK",
       ["%s: tap a word to paint it. New words you type take it too."] = "%s : touchez un mot pour le colorer. Les mots que vous tapez la prennent aussi.",
       ["Plain"] = "Normal", ["Line %d"] = "Ligne %d", ["Back to the Forge"] = "Retour à la Forge", ["Red"] = "Rouge", ["Green"] = "Vert", ["Blue"] = "Bleu", ["USE THIS COLOUR"] = "PRENDRE CETTE COULEUR", ["Custom colour"] = "Couleur perso",
-      ["%s: what you type now is in this colour. Tap a word to paint it."] = "%s : ce que vous tapez est de cette couleur. Touchez un mot pour le peindre.",
+      ["%s: what you type now is in this colour. Select text, then tap a colour to paint it."] = "%s : ce que vous tapez est de cette couleur. Sélectionnez du texte, puis touchez une couleur pour le peindre.",
       ["Type with your keyboard. Return starts a new line."] = "Tapez au clavier. Entrée commence une nouvelle ligne.", ["Select all"] = "Tout", ["Cut"] = "Couper", ["Paste"] = "Coller", ["Type the line here"] = "Écrivez la ligne ici", ["On the card"] = "Sur la carte",
       ["Mult"] = "Multi", ["Chips"] = "Jetons", ["Money"] = "Argent", ["Attention"] = "Attention", ["Green"] = "Vert", ["Purple"] = "Violet", ["Tarot"] = "Tarot",
       ["Planet"] = "Planète", ["Spectral"] = "Spectrale", ["Enhanced"] = "Améliorée", ["Legendary"] = "Légendaire", ["Edition"] = "Édition", ["Negative"] = "Négatif",
@@ -3725,7 +3800,7 @@ local function register_strings()
       ["Disable the Boss Blind"] = "Desactivar la ciega jefe", ["Destroy a random joker"] = "Destruir un comodín al azar", ["Type"] = "Escribir", ["OK"] = "OK",
       ["%s: tap a word to paint it. New words you type take it too."] = "%s: toca una palabra para pintarla. Las palabras que escribas también lo toman.",
       ["Plain"] = "Normal", ["Line %d"] = "Línea %d", ["Back to the Forge"] = "Volver a la Forja", ["Red"] = "Rojo", ["Green"] = "Verde", ["Blue"] = "Azul", ["USE THIS COLOUR"] = "USAR ESTE COLOR", ["Custom colour"] = "Color propio",
-      ["%s: what you type now is in this colour. Tap a word to paint it."] = "%s: lo que escribes sale en este color. Toca una palabra para pintarla.",
+      ["%s: what you type now is in this colour. Select text, then tap a colour to paint it."] = "%s: lo que escribes sale en este color. Selecciona texto y toca un color para pintarlo.",
       ["Type with your keyboard. Return starts a new line."] = "Escribe con tu teclado. Intro empieza una línea nueva.", ["Select all"] = "Todo", ["Cut"] = "Cortar", ["Paste"] = "Pegar", ["Type the line here"] = "Escribe la línea aquí", ["On the card"] = "En la carta",
       ["Mult"] = "Multi", ["Chips"] = "Fichas", ["Money"] = "Dinero", ["Attention"] = "Atención", ["Green"] = "Verde", ["Purple"] = "Morado", ["Tarot"] = "Tarot",
       ["Planet"] = "Planeta", ["Spectral"] = "Espectral", ["Enhanced"] = "Mejorada", ["Legendary"] = "Legendario", ["Edition"] = "Edición", ["Negative"] = "Negativo",

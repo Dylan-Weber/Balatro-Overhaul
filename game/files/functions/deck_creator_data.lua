@@ -65,7 +65,7 @@ DeckCreatorData.SCHEMA = {
     {key = "enable_rentals_in_shop", tab = "shop", default = false, label = "Rental stickers", info = "Shop Jokers can be Rental"},
     {key = "all_eternal", tab = "shop", default = false, label = "All Jokers Eternal", info = "Every Joker you find is Eternal"},
     {key = "allow_duplicate_jokers", tab = "shop", default = false, label = "Duplicate Jokers", info = "Jokers you own can show up again"},
-    {key = "allow_legendary_jokers_everywhere", tab = "shop", default = false, label = "Legendaries anywhere", info = "Legendary Jokers can appear in the shop"},
+    {key = "allow_legendary_jokers_everywhere", tab = "shop", default = false, label = "Legendaries anywhere", info = "Legendary Jokers can appear wherever Jokers do: shop, packs, tags"},
     {key = "allow_black_hole", tab = "shop", default = false, label = "Black Hole in packs", info = "Black Hole joins the Planet and Spectral pools"},
     {key = "allow_soul", tab = "shop", default = false, label = "The Soul in packs", info = "The Soul joins the Spectral pool"},
 

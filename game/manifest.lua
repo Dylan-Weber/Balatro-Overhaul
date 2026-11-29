@@ -655,8 +655,8 @@ return {
       file = "files/functions/deck_creator_data.lua",
       kind = "own",
       path = "functions/deck_creator_data.lua",
-      sha256 = "3a50478a160defd8e7661ecd0641d3bda3fe484db71582a73d2036d0b64ed4cc",
-      size = 22331,
+      sha256 = "acac7c8f2b3f78ae068ff954bd8254ad73064c4e940dc8478604ed62a5233c08",
+      size = 22357,
     },
     {
       kind = "patch",
@@ -676,8 +676,8 @@ return {
       file = "files/functions/deck_creator_locale.lua",
       kind = "own",
       path = "functions/deck_creator_locale.lua",
-      sha256 = "d3fcdbf7919594bfc92472513a79171df6e566179e1f7dc1c87fa53d9d00ea18",
-      size = 21821,
+      sha256 = "2bfe445b086e2d081c6a65e973ff6d76cc9df997141695c5ebaacc92871a1b2c",
+      size = 21965,
     },
     {
       kind = "patch",
@@ -1292,8 +1292,8 @@ return {
       kind = "patch",
       patch = "patches/functions/forge/forge_builder_ui.lua.bop",
       path = "functions/forge/forge_builder_ui.lua",
-      sha256 = "a6b8098a21ce5baeee531367551e88d819c5f69f597f1f71a900e06cf611e3ce",
-      size = 176223,
+      sha256 = "f93c9282e91fd0b680ef7ac46a19b9d856da613bd3edace103194c09f40db051",
+      size = 178808,
     },
     {
       file = "files/functions/forge/forge_catalog.lua",
@@ -3063,7 +3063,7 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "3bb22e62810e29ef1e32327198347e02f1fa40bca0b0c46f3704b29ccb7dccc3",
+      sha256 = "bb106d984a90df81f12a5fd849e302a8e42aaa2812f3e249693c8011b87f7e29",
       size = 148,
     },
     {
@@ -6547,7 +6547,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.5",
-  overhaul_version = "92",
+  overhaul_version = "93",
   vanilla = {
     {
       lines = "lines/1.txt",
