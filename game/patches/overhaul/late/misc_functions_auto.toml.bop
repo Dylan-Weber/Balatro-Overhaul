@@ -872,7 +872,7 @@ l 4
       deck_stakes = {},
 r 7 907 %20%20%20%20%20%20 -
 r 7 908 %20%20%20%20%20%20 -
-l 119
+l 120
           completed = {},
           unlocked = {}
       }
@@ -924,7 +924,8 @@ function can_keep_pack_card(card)
 end
 
 function keep_pack_card(card)
-  G.FUNCS.use_card({config = {ref_table = card}})
+  local keep_button = {config = {ref_table = card}}
+  G.FUNCS.use_card(keep_button)
 end
 
 function use_pack_card(card)

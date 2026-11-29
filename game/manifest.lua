@@ -2937,8 +2937,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/misc_functions_auto.toml.bop",
       path = "overhaul/late/misc_functions_auto.toml",
-      sha256 = "a85a85f8783b78b937a0d167d25ae226fe5fa5de61606c255b2fccb341ae17a7",
-      size = 35825,
+      sha256 = "6eda9ed3714375fea258d901e9b513f07b1f307732c5751855fe41e12f69fde5",
+      size = 35859,
     },
     {
       kind = "patch",
