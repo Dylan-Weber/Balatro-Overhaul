@@ -697,8 +697,8 @@ return {
       file = "files/functions/drag_select.lua",
       kind = "own",
       path = "functions/drag_select.lua",
-      sha256 = "916607d307b769144035c418cf2f0eb9b22ad02dd5fcac118560159c22e78ffa",
-      size = 13349,
+      sha256 = "36145610fe90ccfe9481c152b9fa92083ebb1de569ed5668b593e4fbb58664ce",
+      size = 13652,
     },
     {
       file = "files/functions/extras.lua",
