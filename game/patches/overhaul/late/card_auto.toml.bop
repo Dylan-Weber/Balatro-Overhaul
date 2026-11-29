@@ -533,7 +533,7 @@ local touch_aware_card_click = function(self, ...)
 end
 Card.click = touch_aware_card_click
 
-function Card:single_tap()
+Card.single_tap = function(self)
     local own = rawget(self, 'click')
     if own then return own(self) end
     if Card.click == touch_aware_card_click then return touch_tap_select(self) end

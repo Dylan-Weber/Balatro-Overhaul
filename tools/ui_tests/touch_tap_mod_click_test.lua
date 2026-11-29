@@ -41,7 +41,7 @@ love = {filesystem = {
 local Engine = require("modloader.lovely")
 Engine.load("mods", {enabled = {}, late = {"assets/overhaul/late/card_auto.toml", "assets/overhaul/late/globals_auto.toml"}})
 local patched_card_source = Engine.apply_patches("card.lua", read_disk_file("assets/card.lua"))
-ok(patched_card_source:find("function Card:single_tap", 1, true) ~= nil, "card_auto.toml adds Card:single_tap to card.lua")
+ok(patched_card_source:find("Card.single_tap = function(self)", 1, true) ~= nil, "card_auto.toml adds Card:single_tap to card.lua")
 
 G = {ID = 1, I = {NODE = {}, MOVEABLE = {}, CARD = {}}, MOVEABLES = {}, STATES = {SELECTING_HAND = 1, HAND_PLAYED = 2, SHOP = 5},
   STATE = 1, SETTINGS = {touch_pc_select = false}, CONTROLLER = {HID = {touch = true}}, FUNCS = {}}

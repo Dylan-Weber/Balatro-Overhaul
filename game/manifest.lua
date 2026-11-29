@@ -3154,8 +3154,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/card_auto.toml.bop",
       path = "overhaul/late/card_auto.toml",
-      sha256 = "d6af07922cf7fa0356e71643b8d777197f1c022886babbed6d6ce4cfc161ce87",
-      size = 28158,
+      sha256 = "878faaa1d030ad2ec03f45730b8f215050d284d10d1e6738cf3e8abedb523a89",
+      size = 28164,
     },
     {
       file = "files/overhaul/late/card_character_auto.toml",
