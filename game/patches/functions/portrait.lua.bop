@@ -1172,7 +1172,7 @@ l 10
   if D.J_sell then zone(D.J_sell, E, c.y - 0.2, d.x - 0.15 - E, c.h + 0.4) end
   if D.C_use then
 r 32 2270 %20%20%20%20 -
-l 484
+l 506
       zone(D.C_use, E, c.y + c.h + 0.3, fw, P.ZONE_H)
     else
       zone(D.C_use, E, ay, fw, ah)
@@ -1538,11 +1538,28 @@ if G.UIDEF and G.UIDEF.deck_info then
   end
 end
 
-require("overhaul.hooks").wrap("G.UIDEF", "view_deck", function(raw_vd) return function(...)
+-- Portrait's definition hooks. Mods such as Cryptid replace these functions after we wrap them,
+-- and Overhaul's own re-wrap does not run in modded games, so P.keep_hooks wraps them again.
+local portrait_hooks = {}
+
+local function portrait_hook(owner, key, make_wrapper, hook_id)
+  portrait_hooks[#portrait_hooks + 1] = {owner = owner, key = key, make_wrapper = make_wrapper, id = hook_id}
+  require("overhaul.hooks").wrap(owner, key, make_wrapper, {id = hook_id})
+end
+
+function P.keep_hooks()
+  local Hooks = require("overhaul.hooks")
+  if not Hooks.installed then return end
+  for _, hook in ipairs(portrait_hooks) do
+    if not Hooks.installed(hook.id) then Hooks.wrap(hook.owner, hook.key, hook.make_wrapper, {id = hook.id}) end
+  end
+end
+
+portrait_hook("G.UIDEF", "view_deck", function(raw_vd) return function(...)
   local t = raw_vd(...)
   if P.on() and type(t) == 'table' then pcall(P.deck_def, t) end
   return t
-end end, {id = "portrait.view_deck"})
+end end, "portrait.view_deck")
 
 local function is_voucher_cell(cell)
   local object_node = type(cell) == 'table' and cell.n == G.UIT.C and cell.nodes and #cell.nodes == 1 and cell.nodes[1]
@@ -1569,11 +1586,16 @@ local function find_voucher_rows(node, depth)
   end
 end
 
--- Run Info > Vouchers lays vouchers out in fixed rows of 5. In portrait, put them all in one row
--- that the reflow wraps into as many rows as the panel width needs (see wrap_row).
+-- Run Info > Vouchers lays vouchers out in fixed rows of 5 (Cryptid: 18, each half a card wide so
+-- they overlap). In portrait, give each voucher at least a card's width and put them all in one
+-- row that the reflow wraps into as many rows as the panel width needs (see wrap_row).
 function P.vouchers_def(t)
   local voucher_rows_holder, voucher_cells = find_voucher_rows(t, 0)
   if voucher_rows_holder and #voucher_cells >= 2 then
+    for _, cell in ipairs(voucher_cells) do
+      local voucher_area = cell.nodes[1].config.object
+      if voucher_area.T and voucher_area.T.w < G.CARD_W then setw(voucher_area, G.CARD_W) end
+    end
     voucher_rows_holder.nodes = {
       {n = G.UIT.R, config = {align = 'cm', padding = 0, no_fill = true, portrait_wrap = true}, nodes = voucher_cells},
     }
@@ -1581,11 +1603,11 @@ function P.vouchers_def(t)
   return t
 end
 
-require("overhaul.hooks").wrap("G.UIDEF", "used_vouchers", function(raw_used_vouchers) return function(...)
+portrait_hook("G.UIDEF", "used_vouchers", function(raw_used_vouchers) return function(...)
   local t = raw_used_vouchers(...)
   if P.on() and type(t) == 'table' then pcall(P.vouchers_def, t) end
   return t
-end end, {id = "portrait.used_vouchers"})
+end end, "portrait.used_vouchers")
 
 for _, name in ipairs({'create_UIBox_game_over', 'create_UIBox_win'}) do
   local raw = rawget(_G, name)
@@ -2018,7 +2040,7 @@ l 10
 r 3 349 %20%20%20%20%20%20%20%20%20%20 -
 r 32 1367 %20%20%20%20%20%20%20%20%20%20%20%20 -
 r 32 1363 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 985
+l 986
           end
         end
       elseif G.OVERLAY_MENU_KEY == 'mods_menu' and def and def.config and def.config.back_func == 'workshop_back' and rawget(_G, 'ModWorkshop') and ModWorkshop.mod_page and G.MODS_MENU and G.MODS_MENU.ws_entry then
@@ -2990,6 +3012,7 @@ function P.reflow_check()
 end
 
 function P.update(dt)
+  P.keep_hooks()
   P.orient_tick()
   P.hook_overlay()
   P.menu_veil()

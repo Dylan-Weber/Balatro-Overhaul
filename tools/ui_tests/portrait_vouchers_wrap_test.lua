@@ -42,10 +42,10 @@ G.ROOM_ATTACH = {T = {x = 0, y = 0, w = 10.8, h = 24.25}, VT = {x = 0, y = 0, w 
 
 for _, engine_file in ipairs({"object", "node", "moveable", "ui"}) do dofile("assets/engine/" .. engine_file .. ".lua") end
 G.ROOM_ATTACH = Moveable{T = {0, 0, 10.8, 24.25}}
-local wrapped_definitions = {}
-package.preload["overhaul.hooks"] = function()
-  return {wrap = function(owner_path, key, make_wrapper) wrapped_definitions[owner_path .. "." .. key] = make_wrapper end}
-end
+package.preload["overhaul.hooks"] = function() return dofile("assets/overhaul/hooks.lua") end
+local Hooks = require("overhaul.hooks")
+local vouchers_tab_definition
+G.UIDEF.used_vouchers = function(...) return vouchers_tab_definition(...) end
 dofile("assets/functions/portrait.lua")
 local P = PORTRAIT
 P.active = true
@@ -53,22 +53,25 @@ P.read_need = function() return 0 end
 
 -- A voucher CardArea as G.UIDEF.used_vouchers makes it: 1 card wide, or 1.33 when the upgrade
 -- is redeemed too, 0.75 card tall once 10 or more pairs are shown.
-local function voucher_area(pair_redeemed, voucher_total)
-  local area = Moveable{T = {0, 0, (pair_redeemed and 1.33 or 1) * G.CARD_W, (voucher_total >= 10 and 0.75 or 1.07) * G.CARD_H}}
+local function voucher_area(pair_redeemed, voucher_total, single_width)
+  local area = Moveable{T = {0, 0, (pair_redeemed and 1.33 or single_width or 1) * G.CARD_W, (voucher_total >= 10 and 0.75 or 1.07) * G.CARD_H}}
   area.config = {card_limit = 2, type = 'voucher', highlight_limit = 0}
   return area
 end
 
 -- The tab's definition, laid out like vanilla G.UIDEF.used_vouchers: rows of 5 voucher columns.
-local function vouchers_tab_definition(voucher_total)
+-- With cryptid_layout, like Cryptid's replacement: rows of 18, one voucher per column, half a
+-- card wide.
+function vouchers_tab_definition(voucher_total, cryptid_layout)
   local voucher_table_rows, voucher_tables = {}, {}
+  local row_length = cryptid_layout and 18 or 5
   for voucher_index = 1, voucher_total do
-    if voucher_index == 6 or voucher_index == 11 then
+    if voucher_index > 1 and (voucher_index - 1) % row_length == 0 then
       voucher_table_rows[#voucher_table_rows + 1] = {n = G.UIT.R, config = {align = "cm", padding = 0, no_fill = true}, nodes = voucher_tables}
       voucher_tables = {}
     end
     voucher_tables[#voucher_tables + 1] = {n = G.UIT.C, config = {align = "cm", padding = 0, no_fill = true}, nodes = {
-      {n = G.UIT.O, config = {object = voucher_area(voucher_index % 3 == 0, voucher_total)}},
+      {n = G.UIT.O, config = {object = cryptid_layout and voucher_area(false, voucher_total, 0.5) or voucher_area(voucher_index % 3 == 0, voucher_total)}},
     }}
   end
   voucher_table_rows[#voucher_table_rows + 1] = {n = G.UIT.R, config = {align = "cm", padding = 0, no_fill = true}, nodes = voucher_tables}
@@ -83,9 +86,27 @@ local function vouchers_tab_definition(voucher_total)
   }}
 end
 
-ok(wrapped_definitions["G.UIDEF.used_vouchers"] ~= nil, "portrait.lua wraps G.UIDEF.used_vouchers")
-local wrap_used_vouchers = wrapped_definitions["G.UIDEF.used_vouchers"] or function(raw_used_vouchers) return raw_used_vouchers end
-G.UIDEF.used_vouchers = wrap_used_vouchers(vouchers_tab_definition)
+ok(Hooks.installed("portrait.used_vouchers"), "portrait.lua wraps G.UIDEF.used_vouchers")
+
+-- Cryptid replaces G.UIDEF.used_vouchers after Overhaul has wrapped it, and Overhaul's own re-wrap
+-- does not run in modded games. Portrait's update must wrap the replacement again.
+local function wrapped_row_count(definition)
+  local count = 0
+  local function walk(node)
+    if node.config and node.config.portrait_wrap then count = count + 1 end
+    for _, child in ipairs(node.nodes or {}) do walk(child) end
+  end
+  walk(definition)
+  return count
+end
+G.UIDEF.used_vouchers = function(...) return vouchers_tab_definition(...) end
+ok(wrapped_row_count(G.UIDEF.used_vouchers(12)) == 0, "a replaced used_vouchers is no longer wrapped")
+if P.keep_hooks then P.keep_hooks() end
+ok(Hooks.installed("portrait.used_vouchers"), "P.keep_hooks wraps the replaced used_vouchers again")
+ok(wrapped_row_count(G.UIDEF.used_vouchers(12)) == 1, "the replaced used_vouchers puts the vouchers in one wrap row")
+local wrapped_once = G.UIDEF.used_vouchers
+if P.keep_hooks then P.keep_hooks() end
+ok(G.UIDEF.used_vouchers == wrapped_once, "P.keep_hooks leaves an installed hook alone")
 
 -- The Run Info overlay around the tab: tab buttons above, Back button below.
 local function run_info_overlay(tab_box)
@@ -125,11 +146,17 @@ local function voucher_rows(tab_box)
   return rows
 end
 
-for _, voucher_total in ipairs({7, 12, 16, 32}) do
-  local tab_box = UIBox{definition = G.UIDEF.used_vouchers(voucher_total), config = {offset = {x = 0, y = 0}, align = "cm"}}
+for _, layout in ipairs({{7}, {12}, {16}, {32}, {40, true}}) do
+  local voucher_total, cryptid_layout = layout[1], layout[2]
+  local tab_box = UIBox{definition = G.UIDEF.used_vouchers(voucher_total, cryptid_layout), config = {offset = {x = 0, y = 0}, align = "cm"}}
   local overlay = run_info_overlay(tab_box)
   G.OVERLAY_MENU = overlay
-  local label = voucher_total .. " vouchers: "
+  local label = voucher_total .. (cryptid_layout and " Cryptid" or "") .. " vouchers: "
+  if cryptid_layout then
+    local narrowest_voucher = math.huge
+    for _, node in ipairs(voucher_nodes(tab_box.UIRoot, {})) do narrowest_voucher = math.min(narrowest_voucher, node.config.object.T.w) end
+    ok(narrowest_voucher >= G.CARD_W - 0.01, label .. "each voucher gets a full card width so they don't overlap, got " .. narrowest_voucher)
+  end
   local outer_column = overlay.UIRoot
   -- the width the reflow aims for: the portrait width at the menu's landscape zoom
   local target_width = P.reflow_width() / P.read_target(overlay, outer_column)
