@@ -9,9 +9,10 @@ local function ok(condition, message)
 end
 
 local game_updates = 0
+local clock_seconds = 0
 love = {
   graphics = {getDimensions = function() return 411, 923 end, newText = function() return {} end},
-  timer = {getTime = function() return 0 end},
+  timer = {getTime = function() return clock_seconds end},
   update = function() game_updates = game_updates + 1 end,
 }
 G = {
@@ -56,15 +57,16 @@ G.CURSOR = {T = {x = 3, y = 12}}
 Card = Moveable:extend()
 function Card:stop_hover() Node.stop_hover(self) end
 
-local is_touch, is_portrait = true, true
-UIK = {thumb = function() return is_touch end, portrait = function() return is_portrait end}
+local is_touch = true
+UIK = {thumb = function() return is_touch end}
 
 -- Stands in for the game's detailed tip box (a description generated from the tooltip's key).
 local rendered_tooltip_keys = {}
+local tip_width, tip_height = 3, 1.5
 function create_UIBox_detailed_tooltip(tooltip)
   rendered_tooltip_keys[#rendered_tooltip_keys + 1] = tooltip.key
   return {n = G.UIT.ROOT, config = {align = "cm"}, nodes = {
-    {n = G.UIT.R, config = {align = "cm", minw = 3, minh = 1.5, tooltip_key = tooltip.key}, nodes = {}},
+    {n = G.UIT.R, config = {align = "cm", minw = tip_width, minh = tip_height, tooltip_key = tooltip.key}, nodes = {}},
   }}
 end
 function localize(args) return args.key == "j_cry_chocolate_dice" and "Chocolate Die" or "ERROR" end
@@ -85,28 +87,49 @@ local function event_numbers_row(first_number, last_number)
   return {n = G.UIT.R, config = {align = "cm"}, nodes = nodes}
 end
 
-local function chocolate_die_card()
+-- Objects a description definition makes up front, like card_h_popup's Moveable.
+local made_objects = {}
+local function made_object()
+  local object = Moveable{T = {0, 0, 1, 1}}
+  made_objects[#made_objects + 1] = object
+  return object
+end
+
+-- What G.UIDEF.card_h_popup returns: the main description, plus a show_infotip node whose
+-- ref_table holds the side tips (the Chocolate Die's "Possible Events" box).
+function G.UIDEF.card_h_popup(card)
+  local description = card.ability_UIBox_table
+  local side_tip = {n = G.UIT.C, config = {align = "cm", func = "show_infotip", object = made_object(),
+    ref_table = description.side_tips}, nodes = {}}
+  return {n = G.UIT.ROOT, config = {align = "cm"}, nodes = {
+    {n = G.UIT.R, config = {align = "cm"}, nodes = {
+      side_tip,
+      -- a missing name row leaves a hole before the badge, as card_h_popup's rows can
+      {n = G.UIT.C, config = {align = "cm", minw = 3, minh = 2}, nodes = {
+        nil,
+        {n = G.UIT.O, config = {object = made_object()}},
+      }},
+    }},
+  }}
+end
+
+local function test_card(key, side_tips)
   local card = Card{T = {2, 10, 2, 3}}
-  card.config = {center = {key = "j_cry_chocolate_dice", set = "Joker"}}
+  card.config = {center = {key = key, set = "Joker"}}
   card.states.drag.can = true
-  card.children.h_popup = UIBox{definition = {n = G.UIT.ROOT, config = {align = "cm"}, nodes = {
-    {n = G.UIT.R, config = {align = "cm", minw = 3, minh = 2}, nodes = {}},
-  }}, config = {align = "cm", offset = {x = 0, y = 0}}}
-  -- the side tip, which G.FUNCS.show_infotip keeps in a child of a node in the popup
-  local side_tip_holder = card.children.h_popup.UIRoot.children[1]
-  side_tip_holder.children.info = UIBox{definition = {n = G.UIT.ROOT, config = {align = "cm"}, nodes = {
-    event_numbers_row(1, 5), event_numbers_row(6, 10), event_numbers_row(1, 1),
-  }}, config = {align = "cm", offset = {x = 0, y = 0}, parent = side_tip_holder}}
+  -- on touch a held joker has no h_popup, so the tips must come from the description
+  card.generate_UIBox_ability_table = function() return {side_tips = side_tips} end
   return card
 end
 
+local function chocolate_die_card()
+  return test_card("j_cry_chocolate_dice", {
+    {n = G.UIT.R, config = {align = "cm"}, nodes = {event_numbers_row(1, 5), nil, event_numbers_row(6, 10), event_numbers_row(1, 1)}},
+  })
+end
+
 local function plain_card()
-  local card = Card{T = {6, 10, 2, 3}}
-  card.config = {center = {key = "j_joker", set = "Joker"}}
-  card.children.h_popup = UIBox{definition = {n = G.UIT.ROOT, config = {align = "cm"}, nodes = {
-    {n = G.UIT.R, config = {align = "cm", minw = 3, minh = 2}, nodes = {}},
-  }}, config = {align = "cm", offset = {x = 0, y = 0}}}
-  return card
+  return test_card("j_joker", nil)
 end
 
 local press_count = 0
@@ -118,25 +141,28 @@ local function press(card)
   card.states.drag.is = true
   G.CURSOR.T.x, G.CURSOR.T.y = 3, 12
 end
+local function next_frame(frame_seconds, game_dt)
+  clock_seconds = clock_seconds + frame_seconds
+  love.update(game_dt or frame_seconds)
+end
 local function release()
   G.CONTROLLER.is_cursor_down = false
-  love.update(0.016)
+  next_frame(0.016)
 end
 local function hold_for(seconds)
   local frame_seconds = 0.05
-  for _ = 1, math.floor(seconds / frame_seconds + 0.5) do love.update(frame_seconds) end
+  for _ = 1, math.floor(seconds / frame_seconds + 0.5) do next_frame(frame_seconds) end
 end
 
 local function box_rows()
-  local backdrop = HoldTips.box.UIRoot.children[1]
-  local panel = backdrop.children[1]
+  local panel = HoldTips.box:get_UIE_by_ID("hold_tips_panel")
   local tip_rows = {}
   for _, row in ipairs(panel.children) do
     local first_cell = row.children[1]
     local tip = first_cell and first_cell.children and first_cell.children[1]
     if tip and tip.config.tooltip_key then tip_rows[#tip_rows + 1] = row end
   end
-  return backdrop, tip_rows
+  return panel, tip_rows
 end
 
 -- What the tooltips walk finds.
@@ -147,6 +173,9 @@ local in_order = true
 for number = 1, 10 do in_order = in_order and found[number] and found[number].key == "ev_cry_choco" .. number end
 ok(in_order, "keeps the events in reading order")
 ok(#HoldTips.card_tooltips(plain_card()) == 0, "a card with no named tips has nothing to show")
+local objects_removed = #made_objects > 0
+for _, object in ipairs(made_objects) do objects_removed = objects_removed and object.REMOVED end
+ok(objects_removed, "objects the read-only description made are removed again")
 
 -- A short press does nothing; holding past a second opens the box.
 ok(game_updates == 0, "no frames run yet")
@@ -159,16 +188,17 @@ ok(HoldTips.box ~= nil, "the box opens after holding for over a second")
 ok(G.CONTROLLER.dragging.target == nil and not die.states.drag.is, "the hold stops dragging the card")
 ok(G.CONTROLLER.cursor_down.target == nil, "lifting the finger won't click or select the card")
 ok(die.children.h_popup == nil, "the card's own tip is put away under the box")
-ok(#rendered_tooltip_keys == 10 and rendered_tooltip_keys[1] == "ev_cry_choco1" and rendered_tooltip_keys[10] == "ev_cry_choco10",
+ok(#rendered_tooltip_keys >= 10 and rendered_tooltip_keys[1] == "ev_cry_choco1" and rendered_tooltip_keys[10] == "ev_cry_choco10",
   "all ten events are drawn, first to last")
 
-local backdrop, tip_rows = box_rows()
-ok(#tip_rows == 5 and #tip_rows[1].children == 2, "portrait lays the events out two to a row, got " .. #tip_rows .. " rows")
-ok(backdrop.states.click.can and backdrop.config.button == "hold_tips_close", "the backdrop takes taps to close")
-ok(not tip_rows[1].children[1].states.collide.can, "the tips themselves don't catch taps")
-ok(backdrop.T.w >= G.ROOM.T.w - 0.01 and backdrop.T.h >= G.ROOM.T.h - 0.01, "the backdrop covers the whole screen")
+local panel, tip_rows = box_rows()
+ok(#tip_rows == 10 and HoldTips.box.hold_tips_scale == 1, "small tips fit portrait in one column at full size, got "
+  .. #tip_rows .. " rows at " .. tostring(HoldTips.box.hold_tips_scale))
+ok(HoldTips.box.draw == HoldTips.draw, "the box draws the dimmed backdrop itself")
+ok(not HoldTips.box.states.collide.can and not panel.states.collide.can and not tip_rows[1].children[1].states.collide.can,
+  "nothing in the box catches taps, so they can't reach the tips' mouse-only hovers")
 local title_found = false
-for _, row in ipairs(backdrop.children[1].children) do
+for _, row in ipairs(HoldTips.box:get_UIE_by_ID("hold_tips_panel").children) do
   local text_node = row.children[1]
   if text_node and text_node.config.text == "Chocolate Die" then title_found = true end
 end
@@ -176,12 +206,20 @@ ok(title_found, "the box is titled with the card's name")
 
 release()
 ok(HoldTips.box ~= nil, "the box stays open after lifting the finger")
-G.FUNCS.hold_tips_close()
-ok(HoldTips.box == nil, "tapping the box closes it")
+
+-- The next tap closes it, and does nothing to what's underneath (here the joker beside it).
+local joker_under_box = plain_card()
+press(joker_under_box)
+next_frame(0.016)
+ok(HoldTips.box == nil, "the next tap closes the box")
+ok(G.CONTROLLER.cursor_down.target == nil and G.CONTROLLER.dragging.target == nil and not joker_under_box.states.drag.is,
+  "and that tap doesn't drag or click what's under the box")
+hold_for(1.2)
+ok(HoldTips.box == nil, "holding on after the closing tap doesn't open anything")
+release()
 
 -- Holding again from the same press doesn't reopen it; a new press does.
 press(die)
-die.children.h_popup = chocolate_die_card().children.h_popup
 hold_for(1.2)
 ok(HoldTips.box ~= nil, "a new hold opens it again")
 HoldTips.close()
@@ -189,16 +227,36 @@ hold_for(1.2)
 ok(HoldTips.box == nil, "the same press doesn't reopen it once closed")
 release()
 
--- Landscape puts five events in a row.
-is_portrait = false
-local landscape_die = chocolate_die_card()
-press(landscape_die)
-hold_for(1.2)
-local _, landscape_rows = box_rows()
-ok(#landscape_rows == 2 and #landscape_rows[1].children == 5, "landscape lays the events out five to a row")
+-- Real event tips are wide and tall: pick the column count that shrinks them least.
+tip_width, tip_height = 7, 3
+local function check_layout(room_width, room_height, expected_columns, label)
+  G.ROOM.T.w, G.ROOM.T.h = room_width, room_height
+  local layout_die = chocolate_die_card()
+  press(layout_die)
+  hold_for(1.2)
+  local _, rows = box_rows()
+  local scale = HoldTips.box.hold_tips_scale
+  local panel = HoldTips.box:get_UIE_by_ID("hold_tips_panel")
+  ok(#rows[1].children == expected_columns, label .. ": " .. expected_columns .. " to a row, got " .. #rows[1].children)
+  ok(scale < 1 and panel.T.w * scale <= room_width * 0.951 and panel.T.h * scale <= room_height * 0.951,
+    label .. ": shrunk to fit the screen, scale " .. scale)
+  HoldTips.close()
+  release()
+end
+check_layout(10.8, 24.25, 2, "portrait")
+check_layout(20, 11.5, 3, "landscape")
+G.ROOM.T.w, G.ROOM.T.h = 10.8, 24.25
+tip_width, tip_height = 3, 1.5
+
+-- A slow phone: the game caps dt at 0.1, but the hold is a real second, not ten frames.
+local slow_die = chocolate_die_card()
+press(slow_die)
+for _ = 1, 3 do next_frame(0.25, 0.1) end
+ok(HoldTips.box == nil, "no box after 0.75 real seconds of slow frames")
+for _ = 1, 2 do next_frame(0.25, 0.1) end
+ok(HoldTips.box ~= nil, "opens after a real second even though the frames only added up 0.5")
 HoldTips.close()
 release()
-is_portrait = true
 
 -- Moving the finger is a drag, not a hold.
 local dragged_die = chocolate_die_card()
@@ -240,7 +298,7 @@ hold_for(1.2)
 ok(HoldTips.box ~= nil, "opens for the card about to go")
 release()
 sold_die.REMOVED = true
-love.update(0.016)
+next_frame(0.016)
 ok(HoldTips.box == nil, "the box closes once its card is gone")
 
 print(string.format("hold_tips_test: %d passed, %d failed", passes, fails))

@@ -2006,8 +2006,8 @@ return {
       file = "files/functions/qol/hold_tips.lua",
       kind = "own",
       path = "functions/qol/hold_tips.lua",
-      sha256 = "eef306986d49b3b4465c59c12484a1061a78e12f6fe25d912101721960d1add5",
-      size = 9729,
+      sha256 = "68309e2d3f73a82edfd6774353898d52e5901ee5d3592ca512b75f1d9213f73b",
+      size = 14487,
     },
     {
       file = "files/functions/qol/hotkeys.lua",
