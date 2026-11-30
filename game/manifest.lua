@@ -3105,7 +3105,7 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "b88759498cbe8ca61782cacdbdbdc1b63f0b089066684521b73250cefd77a071",
+      sha256 = "0494adec6d5b0ae7c32ba22a652207e3303c536f52575c625892d1bc679bb1fe",
       size = 148,
     },
     {
@@ -6603,7 +6603,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.6",
-  overhaul_version = "97",
+  overhaul_version = "98",
   vanilla = {
     {
       lines = "lines/1.txt",

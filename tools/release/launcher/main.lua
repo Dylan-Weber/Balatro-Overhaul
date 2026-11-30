@@ -44,6 +44,18 @@ local function vname(x)
     return tostring(x.overhaul_name or x.name or x.overhaul_version or x.version or "?")
 end
 
+local function vlabel(x)
+    if type(x) ~= "table" then
+        return tostring(x)
+    end
+    local name = x.overhaul_name or x.name
+    local build = x.overhaul_version or x.version
+    if name and build and tostring(build):match("^%d+$") then
+        return tostring(name) .. " b" .. tostring(build)
+    end
+    return vname(x)
+end
+
 local function vtext(v)
     return (tostring(v):gsub("%-FULL", ""))
 end
@@ -63,7 +75,7 @@ local function err_text(err)
     elseif code == "not_game" then
         return t("err_not_game"), t("err_missing_hint")
     elseif code == "version" then
-        return t("err_version", vtext(err.found), err.overhaul and tostring(err.overhaul) or vname(m), vtext(err.wanted)),
+        return t("err_version", vtext(err.found), err.overhaul and tostring(err.overhaul) or vlabel(m), vtext(err.wanted)),
             t(err.maker and "err_version_hint_maker" or "err_version_hint", vtext(err.wanted))
     elseif code == "modded" then
         return t("err_modded", tostring(err.files[1]), #err.files), t(err.maker and "err_modded_hint_maker" or "err_modded_hint")
@@ -291,7 +303,7 @@ local function refresh_installed()
     pcall(io.stdout.flush, io.stdout)
     news_after_check()
     if st and m and st.overhaul_version == m.overhaul_version and S.feed.state ~= "new" then
-        set_msg(t("up_to_date", vname(m)), nil, "ok")
+        set_msg(t("up_to_date", vlabel(m)), nil, "ok")
     end
 end
 
@@ -308,13 +320,13 @@ local function install_done(res, err)
                 end)
             end)
         end
-        set_msg(t("done_install", vname(C.manifest() or {})), nil, "ok")
+        set_msg(t("done_install", vlabel(C.manifest() or {})), nil, "ok")
         local sc_ok, sc = pcall(function() return require("shortcuts").install(C, require("patcher.find")) end)
         if sc_ok and sc then
             local parts = {}
             if sc.linux == "ok" then parts[#parts + 1] = t("sc_menu") elseif sc.lnk then parts[#parts + 1] = t("sc_lnk") end
             if sc.steam == "ok" then parts[#parts + 1] = t("sc_steam") elseif sc.steam == "running" then parts[#parts + 1] = t("sc_steam_running") end
-            if #parts > 0 then set_msg(t("done_install", vname(C.manifest() or {})) .. " " .. table.concat(parts, " "), nil, "ok") end
+            if #parts > 0 then set_msg(t("done_install", vlabel(C.manifest() or {})) .. " " .. table.concat(parts, " "), nil, "ok") end
         end
         if S.handoff then
             pcall(function()
@@ -1156,9 +1168,9 @@ local function current_message()
         elseif #S.games == 0 then
             msg, hint, kind = t("err_missing"), t("err_missing_hint"), "error"
         elseif feed_new() then
-            msg, hint, kind = t(APP_MODE and "app_news" or "update_news", vname(S.feed.entry)), P.changelog(S.feed.entry, S.lang), "info"
+            msg, hint, kind = t(APP_MODE and "app_news" or "update_news", vlabel(S.feed.entry)), P.changelog(S.feed.entry, S.lang), "info"
         elseif S.feed.state == "launcher" then
-            msg, hint, kind = t("need_launcher", vname(S.feed.entry)), S.feed.entry.page, "error"
+            msg, hint, kind = t("need_launcher", vlabel(S.feed.entry)), S.feed.entry.page, "error"
         elseif APP_MODE and S.app and S.app_old then
             msg, hint, kind = t("app_old"), t("app_old_hint"), "info"
         elseif APP_MODE then
@@ -1204,13 +1216,13 @@ local function overhaul_status_text()
     local st, m = stamp_ok()
     local entry = feed_new()
     if entry then
-        return st and t("update_out", vname(st), vname(entry)) or t("out_now", vname(entry)), U.C.gold
+        return st and t("update_out", vlabel(st), vlabel(entry)) or t("out_now", vlabel(entry)), U.C.gold
     elseif not st then
         return t("not_installed"), U.C.soft
     elseif st.overhaul_version == m.overhaul_version then
-        return t("installed", vname(st)), U.C.white
+        return t("installed", vlabel(st)), U.C.white
     end
-    return t("update_ready", vname(st), vname(m)), U.C.gold
+    return t("update_ready", vlabel(st), vlabel(m)), U.C.gold
 end
 
 local function primary_action()
@@ -2270,7 +2282,7 @@ local function draw_about(lay)
     local link_h = lay.btn_h
     BH = BH - link_h - U.px(0.3)
     local paras = {
-        {t("about_1", vname(m), vtext(m.game_version)), U.C.gold},
+        {t("about_1", vlabel(m), vtext(m.game_version)), U.C.gold},
         {t(APP_MODE and "app_about_2" or "about_2"), U.C.white},
         {t("about_3"), U.C.soft},
         {t("about_4", C.game_save_dir()), U.C.soft},
@@ -2672,7 +2684,7 @@ local function handoff_step()
     end
     S.handoff = nil
     if S.feed.state == "latest" then
-        set_msg(t("up_to_date", vname(m or {})), nil, "ok")
+        set_msg(t("up_to_date", vlabel(m or {})), nil, "ok")
     else
         set_msg(t("feed_offline"), nil, "info")
     end
