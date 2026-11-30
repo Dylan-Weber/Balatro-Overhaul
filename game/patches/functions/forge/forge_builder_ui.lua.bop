@@ -457,7 +457,7 @@ function B.card_node(scale)
   card.forge_preview = true
 r 7 1460 %20%20 -
 r 5 219 %20%20 -
-l 1985
+l 1987
   B.preview_card = card
   return area_for(w, h, card)
 end
@@ -2219,9 +2219,11 @@ function B.text_focus(on)
   if on and B.text_active() then
     if c.text_input_hook and c.text_input_hook ~= B.TEXT_HOOK then c.text_input_hook = nil end
     c.text_input_hook = B.TEXT_HOOK
+    c.text_input_id = 'forge_card_text'
     if love.keyboard and love.keyboard.setTextInput then pcall(love.keyboard.setTextInput, true) end
   elseif c.text_input_hook == B.TEXT_HOOK then
     c.text_input_hook = nil
+    if c.text_input_id == 'forge_card_text' then c.text_input_id = nil end
     if UIK.touch() and love.keyboard and love.keyboard.setTextInput then pcall(love.keyboard.setTextInput, false) end
   end
   if B.text_active() then B.text_redraw() end

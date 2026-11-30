@@ -1,6 +1,10 @@
 return {
   built = "2026-11-11",
   mods = {
+    ["SpectralPack@Spectrallib"] = true,
+    ["ts:crimsonseraphim-Entropy"] = true,
+    ["alex343xd@Noituus"] = true,
+    ["Alex@Mayhem"] = true,
     ["SpectralPack@Cryptid"] = true,
     ["frostice482@Amulet"] = true,
     ["InertSteak@Pokermon"] = true,

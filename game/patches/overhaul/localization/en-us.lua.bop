@@ -566,7 +566,7 @@ l 533
             sc_sub_settings_toggles={
                 "These {C:attention}toggles{} control features:",
                 "{C:attention}Cheats{}, {C:attention}Score Preview{},",
-                "{C:attention}Joker Info{}, {C:attention}Hand Optimizer{},",
+                "{C:attention}Tally Joker{}, {C:attention}Hand Optimizer{},",
                 "{C:attention}Drag Select{}, {C:attention}FPS Counter{},",
                 "{C:attention}Performance Mode{}, and more!",
             },
@@ -619,7 +619,7 @@ l 533
                 "events during a run!",
             },
             sc_sub_tgl_joker_info={
-                "{C:attention}Joker Info{}: displays extra",
+                "{C:attention}Tally Joker{}: displays extra",
                 "details about each joker's",
                 "current scoring contribution.",
             },

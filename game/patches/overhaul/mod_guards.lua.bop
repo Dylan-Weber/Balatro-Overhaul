@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 135
+l 145
 local M = {}
 
 local function global(name) return rawget(_G, name) end
@@ -116,6 +116,16 @@ function M.install(Hooks)
             end
             return Hooks.unpack(r)
         end end, {id = "overhaul.mod_guards.profile_option"})
+    end
+
+    if global("play_sound") then
+        Hooks.wrap("_G", "play_sound", function(orig) return function(sound_code, per, vol, ...)
+            local p = tonumber(per)
+            if per ~= nil and not (p and p > 0 and p < 1e6) then per = nil end
+            local v = tonumber(vol)
+            if vol ~= nil and not (v and v >= 0 and v < 1e6) then vol = nil end
+            return orig(sound_code, per, vol, ...)
+        end end, {id = "overhaul.mod_guards.play_sound"})
     end
 
     if global("create_progress_box") then

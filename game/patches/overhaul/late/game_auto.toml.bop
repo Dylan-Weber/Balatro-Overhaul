@@ -3910,8 +3910,14 @@ position = "at"
 payload = '''
 ${pre}            local saves = G.SAVE_MANAGER.request_channel
 r 7 2713 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 19
-                saves:push({type = 'save_run', save_table = G.ARGS.save_run, profile_num = G.SETTINGS.profile})
+l 25
+                local run_table = G.ARGS.save_run
+                local tal = Big and rawget(_G, 'Talisman')
+                if tal and tal.sanitizer and tal.sanitizer.copy_table then
+                    local ok, safe = pcall(tal.sanitizer.copy_table, run_table, {sanitize = true, nometa = true})
+                    if ok and type(safe) == 'table' then run_table = safe end
+                end
+                saves:push({type = 'save_run', save_table = run_table, profile_num = G.SETTINGS.profile})
                 if Big then
                     defer_file_copy(G.SETTINGS.profile..'/'..'save.jkr', G.ARGS.save_run)
                 else

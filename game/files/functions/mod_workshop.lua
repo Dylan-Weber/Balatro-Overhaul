@@ -660,6 +660,11 @@ function W.deps_for(entry, manifest_deps)
       end
     end
     local n1 = norm(alts[1])
+    if (n1 == "steamodded" or n1 == "smods") and checks[1] then
+      local lower = {}
+      for _, c in ipairs(checks[1]) do if c.op == ">=" or c.op == ">>" then lower[#lower + 1] = c end end
+      checks[1] = lower
+    end
     if (n1 == "steamodded" or n1 == "smods") and not seen[n1] and checks[1] and #checks[1] > 0 then
       local fv = W.fork_version()
       if fv and not W.version_ok(fv, checks[1]) then

@@ -330,7 +330,7 @@ l 10
     p.unhighlight_all = function(self)
         for _, c in ipairs(self.highlighted) do if type(c) == 'table' then c.highlighted = false end end
 r 5 17 %20%20%20%20%20%20%20%20 -
-l 517
+l 526
     end
     p.change_size = function(self, d)
         self.config.card_limit = (self.config.card_limit or 0) + (d or 0)
@@ -581,11 +581,20 @@ end
 local function sb_run(sel, mode)
     SB.mode, SB.rolls, SB.total, SB.dollars, SB.fx = mode, 0, nil, 0, {}
     local snap = smods_snap()
+    local ctrl = G.CONTROLLER
+    local locks = ctrl and type(ctrl.locks) == 'table' and ctrl.locks
+    local locks_before = locks and shallow(locks)
+    local locked_before = ctrl and ctrl.locked
     local out = {}
     P._in_sandbox = true
     local ok, err = pcall(sb_body, sel, out)
     unswap()
     smods_restore(snap)
+    if locks_before then
+        for k in pairs(locks) do if locks_before[k] == nil then locks[k] = nil end end
+        for k, v in pairs(locks_before) do locks[k] = v end
+        ctrl.locked = locked_before
+    end
     P._in_sandbox = false
     SB.game, SB_MAP = nil, nil
     if not ok then return nil, err end

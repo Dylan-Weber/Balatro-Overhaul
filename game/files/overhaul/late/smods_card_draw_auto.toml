@@ -1,0 +1,14 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_card_draw.float_edition"
+target = '=[SMODS _ "src/card_draw.lua"]'
+pattern = '''^(?<pre>[\t ]*)if edition\.apply_to_float and self\.children\.floating_sprite then\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}if edition and edition.apply_to_float and self.children.floating_sprite then
+${post}'''
+times = 1

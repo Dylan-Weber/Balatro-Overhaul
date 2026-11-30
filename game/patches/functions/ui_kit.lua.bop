@@ -413,7 +413,7 @@ local function checkbox(o, disabled)
   local check = Sprite(0, 0, 0.5 * s, 0.5 * s, G.ASSET_ATLAS["icons"], {x = 1, y = 0})
 r 30 1916 %20%20 -
 r 30 1917 %20%20 -
-l 187
+l 188
   return {n = G.UIT.C, config = {align = 'cm', r = 0.1, colour = G.C.BLACK}, nodes = {
     {n = G.UIT.C, config = {align = 'cm', r = 0.1, padding = 0.03, minw = 0.4 * s, minh = 0.4 * s, outline_colour = disabled and G.C.UI.TEXT_INACTIVE or G.C.WHITE, outline = 1.2 * s, line_emboss = 0.5 * s,
       ref_table = args, colour = args.inactive_colour, func = 'toggle',
@@ -598,6 +598,7 @@ G.FUNCS.uik_paste_input = function(e)
   local text = UIK.clean_paste(raw, max)
   if text == '' then return end
   G.CONTROLLER.text_input_hook = input.children[1].children[1]
+  G.CONTROLLER.text_input_id = input.config and input.config.id or G.CONTROLLER.text_input_id or 'text_input'
   for _ = 1, max do G.FUNCS.text_input_key({key = 'right'}) end
   for _ = 1, max do G.FUNCS.text_input_key({key = 'backspace'}) end
   for i = 1, #text do G.FUNCS.text_input_key({key = text:sub(i, i)}) end

@@ -565,7 +565,7 @@ l 532
             sc_sub_settings_toggles={
                 "Ces {C:attention}interrupteurs{} contrôlent :",
                 "{C:attention}Triches{}, {C:attention}Aperçu du Score{},",
-                "{C:attention}Info Joker{}, {C:attention}Optimiseur{},",
+                "{C:attention}Tally Joker{}, {C:attention}Optimiseur{},",
                 "{C:attention}Glisser pour Sélect.{}, {C:attention}Compteur FPS{},",
                 "{C:attention}Mode Performance{}, et plus !",
             },
@@ -618,7 +618,7 @@ l 532
                 "et événements pendant une partie !",
             },
             sc_sub_tgl_joker_info={
-                "{C:attention}Info Joker{} : affiche des",
+                "{C:attention}Tally Joker{} : affiche des",
                 "détails supplémentaires sur la",
                 "contribution de chaque joker.",
             },

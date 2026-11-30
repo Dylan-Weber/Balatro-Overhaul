@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 732
+l 736
 local SU = {}
 Overhaul = Overhaul or {}
 Overhaul.stats_ui = SU
@@ -19,6 +19,7 @@ local TR = {
     ["Blinds W / L"] = "Blinds V / D",
     ["Blinds won"] = "Blinds gagnées",
     ["Current: %s"] = "En cours : %s",
+    ["Mod decks: %s"] = "Jeux de mods : %s",
     ["Current streak"] = "Série en cours",
     ["Deck"] = "Jeu",
     ["Decks"] = "Jeux",
@@ -98,6 +99,7 @@ local TR = {
     ["Blinds W / L"] = "Ciegas V / D",
     ["Blinds won"] = "Ciegas ganadas",
     ["Current: %s"] = "Actual: %s",
+    ["Mod decks: %s"] = "Barajas de mods: %s",
     ["Current streak"] = "Racha actual",
     ["Decks"] = "Barajas",
     ["Decks won"] = "Barajas ganadas",
@@ -459,10 +461,11 @@ local function sp_overview()
   for _, v in pairs(p.hand_usage or {}) do if num(v.count) > fav_n then fav_hand, fav_n = v.order, num(v.count) end end
   local fav_label = fav_hand and localize(fav_hand, 'poker_hands') or "-"
   local fast = num(d.sp.fastest)
-  return SU.tiles({
-    {L("Runs played"), fmt(t.runs), C('plain')},
-    {L("Wins"), fmt(t.wins), C('win')},
-    {L("Losses"), fmt(t.losses), C('loss')},
+  local has_mod = t.mod and t.mod.runs > 0
+  local tiles = {
+    {L("Runs played"), fmt(t.runs), C('plain'), has_mod and string.format(L("Mod decks: %s"), fmt(t.mod.runs)) or nil},
+    {L("Wins"), fmt(t.wins), C('win'), has_mod and string.format(L("Mod decks: %s"), fmt(t.mod.wins)) or nil},
+    {L("Losses"), fmt(t.losses), C('loss'), has_mod and string.format(L("Mod decks: %s"), fmt(t.mod.losses)) or nil},
     {L("Win rate"), ST().rate(t.wins, t.wins + t.losses), C('rate')},
     {L("Best hand"), fmt(hsv('hand')), C('chips')},
     {L("Highest ante"), fmt(hsv('furthest_ante')), C('ante')},
@@ -476,7 +479,8 @@ local function sp_overview()
     {L("Favourite hand"), fav_label, C('plain'), fav_n > 0 and string.format(L("%s times"), fmt(fav_n)) or nil},
     {L("Rounds beaten"), fmt(cs.c_rounds), C('plain')},
     {L("Shop rerolls"), fmt(cs.c_shop_rerolls), C('plain')},
-  })
+  }
+  return SU.tiles(tiles)
 end
 
 local function deck_rows()

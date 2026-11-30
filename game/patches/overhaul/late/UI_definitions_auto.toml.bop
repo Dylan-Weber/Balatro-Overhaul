@@ -5284,7 +5284,7 @@ position = "at"
 payload = '''
 ${pre}  for k, v in pairs(G.P_TAGS) do
 r 30 3918 %20%20%20%20 -
-l 147
+l 169
 ${post}'''
 optional = true
 
@@ -5430,6 +5430,28 @@ pattern = '''^(?<pre>)[\t ]*local challenge_unlocked = SMODS\.challenge_is_unloc
 position = "at"
 payload = '''
 ${pre}      local challenge_unlocked = SMODS.challenge_is_unlocked(v, k) or (k > 20 and not v.mod)
+${post}'''
+optional = true
+
+[[patches]]
+[patches.regex]
+id = "auto.UI_definitions.modded.cry_rate"
+target = "functions/UI_definitions.lua"
+pattern = '''^(?<pre>[\t ]*)total_rate = total_rate \+ \( G\.GAME\[v:lower\(\)\.\.'_rate'\] \* \(G\.GAME\.cry_percrate\[v:lower\(\)\]/100\) \)\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}total_rate = total_rate + ( (G.GAME[v:lower()..'_rate'] or 0) * (((G.GAME.cry_percrate or {})[v:lower()] or 100)/100) )
+${post}'''
+optional = true
+
+[[patches]]
+[patches.regex]
+id = "auto.UI_definitions.modded.cry_rate_list"
+target = "functions/UI_definitions.lua"
+pattern = '''^(?<pre>[\t ]*)table\.insert\(rates, \{ type = v, val = G\.GAME\[v:lower\(\)\.\.'_rate'\] \* \(\(num or 100\) / 100\) \}\)\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}table.insert(rates, { type = v, val = (G.GAME[v:lower()..'_rate'] or 0) * ((num or 100) / 100) })
 ${post}'''
 optional = true
 end

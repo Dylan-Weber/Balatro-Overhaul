@@ -2,7 +2,7 @@ BOP 2
 eol lf
 final 1
 base 0
-l 53
+l 55
 [manifest]
 version = "1.0.0"
 priority = 0
@@ -29,7 +29,9 @@ target = "cardarea.lua"
 pattern = '''^(?<pre>)[\t ]*if G\.CONTROLLER\.HID\.controller then \n(?<post>)'''
 position = "at"
 payload = '''
-${pre}    local pad_or_touch = G.CONTROLLER.HID.controller or G.CONTROLLER.HID.touch
+${pre}    local area_type = self.config.type
+    local pad_or_touch = G.CONTROLLER.HID.controller or (G.CONTROLLER.HID.touch
+        and (area_type == 'joker' or area_type == 'consumeable' or area_type == 'shop'))
     if pad_or_touch then
 ${post}'''
 times = 1

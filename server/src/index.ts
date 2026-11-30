@@ -37,6 +37,7 @@ import { BOOT_ID, BOOT_AT, handoverTiming, handoverStoreFor, MemoryHandoverStore
 import { partySnapshot, partyRestore } from './party';
 import { rearmPick } from './pick';
 import { rearmDraft } from './draft';
+import { startSelfPing } from './self_ping';
 
 
 interface RateLimiter {
@@ -3987,6 +3988,7 @@ export function startServer(port = parseInt(process.env.PORT ?? '3000', 10)): Se
 if (import.meta.main) {
   startServer();
   installProcessAlerts();
+  startSelfPing();
   admin.start();
 
   process.on('SIGTERM', () => {

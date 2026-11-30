@@ -447,7 +447,12 @@ function Boot.check(mods, folders, list)
                     local d = parse_dep(part)
                     if d.id then
                         local b = builtin[d.id]
-                        if b == true or (b and version_ok(b, d.checks)) then ok = true break end
+                        local checks = d.checks
+                        if d.id == "Steamodded" then
+                            checks = {}
+                            for _, c in ipairs(d.checks) do if c.op == ">=" or c.op == ">>" then checks[#checks + 1] = c end end
+                        end
+                        if b == true or (b and version_ok(b, checks)) then ok = true break end
                         for _, v in ipairs(provided[d.id] or {}) do
                             if version_ok(v, d.checks) then ok = true break end
                         end
@@ -634,7 +639,7 @@ function Boot.start()
     local extra = {}
     if love.filesystem.getInfo(Boot.fork_dir .. "/lovely", "directory") then extra[Boot.fork_name] = Boot.fork_dir end
     local t0 = love.timer and love.timer.getTime() or os.clock()
-    Engine.load(Boot.root, {extra = extra, build = Boot.build_id(), enabled = set, late = Boot.late_files()})
+    Engine.load(Boot.root, {extra = extra, build = Boot.build_id(), enabled = set, late = Boot.late_files(), dump = os.getenv("OVERHAUL_PATCH_DUMP") ~= nil})
     if LOADING_SCREEN then pcall(LOADING_SCREEN.draw) end
     Engine.use_cache(paths.cache)
     if Boot.aliases then for k, v in pairs(Boot.aliases) do Engine.aliases[k] = v end end

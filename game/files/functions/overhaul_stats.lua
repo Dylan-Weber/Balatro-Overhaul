@@ -221,14 +221,36 @@ function S.mp_totals(d)
   return t
 end
 
+function S.is_mod_deck(key)
+  local c = G.P_CENTERS and G.P_CENTERS[key]
+  if not c then return true end
+  return type(c.mod) == 'table' and not c.forge_id
+end
+
+local function sum_counts(t)
+  local n = 0
+  for _, v in pairs(type(t) == 'table' and t or {}) do n = n + num(v) end
+  return n
+end
+
 function S.sp_totals(p)
   p = p or profile()
-  local t = {runs = 0, wins = 0, losses = 0}
+  local t = {runs = 0, wins = 0, losses = 0, mod = {runs = 0, wins = 0, losses = 0}}
   if not p then return t end
   local cs = p.career_stats or {}
   t.wins, t.losses = num(cs.c_wins), num(cs.c_losses)
-  for _, u in pairs(p.deck_usage or {}) do t.runs = t.runs + num(u.count) end
+  for key, u in pairs(p.deck_usage or {}) do
+    t.runs = t.runs + num(u.count)
+    if S.is_mod_deck(key) then
+      t.mod.runs = t.mod.runs + num(u.count)
+      t.mod.wins = t.mod.wins + sum_counts(u.wins)
+      t.mod.losses = t.mod.losses + sum_counts(u.losses)
+    end
+  end
   t.runs = math.max(t.runs, t.wins + t.losses)
+  t.wins = math.max(0, t.wins - t.mod.wins)
+  t.losses = math.max(0, t.losses - t.mod.losses)
+  t.runs = math.max(t.wins + t.losses, t.runs - t.mod.runs)
   return t
 end
 

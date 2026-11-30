@@ -1008,7 +1008,7 @@ r 2 703 %20%20%20%20 -
 l 1
         if v.boss and (v.in_pool == false or (type(v.in_pool) == 'function' and not v:in_pool())) then
 r 31 2375 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 147
+l 158
         elseif v.boss and force_showdown then
             eligible_bosses[k] = v.boss.showdown and true or nil
 ${post}'''
@@ -1156,4 +1156,15 @@ payload = '''
 ${pre}   if (card_type == 'Default' or card_type == 'Enhanced') and not _c.replace_base_card and card and card.base then
 ${post}'''
 optional = true
+
+[[patches]]
+[patches.regex]
+id = "auto.common_events.menu_deck_gate"
+target = "functions/common_events.lua"
+pattern = '''^(?<pre>[\t ]*)for kk, vv in pairs\(G\.playing_cards\) do\n(?<post>)'''
+position = "at"
+payload = '''
+${pre}for kk, vv in pairs(G.playing_cards or {}) do
+${post}'''
+times = 1
 end

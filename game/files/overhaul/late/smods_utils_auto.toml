@@ -180,3 +180,11 @@ payload = '''
 ${pre}    if G.PROFILES[G.SETTINGS.profile].all_unlocked or G.PROFILES[G.SETTINGS.profile].debug_unlocked then return true end
 ${post}'''
 times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_utils.upgrade_level_default"
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = '''args\.func\(G\.GAME\.hands\[hand\]\[parameter\], hand, parameter, args\.level_up\)'''
+position = "at"
+payload = '''args.func(G.GAME.hands[hand][parameter], hand, parameter, args.level_up or 1)'''

@@ -754,7 +754,26 @@ function Engine.apply_patches(name, buffer, skip)
         end)
     end
     Engine.applied[target] = count
-    return table.concat(out)
+    return Engine.repair_commas(target, table.concat(out))
+end
+
+function Engine.repair_commas(target, code)
+    if type(target) ~= "string" or not target:match("%.lua$") or loadstring(code) then return code end
+    local lines, prev, changed = {}, nil, false
+    for line in (code .. "\n"):gmatch("(.-)\n") do
+        local bare = line:match("^%s*(.-)%s*$")
+        if bare == "," and prev and (prev:match(",%s*$") or prev:match("{%s*$")) then
+            changed = true
+        else
+            lines[#lines + 1] = line
+            if bare ~= "" then prev = bare end
+        end
+    end
+    if not changed then return code end
+    local fixed = table.concat(lines, "\n")
+    if fixed:sub(-1) ~= "\n" and code:sub(-1) == "\n" then fixed = fixed .. "\n" end
+    if loadstring(fixed) then return fixed end
+    return code
 end
 
 local function lovely_module()

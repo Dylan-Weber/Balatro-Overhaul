@@ -495,11 +495,14 @@ ${pre}function Card:single_tap()
     if self.highlighted and self.area and self.area ~= G.hand and self.area.highlighted and not self.area:can_highlight(self) then
 r 3 4616 %20%20%20%20%20%20%20%20 -
 r 3 4617 %20%20%20%20%20%20%20%20 -
-l 4
+l 7
         haptic_buzz(1)
         return
     end
-    if self.area and self.area:can_highlight(self) and (self.area == G.hand or (G.CONTROLLER.HID.touch and G.SETTINGS.touch_pc_select)) then
+    local tap_area = self.area
+    local swipe_area = tap_area and (tap_area == G.jokers or tap_area == G.consumeables or tap_area == G.pack_cards or tap_area == G.deck
+        or tap_area == G.shop_jokers or tap_area == G.shop_vouchers or tap_area == G.shop_booster)
+    if tap_area and tap_area:can_highlight(self) and (tap_area == G.hand or not swipe_area or (G.CONTROLLER.HID.touch and G.SETTINGS.touch_pc_select)) then
 r 3 4612 %20%20%20%20%20%20%20%20 -
 r 3 4613 %20%20%20%20%20%20%20%20 -
 r 3 4614 %20%20%20%20%20%20%20%20%20%20%20%20 -

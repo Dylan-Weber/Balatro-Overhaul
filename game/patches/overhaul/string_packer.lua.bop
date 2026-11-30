@@ -2,7 +2,7 @@ BOP 2
 eol lf
 final 1
 base 0
-l 7
+l 19
 if not love.mod_filesystem then
     love.mod_filesystem = {}
     for _, name in ipairs({'getDirectoryItems', 'getInfo', 'read', 'remove', 'getSourceBaseDirectory', 'createDirectory', 'write'}) do
@@ -10,11 +10,23 @@ if not love.mod_filesystem then
     end
 end
 
+function STR_UNPACK_ENV()
+  local T = rawget(_G, "Talisman")
+  local make = T and T.sanitizer and T.sanitizer.create_unpack_env
+  if make then
+    local ok, env = pcall(make)
+    if ok and type(env) == "table" then return env end
+  end
+  local big = rawget(_G, "Big")
+  if not big then return {} end
+  return {Big = big, OmegaMeta = rawget(_G, "OmegaMeta"), to_big = rawget(_G, "to_big"), uncompress_big = rawget(_G, "uncompress_big"), inf = math.huge, nan = 0 / 0}
+end
+
 r 27 49 - -
 l 78
   if type(str) ~= "string" or str:byte(1) == 27 then error("save data is not plain text") end
   local chunk = assert(loadstring(str))
-  setfenv(chunk, {})
+  setfenv(chunk, STR_UNPACK_ENV())
   return chunk()
 end
 

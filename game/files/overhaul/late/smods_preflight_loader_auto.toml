@@ -170,3 +170,14 @@ payload = '''
 ${pre}    enableFolder = enableFolder,
 ${post}'''
 times = 1
+
+[[patches]]
+[patches.regex]
+id = "auto.smods_preflight_loader.013"
+target = '=[lovely SMODS.preflight.loader "src/preflight/loader.lua"]'
+pattern = '''^(?<pre>[\t ]*)if not v\.op\(dep_ver, v\.ver\) then\n(?<post>[\t ]*fulfilled = false\n)'''
+position = "at"
+payload = '''
+${pre}if not v.op(dep_ver, v.ver) and not (id == 'Steamodded' and not (dep_ver < v.ver)) then
+${post}'''
+times = 1

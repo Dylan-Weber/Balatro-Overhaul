@@ -989,7 +989,7 @@ l 528
             sc_sub_settings_toggles={
                 "Estos {C:attention}interruptores{} controlan:",
                 "{C:attention}Trucos{}, {C:attention}Vista Previa{},",
-                "{C:attention}Info del Comodín{}, {C:attention}Optimizador{},",
+                "{C:attention}Tally Joker{}, {C:attention}Optimizador{},",
                 "{C:attention}Arrastrar para Selec.{}, {C:attention}Contador FPS{},",
                 "¡{C:attention}Modo Rendimiento{}, y más!",
             },
@@ -1042,7 +1042,7 @@ l 528
                 "y eventos durante la partida!",
             },
             sc_sub_tgl_joker_info={
-                "{C:attention}Info del Comodín{}: muestra detalles",
+                "{C:attention}Tally Joker{}: muestra detalles",
                 "adicionales sobre la contribución",
                 "de cada comodín al puntuar.",
             },
