@@ -16,8 +16,8 @@ position = "at"
 payload = '''
 ${pre}﻿function win_game()
     pcall(function() haptic_buzz(4) end)
-    local is_normal_run = not G.GAME.seeded and not G.GAME.challenge
-    local is_daily = G.GAME.daily == true
+    local is_normal_run = not G.GAME.seeded and not G.GAME.challenge and not G.GAME.ov_repeat_win
+    local is_daily = G.GAME.daily == true and not G.GAME.ov_repeat_win
 
     if is_normal_run then
 ${post}'''
@@ -232,7 +232,7 @@ ${pre}                if G.GAME.blind:get_type() == 'Boss' and not G.GAME.mp_bli
                     if not G.GAME.daily then
 r 15 141 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
 r 15 142 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 276
+l 277
                     end
 
                     if QuestManager and QuestManager.on_boss_defeated then
@@ -288,7 +288,8 @@ target = "functions/state_events.lua"
 pattern = '''^(?<pre>[\t ]*G\.GAME\.win_notified = true\n)(?<post>)'''
 position = "at"
 payload = '''
-${pre}                    pcall(function()
+${pre}                    pcall(function() Overhaul.stats.mark_win() end)
+                    pcall(function()
                         if G.GAME.multiplayer and bom_match and bom_match.end_match then
                             bom_match.end_match("win", "run_completed")
                         end
@@ -1223,8 +1224,8 @@ position = "at"
 payload = '''
 ${pre}﻿function win_game()
     pcall(function() haptic_buzz(4) end)
-    local is_normal_run = not G.GAME.seeded and not G.GAME.challenge
-    local is_daily = G.GAME.daily == true
+    local is_normal_run = not G.GAME.seeded and not G.GAME.challenge and not G.GAME.ov_repeat_win
+    local is_daily = G.GAME.daily == true and not G.GAME.ov_repeat_win
 
     if is_normal_run then
 ${post}'''

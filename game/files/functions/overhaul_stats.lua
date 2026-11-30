@@ -126,6 +126,7 @@ RECORD.run_end = function(data)
   if not g or g.multiplayer or not Progress.allowed() then return end
   local won = data.won and true or false
   if g.ostats_done or (won and g.ostats_won) then return end
+  if won and g.ov_repeat_win then g.ostats_won = true return end
   if won then g.ostats_won = true elseif g.ostats_won then return end
   g.ostats_done = not won and true or nil
   local d = S.data()
@@ -133,6 +134,11 @@ RECORD.run_end = function(data)
   local ante = g.round_resets and num(g.round_resets.ante) or 0
   local t = num(g.ostats_t)
   local key = deck_key()
+  if key and not g.seeded and not g.challenge and S.is_mod_deck(key) and (won or ante <= num(g.win_ante)) then
+    local c = S.mod_counts()
+    c.runs = c.runs + 1
+    if won then c.wins = c.wins + 1 else c.losses = c.losses + 1 end
+  end
   d.sp.runs = d.sp.runs + 1
   if ante > d.sp.best_ante then d.sp.best_ante = ante end
   if key then
@@ -233,25 +239,118 @@ local function sum_counts(t)
   return n
 end
 
+local function wins_estimate(t)
+  local n, any = 0, false
+  for _, v in pairs(type(t) == 'table' and t or {}) do
+    v = num(v)
+    if v > 0 then n, any = n + v - 1, true end
+  end
+  return any and n + 1 or 0
+end
+
+function S.mod_recount(p)
+  local c = {runs = 0, wins = 0, losses = 0}
+  for key, u in pairs(type(p.deck_usage) == 'table' and p.deck_usage or {}) do
+    if type(u) == 'table' and S.is_mod_deck(key) then
+      local w = math.max(wins_estimate(u.wins), wins_estimate(rawget(u, 'wins_by_key')))
+      local l = math.max(sum_counts(u.losses), sum_counts(rawget(u, 'losses_by_key')))
+      c.wins, c.losses = c.wins + w, c.losses + l
+    end
+  end
+  c.runs = c.wins + c.losses
+  return c
+end
+
+function S.mod_counts(p)
+  p = p or profile()
+  if not p then return {runs = 0, wins = 0, losses = 0} end
+  local d = S.data(p)
+  local c = d.sp.modc
+  if type(c) ~= 'table' or c.v ~= 1 then
+    c = S.mod_recount(p)
+    c.v = 1
+    d.sp.modc = c
+  end
+  c.runs, c.wins, c.losses = num(c.runs), num(c.wins), num(c.losses)
+  return c
+end
+
 function S.sp_totals(p)
   p = p or profile()
   local t = {runs = 0, wins = 0, losses = 0, mod = {runs = 0, wins = 0, losses = 0}}
   if not p then return t end
   local cs = p.career_stats or {}
   t.wins, t.losses = num(cs.c_wins), num(cs.c_losses)
-  for key, u in pairs(p.deck_usage or {}) do
-    t.runs = t.runs + num(u.count)
-    if S.is_mod_deck(key) then
-      t.mod.runs = t.mod.runs + num(u.count)
-      t.mod.wins = t.mod.wins + sum_counts(u.wins)
-      t.mod.losses = t.mod.losses + sum_counts(u.losses)
-    end
+  for _, u in pairs(p.deck_usage or {}) do
+    if type(u) == 'table' then t.runs = t.runs + num(u.count) end
   end
   t.runs = math.max(t.runs, t.wins + t.losses)
-  t.wins = math.max(0, t.wins - t.mod.wins)
-  t.losses = math.max(0, t.losses - t.mod.losses)
+  local c = S.mod_counts(p)
+  t.mod.wins = math.min(c.wins, t.wins)
+  t.mod.losses = math.min(c.losses, t.losses)
+  t.mod.runs = math.max(c.runs, t.mod.wins + t.mod.losses)
+  t.wins = t.wins - t.mod.wins
+  t.losses = t.losses - t.mod.losses
   t.runs = math.max(t.wins + t.losses, t.runs - t.mod.runs)
   return t
+end
+
+function S.profile_wins(p)
+  local ok, t = pcall(S.sp_totals, p)
+  if ok and t then return tostring(t.wins) end
+  return tostring(p and p.career_stats and p.career_stats.c_wins or 0)
+end
+
+function S.profile_mod_row(p, scale)
+  local ok, t = pcall(S.sp_totals, p)
+  if not ok or not t or t.mod.wins + t.mod.losses + t.mod.runs <= 0 then return nil end
+  scale = scale or 1
+  local SU = Overhaul.stats_ui
+  local fmt = SU and SU.L and SU.L("Mod decks: %s") or "Mod decks: %s"
+  local text = {n = G.UIT.T, config = {text = string.format(fmt, tostring(t.mod.wins)), colour = G.C.UI.TEXT_LIGHT, scale = 0.32 * scale}}
+  local tw = UIK and UIK.text_w
+  if not tw then
+    return {n = G.UIT.R, config = {align = "cm", padding = 0.03}, nodes = {text}}
+  end
+  local wl = tw(localize('k_wins'), 0.7 * scale)
+  local wn = tw(S.profile_wins(p), scale)
+  local shift = (math.max(1, wl) - wl) / 2 - (math.max(1, wn) - wn)
+  local pad = {n = G.UIT.B, config = {w = math.abs(shift), h = 0.1}}
+  local nodes = shift < 0 and {text, pad} or {pad, text}
+  return {n = G.UIT.R, config = {align = "cm", padding = 0.03}, nodes = nodes}
+end
+
+function S.has_won(uid, p)
+  local d = uid and S.data(p)
+  if not d then return false end
+  for _, v in ipairs(type(d.sp.won_ids) == 'table' and d.sp.won_ids or {}) do
+    if v == uid then return true end
+  end
+  return false
+end
+
+function S.mark_win()
+  local g = G and G.GAME
+  if not g or g.multiplayer or not g.ov_uid then return end
+  if S.has_won(g.ov_uid) then g.ov_repeat_win = true return end
+  local d = S.data()
+  if not d then return end
+  if type(d.sp.won_ids) ~= 'table' then d.sp.won_ids = {} end
+  table.insert(d.sp.won_ids, 1, g.ov_uid)
+  while #d.sp.won_ids > 40 do table.remove(d.sp.won_ids) end
+end
+
+local function run_ident(g)
+  S._ident_game = g
+  if g.multiplayer then return end
+  if not g.ov_uid then
+    local seed = g.pseudorandom and g.pseudorandom.seed or ''
+    g.ov_uid = string.format('%s-%x-%x', tostring(seed), os.time(), math.floor(os.clock() * 1000) % 0x100000)
+    return
+  end
+  if not g.won and S.has_won(g.ov_uid) then
+    g.won, g.win_notified, g.ostats_won, g.ov_repeat_win = true, true, true, true
+  end
 end
 
 function S.tick(dt)
@@ -265,6 +364,7 @@ function S.tick(dt)
   if G.STAGE == G.STAGES.RUN and G.GAME then
     if counts then d.run_time = num(d.run_time) + dt end
     if not G.SETTINGS.paused and not G.GAME.ostats_done then G.GAME.ostats_t = num(G.GAME.ostats_t) + dt end
+    if S._ident_game ~= G.GAME and G.GAME.round_resets then run_ident(G.GAME) end
   end
 end
 

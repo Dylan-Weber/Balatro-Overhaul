@@ -83,7 +83,7 @@ local function install_hooks()
             local original_win_game = win_game
             win_game = function(...)
                 local result = original_win_game(...)
-                local was_modded = not Progress.allowed()
+                local was_modded = not Progress.allowed() or (G.GAME and G.GAME.ov_repeat_win)
 
                 safe_delayed_event(1, function()
                     if was_modded then return end

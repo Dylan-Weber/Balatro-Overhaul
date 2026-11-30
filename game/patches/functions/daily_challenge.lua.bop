@@ -322,7 +322,7 @@ end
 
 function DY.record(won)
   if not (G.GAME and G.GAME.daily and type(G.GAME.daily_rules) == "table") then return end
-  if G.GAME.daily_recorded then return end
+  if G.GAME.daily_recorded or G.GAME.ov_repeat_win then return end
   G.GAME.daily_recorded = true
   local pd = profile_data()
   if not pd then return end

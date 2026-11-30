@@ -5284,7 +5284,7 @@ position = "at"
 payload = '''
 ${pre}  for k, v in pairs(G.P_TAGS) do
 r 30 3918 %20%20%20%20 -
-l 169
+l 181
 ${post}'''
 optional = true
 
@@ -5453,5 +5453,17 @@ position = "at"
 payload = '''
 ${pre}table.insert(rates, { type = v, val = (G.GAME[v:lower()..'_rate'] or 0) * ((num or 100) / 100) })
 ${post}'''
+optional = true
+
+[[patches]]
+[patches.regex]
+id = "ov.profile_mod_wins"
+target = "functions/UI_definitions.lua"
+pattern = '''^(?<pre>[\t ]*\{n=G\.UIT\.C, config=\{align = "cl", minw = rwidth\}, nodes=\{\{n=G\.UIT\.T, config=\{text = )tostring\(profile_data\.career_stats\.c_wins\)(?<mid>,colour = G\.C\.RED, shadow = true, scale = 1\*scale\}\}\}\}\n[\t ]*\}\} or nil,\n)(?<post>)'''
+position = "at"
+payload = '''
+${pre}Overhaul.stats.profile_wins(profile_data)${mid}          profile_data and Overhaul.stats.profile_mod_row(profile_data, scale) or nil,
+${post}'''
+times = 1
 optional = true
 end

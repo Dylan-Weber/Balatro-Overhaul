@@ -461,7 +461,7 @@ local function sp_overview()
   for _, v in pairs(p.hand_usage or {}) do if num(v.count) > fav_n then fav_hand, fav_n = v.order, num(v.count) end end
   local fav_label = fav_hand and localize(fav_hand, 'poker_hands') or "-"
   local fast = num(d.sp.fastest)
-  local has_mod = t.mod and t.mod.runs > 0
+  local has_mod = t.mod and t.mod.runs + t.mod.wins + t.mod.losses > 0
   local tiles = {
     {L("Runs played"), fmt(t.runs), C('plain'), has_mod and string.format(L("Mod decks: %s"), fmt(t.mod.runs)) or nil},
     {L("Wins"), fmt(t.wins), C('win'), has_mod and string.format(L("Mod decks: %s"), fmt(t.mod.wins)) or nil},
