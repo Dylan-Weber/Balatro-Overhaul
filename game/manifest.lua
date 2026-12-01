@@ -701,6 +701,13 @@ return {
       size = 13349,
     },
     {
+      file = "files/functions/eternal_card_destroy.lua",
+      kind = "own",
+      path = "functions/eternal_card_destroy.lua",
+      sha256 = "64cb449ba92a23154f5b0138f3d4d657a2b526f6eb3ff117b962944320a94e98",
+      size = 1279,
+    },
+    {
       file = "files/functions/extras.lua",
       kind = "own",
       path = "functions/extras.lua",
@@ -3198,6 +3205,13 @@ return {
       path = "overhaul/late/controller_auto.toml",
       sha256 = "13db97a1221764015c3dd15f149074fde55d527ac799d250fbabb28b7aacd900",
       size = 35535,
+    },
+    {
+      file = "files/overhaul/late/eternal_card_destroy.toml",
+      kind = "own",
+      path = "overhaul/late/eternal_card_destroy.toml",
+      sha256 = "baea88600df5f4e38e5c1f1ebbeb780b8296e3a3cf2289dac163e0ab3cf52db5",
+      size = 611,
     },
     {
       file = "files/overhaul/late/forge_shine.toml",

@@ -1,0 +1,16 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+# An eternal card that something tried to destroy after it was played (Cryptid's Azure seal,
+# Glass) kept its destroyed marks and never left the play area, which locked the run.
+# See functions/eternal_card_destroy.lua.
+[[patches]]
+[patches.pattern]
+id = "eternal_card_destroy.keep_spared_cards"
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = "check_for_unlock{type = 'shatter', shattered = glass_shattered}"
+position = "before"
+payload = '''require("functions/eternal_card_destroy").keep_spared_cards(cards, queued_for_destruction)'''
+match_indent = true
+times = 1
