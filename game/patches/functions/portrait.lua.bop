@@ -1172,7 +1172,7 @@ l 10
   if D.J_sell then zone(D.J_sell, E, c.y - 0.2, d.x - 0.15 - E, c.h + 0.4) end
   if D.C_use then
 r 32 2270 %20%20%20%20 -
-l 441
+l 506
       zone(D.C_use, E, c.y + c.h + 0.3, fw, P.ZONE_H)
     else
       zone(D.C_use, E, ay, fw, ah)
@@ -1538,11 +1538,76 @@ if G.UIDEF and G.UIDEF.deck_info then
   end
 end
 
-require("overhaul.hooks").wrap("G.UIDEF", "view_deck", function(raw_vd) return function(...)
+-- Portrait's definition hooks. Mods such as Cryptid replace these functions after we wrap them,
+-- and Overhaul's own re-wrap does not run in modded games, so P.keep_hooks wraps them again.
+local portrait_hooks = {}
+
+local function portrait_hook(owner, key, make_wrapper, hook_id)
+  portrait_hooks[#portrait_hooks + 1] = {owner = owner, key = key, make_wrapper = make_wrapper, id = hook_id}
+  require("overhaul.hooks").wrap(owner, key, make_wrapper, {id = hook_id})
+end
+
+function P.keep_hooks()
+  local Hooks = require("overhaul.hooks")
+  if not Hooks.installed then return end
+  for _, hook in ipairs(portrait_hooks) do
+    if not Hooks.installed(hook.id) then Hooks.wrap(hook.owner, hook.key, hook.make_wrapper, {id = hook.id}) end
+  end
+end
+
+portrait_hook("G.UIDEF", "view_deck", function(raw_vd) return function(...)
   local t = raw_vd(...)
   if P.on() and type(t) == 'table' then pcall(P.deck_def, t) end
   return t
-end end, {id = "portrait.view_deck"})
+end end, "portrait.view_deck")
+
+local function is_voucher_cell(cell)
+  local object_node = type(cell) == 'table' and cell.n == G.UIT.C and cell.nodes and #cell.nodes == 1 and cell.nodes[1]
+  local voucher_area = object_node and object_node.n == G.UIT.O and object_node.config and object_node.config.object
+  return type(voucher_area) == 'table' and type(voucher_area.config) == 'table' and voucher_area.config.type == 'voucher'
+end
+
+local function find_voucher_rows(node, depth)
+  if type(node) ~= 'table' or depth > 20 then return end
+  local children = node.nodes or {}
+  local voucher_cells, only_voucher_rows = {}, #children > 0
+  for _, row in ipairs(children) do
+    if type(row) ~= 'table' or row.n ~= G.UIT.R then only_voucher_rows = false break end
+    for _, cell in ipairs(row.nodes or {}) do
+      if not is_voucher_cell(cell) then only_voucher_rows = false break end
+      voucher_cells[#voucher_cells + 1] = cell
+    end
+    if not only_voucher_rows then break end
+  end
+  if only_voucher_rows and #voucher_cells > 0 then return node, voucher_cells end
+  for _, child in ipairs(children) do
+    local found_holder, found_cells = find_voucher_rows(child, depth + 1)
+    if found_holder then return found_holder, found_cells end
+  end
+end
+
+-- Run Info > Vouchers lays vouchers out in fixed rows of 5 (Cryptid: 18, each half a card wide so
+-- they overlap). In portrait, give each voucher at least a card's width and put them all in one
+-- row that the reflow wraps into as many rows as the panel width needs (see wrap_row).
+function P.vouchers_def(t)
+  local voucher_rows_holder, voucher_cells = find_voucher_rows(t, 0)
+  if voucher_rows_holder and #voucher_cells >= 2 then
+    for _, cell in ipairs(voucher_cells) do
+      local voucher_area = cell.nodes[1].config.object
+      if voucher_area.T and voucher_area.T.w < G.CARD_W then setw(voucher_area, G.CARD_W) end
+    end
+    voucher_rows_holder.nodes = {
+      {n = G.UIT.R, config = {align = 'cm', padding = 0, no_fill = true, portrait_wrap = true}, nodes = voucher_cells},
+    }
+  end
+  return t
+end
+
+portrait_hook("G.UIDEF", "used_vouchers", function(raw_used_vouchers) return function(...)
+  local t = raw_used_vouchers(...)
+  if P.on() and type(t) == 'table' then pcall(P.vouchers_def, t) end
+  return t
+end end, "portrait.used_vouchers")
 
 for _, name in ipairs({'create_UIBox_game_over', 'create_UIBox_win'}) do
   local raw = rawget(_G, name)
@@ -1975,7 +2040,7 @@ l 10
 r 3 349 %20%20%20%20%20%20%20%20%20%20 -
 r 32 1367 %20%20%20%20%20%20%20%20%20%20%20%20 -
 r 32 1363 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 938
+l 986
           end
         end
       elseif G.OVERLAY_MENU_KEY == 'mods_menu' and def and def.config and def.config.back_func == 'workshop_back' and rawget(_G, 'ModWorkshop') and ModWorkshop.mod_page and G.MODS_MENU and G.MODS_MENU.ws_entry then
@@ -2219,16 +2284,23 @@ local function chunk_cols(n, list, m, box)
       table.remove(n.children, i)
     end
   end
+  local row_sizes = m
+  if type(m) == 'number' then
+    row_sizes = {}
+    for c = 1, math.ceil(#list / m) do row_sizes[c] = math.min(m, #list - (c - 1) * m) end
+  end
   local wraps = {}
-  for c = 1, math.ceil(#list / m) do
+  local next_index = 1
+  for c, row_size in ipairs(row_sizes) do
     box:set_parent_child({n = G.UIT.R, config = {align = n.config and n.config.align or 'cm', padding = 0}, nodes = {}}, n)
     local w = table.remove(n.children)
     table.insert(n.children, first + c - 1, w)
     wraps[c] = w
-    for q = (c - 1) * m + 1, math.min(#list, c * m) do
+    for q = next_index, next_index + row_size - 1 do
       list[q].parent = w
       table.insert(w.children, list[q])
     end
+    next_index = next_index + row_size
   end
   return {n = n, list = list, wraps = wraps, first = first}
 end
@@ -2247,6 +2319,38 @@ local function unchunk(s)
   for _, w in ipairs(s.wraps) do
     for i = #w.children, 1, -1 do w.children[i] = nil end
     w:remove()
+  end
+end
+
+P.WRAP_MARGIN = 0.3
+
+-- Row sizes for spreading cell_count cells over the fewest rows of at most per_row, differing by
+-- at most one (11 cells at 4 a row: 4, 4, 3).
+function P.even_rows(cell_count, per_row)
+  local row_count = math.ceil(cell_count / per_row)
+  local row_sizes = {}
+  for row_index = 1, row_count do
+    row_sizes[row_index] = math.floor(cell_count / row_count) + (row_index <= cell_count % row_count and 1 or 0)
+  end
+  return row_sizes
+end
+
+-- Wraps a portrait_wrap row's columns into evenly filled rows, as many per row as fit the width
+-- left for the row beside the menu's own chrome, less a margin.
+local function wrap_row(row, box, inner, target_width, recalc)
+  local cells = flip_kids(row)
+  if #cells < 2 then return end
+  local narrowest_cell = math.huge
+  for _, cell in ipairs(cells) do narrowest_cell = math.min(narrowest_cell, nat_w(cell)) end
+  local row_room = target_width - (inner.T.w - nat_w(row)) - P.WRAP_MARGIN
+  local per_row = math.max(1, math.min(#cells - 1, math.floor(row_room / math.max(0.1, narrowest_cell))))
+  while per_row >= 1 do
+    local chunk = chunk_cols(row, cells, P.even_rows(#cells, per_row), box)
+    recalc(box)
+    if nat_w(row) <= row_room + 0.01 or per_row == 1 then return chunk end
+    unchunk(chunk)
+    recalc(box)
+    per_row = per_row - 1
   end
 end
 
@@ -2616,7 +2720,15 @@ function P.reflow(o)
   for _ = 1, P.REFLOW_STEPS do
     if inner.T.w <= tw then break end
     local n, box = wide_node(inner, body or o, tw, 0, skip)
-    if n and is_table(flip_kids(n)) then
+    if n and n.config and n.config.portrait_wrap then
+      skip[n] = true
+      local chunk = wrap_row(n, box, inner, tw, recalc)
+      if chunk then
+        moved = true
+        o.portrait_chunks = o.portrait_chunks or {}
+        o.portrait_chunks[#o.portrait_chunks + 1] = chunk
+      end
+    elseif n and is_table(flip_kids(n)) then
       local list = flip_kids(n)
       local before = nat_w(n)
       local m
@@ -2900,6 +3012,7 @@ function P.reflow_check()
 end
 
 function P.update(dt)
+  P.keep_hooks()
   P.orient_tick()
   P.hook_overlay()
   P.menu_veil()
