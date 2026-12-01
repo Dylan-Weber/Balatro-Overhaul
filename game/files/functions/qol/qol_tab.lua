@@ -80,6 +80,12 @@ Q.row("Scoring", function()
         ref_table = G.SETTINGS, ref_value = 'score_preview_enabled', disabled = lock, callback = Q.save}
 end)
 Q.row("Scoring", function()
+    if G.SETTINGS.score_preview_tap == nil then G.SETTINGS.score_preview_tap = false end
+    local off = not G.SETTINGS.score_preview_enabled
+    return UIK.toggle{id = 'set_score_preview_tap', label = mod_loc("Only on tap"), info = off and mod_loc("Turn on Score Preview first") or mod_loc("Waits for a tap on the hand box, for big modpacks"),
+        ref_table = G.SETTINGS, ref_value = 'score_preview_tap', disabled = off, callback = function() Q.save() if PREVIEW and PREVIEW.reset then pcall(PREVIEW.reset) end end}
+end)
+Q.row("Scoring", function()
     if G.SETTINGS.tally_joker == nil then G.SETTINGS.tally_joker = true end
     return UIK.toggle{id = 'set_tally_joker', label = mod_loc("Tally Joker"), info = mod_loc("A line under each Joker with its numbers"),
         ref_table = G.SETTINGS, ref_value = 'tally_joker', callback = function() Q.save() local TJ = rawget(_G, 'TALLY') if TJ then TJ.refresh_all() end UIK.refresh() end}

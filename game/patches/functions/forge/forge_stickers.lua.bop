@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 453
+l 454
 local Store = require("functions/forge/forge_store")
 
 local St = {}
@@ -112,10 +112,11 @@ function St.ids(card)
   return out
 end
 
-function St.any(card)
+local function sticker_any(card)
   local ab = type(card) == "table" and card.ability
   return type(ab) == "table" and (ab.forge_stk ~= nil or type(ab.forge_stk_more) == "table" and #ab.forge_stk_more > 0) or false
 end
+St.any = sticker_any
 
 function St.has(card, id)
   if id == nil then return false end
@@ -455,7 +456,7 @@ function St.install_hooks()
     local orig = Card.calculate_joker
     Card.calculate_joker = function(self, context, ...)
       local r, r2 = orig(self, context, ...)
-      if not St.any(self) or self.debuff or type(context) ~= "table" or context.blueprint then return r, r2 end
+      if not sticker_any(self) or self.debuff or type(context) ~= "table" or context.blueprint then return r, r2 end
 r 3 2294 %20%20%20%20%20%20 -
 l 96
         local ok, out = pcall(St.score, self, r)
@@ -477,7 +478,7 @@ l 96
   local okh, Hooks = pcall(require, "overhaul.hooks")
   if okh and Hooks and Hooks.wrap then
     local function after_draw(self, layer, ...)
-      if St.any(self) or self.forge_stk_look then pcall(St.draw, self, layer) end
+      if sticker_any(self) or self.forge_stk_look then pcall(St.draw, self, layer) end
       return ...
     end
     Hooks.wrap("Card", "draw", function(orig) return function(self, layer, ...)
@@ -487,7 +488,7 @@ l 96
     local orig = Card.draw
     Card.draw = function(self, layer, ...)
       local r = {orig(self, layer, ...)}
-      if St.any(self) or self.forge_stk_look then pcall(St.draw, self, layer) end
+      if sticker_any(self) or self.forge_stk_look then pcall(St.draw, self, layer) end
       return unpack(r)
     end
   end

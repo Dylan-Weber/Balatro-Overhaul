@@ -1003,7 +1003,7 @@ l 14
     if g.v == R.TAG_RANDOM then key = R.roll_tag() end
     if not key or not G.P_TAGS or not G.P_TAGS[key] or not R.usable("tag", key) then return end
 r 3 617 %20%20%20%20 -
-l 384
+l 403
       add_tag(Tag(key))
       play_sound("generic1", 0.9 + math.random() * 0.1, 0.8)
       play_sound("holo1", 1.2 + math.random() * 0.1, 0.4)
@@ -1116,6 +1116,21 @@ local function apply_main(rule, card, src, context, acc)
   end
 end
 
+R.change_rolls = R.change_rolls or {}
+
+local function has_change(rule)
+  for _, g in ipairs(rule.give or {}) do if g.id == "change" then return true end end
+  return false
+end
+
+local function rule_ok(rule, context, card, other, seed, when)
+  if when == "card_scored" and other and has_change(rule) then
+    local rolls = R.change_rolls[seed]
+    if rolls and rolls[other] ~= nil then return rolls[other] end
+  end
+  return all_ok(rule, context, card, other, seed)
+end
+
 local function run_changes(rules, card, context)
   local hand = context.scoring_hand
   if not hand then return false end
@@ -1125,9 +1140,13 @@ local function run_changes(rules, card, context)
       local changes = {}
       for _, g in ipairs(rule.give) do if g.id == "change" then changes[#changes + 1] = g end end
       if #changes > 0 then
+        local rolls = setmetatable({}, {__mode = "k"})
+        R.change_rolls[seed_of(card, i)] = rolls
         local ok, err = pcall(function()
           for _, other in ipairs(hand) do
-            if not other.debuff and all_ok(rule, context, card, other, seed_of(card, i)) then
+            local hit = not other.debuff and all_ok(rule, context, card, other, seed_of(card, i))
+            rolls[other] = hit and true or false
+            if hit then
               for _, g in ipairs(changes) do R.change_card(other, g) end
               any = true
               G.E_MANAGER:add_event(Event({func = function() other:juice_up(); return true end}))
@@ -1199,7 +1218,7 @@ calc = function(card, context, rules, vars)
     if rule.when == when or (lose and rule.when == "would_lose") then
       local ok, err = pcall(function()
         local list = rule
-        if not all_ok(rule, context, card, other, seed_of(card, i)) then
+        if not rule_ok(rule, context, card, other, seed_of(card, i), when) then
           if not (rule.alt and #rule.alt > 0) then return end
           list = {give = rule.alt}
         end

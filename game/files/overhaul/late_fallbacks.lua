@@ -2,6 +2,10 @@ local Hooks = require("overhaul.hooks")
 
 local Fallbacks = {ran = {}}
 
+if rawget(_G, "update_operator_display") == nil then
+    function update_operator_display() end
+end
+
 if rawget(_G, "ui_touch_text") == nil then
     function ui_touch_text(def, k)
         if not (UIK and UIK.touch and UIK.touch()) or type(def) ~= 'table' then return def end

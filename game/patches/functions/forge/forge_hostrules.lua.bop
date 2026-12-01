@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 500
+l 520
 local R = require("functions/forge/forge_rules")
 local Store = require("functions/forge/forge_store")
 local Cat = require("functions/forge/forge_catalog")
@@ -468,6 +468,24 @@ function H.install_text()
       return orig(args, ...)
     end
   end
+  H.tooltip_errors = H.tooltip_errors or {}
+  function H.safe_tooltip(card, err)
+    local c = type(card) == "table" and card.config and card.config.center
+    if type(c) ~= "table" or type(c.mod) ~= "table" or c.forge_id then return nil end
+    local key = tostring(c.key)
+    if not H.tooltip_errors[key] then
+      H.tooltip_errors[key] = true
+      print("[Overhaul] tooltip of " .. key .. " from " .. tostring(c.mod.id) .. " failed: " .. tostring(err))
+    end
+    local name = type(c.name) == "string" and c.name or key
+    local ok_loc, loc = pcall(localize, {type = "name_text", set = c.set, key = c.key})
+    if ok_loc and type(loc) == "string" and loc ~= "" and not loc:find("ERROR", 1, true) then name = loc end
+    return {
+      main = {}, info = {}, type = {}, badges = {},
+      card_type = card.ability and card.ability.set or c.set or "Joker",
+      name = {{n = G.UIT.T, config = {text = name, scale = 0.45, colour = G.C.UI.TEXT_LIGHT, shadow = true}}},
+    }
+  end
   if Card and type(Card.generate_UIBox_ability_table) == "function" then
     local orig = Card.generate_UIBox_ability_table
     Card.generate_UIBox_ability_table = function(self, ...)
@@ -476,6 +494,8 @@ function H.install_text()
       local ok, r = pcall(orig, self, ...)
       H.describing = prev
       if ok then return r end
+      local safe = H.safe_tooltip(self, r)
+      if safe then return safe end
       error(r, 0)
     end
   end

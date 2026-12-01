@@ -149,7 +149,7 @@ function M.install(Hooks)
             if r[1] ~= false and not c.REMOVED then
                 c.bo_buy_queued = true
 r 3 617 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 193
+l 198
                     c.bo_buy_queued = nil
                     return true
                 end}))
@@ -340,6 +340,11 @@ l 193
         if not r[1] then error(r[2], 0) end
         return unpack(r, 2, r.n)
     end end, {id = "overhaul.mod_guards.pb_poll_clip"})
+
+    Hooks.wrap("Card", "init", function(orig) return function(self, X, Y, W, H, card, center, params, ...)
+        if center == nil and G and G.P_CENTERS and G.P_CENTERS.c_base then center = G.P_CENTERS.c_base end
+        return orig(self, X, Y, W, H, card, center, params, ...)
+    end end, {id = "overhaul.mod_guards.card_center"})
 end
 
 return M

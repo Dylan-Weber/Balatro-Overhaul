@@ -91,7 +91,7 @@ r 17 104 - -
 l 1
 if v == self then
 r 16 103 - -
-l 9
+l 21
 end
 end'''
 position = "at"
@@ -101,4 +101,16 @@ payload = '''
         if sprites[i] == self then table.remove(sprites, i) end
     end'''
 times = 1
+
+[[patches]]
+[patches.regex]
+id = "ov.sprite_atlas_guard"
+target = "engine/sprite.lua"
+pattern = '''^(?<pre>function Sprite:get_pos_pixel\(\)\n)(?<post>)'''
+position = "at"
+payload = '''
+${pre}    if not self.atlas then self.atlas = G.ASSET_ATLAS.centers or G.ASSET_ATLAS.Joker end
+${post}'''
+times = 1
+optional = true
 end

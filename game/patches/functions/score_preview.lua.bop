@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 125
+l 133
 PREVIEW = {
     data      = 0,
     data_max  = 0,
@@ -20,9 +20,17 @@ local P = PREVIEW
 mod_loc_register{
     fr = {
         ["{1} to {2}"] = "{1} à {2}",
+        ["Tap to preview"] = "Touchez pour l'aperçu",
+        ["Only on tap"] = "Seulement au toucher",
+        ["Waits for a tap on the hand box, for big modpacks"] = "Attend un toucher sur la case de la main, pour les gros packs de mods",
+        ["Turn on Score Preview first"] = "Activez d'abord l'Aperçu du score",
     },
     es = {
         ["{1} to {2}"] = "{1} a {2}",
+        ["Tap to preview"] = "Toca para ver",
+        ["Only on tap"] = "Solo al tocar",
+        ["Waits for a tap on the hand box, for big modpacks"] = "Espera un toque en la caja de la mano, para packs de mods grandes",
+        ["Turn on Score Preview first"] = "Activa primero la vista previa de la puntuación",
     },
 }
 
@@ -858,7 +866,7 @@ end
 
 local _orig_hand_text_UI_set = G.FUNCS.hand_text_UI_set
 r 32 2036 - -
-l 66
+l 71
     if G.STATE == G.STATES.SELECTING_HAND and not P._in_sandbox then
         local s = order_sig()
         if s ~= _order_sig then
@@ -873,6 +881,11 @@ l 66
     _orig_hand_text_UI_set(e)
     if e and e.config and e.config.object then
         e.config.object.colours = { G.C.UI.TEXT_LIGHT }
+    end
+    local area = e and e.UIBox and e.UIBox:get_UIE_by_ID('hand_text_area')
+    if area then
+        local want = P.tap_mode() and P.display_enabled() and 'sp_tap_preview' or nil
+        if area.config.button ~= want then area.config.button = want end
     end
     if P.display_enabled() and P.is_active and G.GAME and G.GAME.current_round then
         G.GAME.current_round.current_hand.hand_level = ""
@@ -926,13 +939,13 @@ end
 
 local _orig_hand_chip_total_UI_set = G.FUNCS.hand_chip_total_UI_set
 r 32 1937 - -
-l 25
+l 49
     local ch = G.GAME and G.GAME.current_round and G.GAME.current_round.current_hand
     local okt, scored = pcall(function() return ch.chip_total >= 1 end)
     local idle = ch and not (okt and scored)
     if ch and P.display_enabled() and P.is_active and G.GAME.blind and idle and e and e.config and e.config.object then
         local obj = e.config.object
-        obj.colours = { preview_colour() }
+        obj.colours = { P.tap_waiting and G.C.UI.TEXT_INACTIVE or preview_colour() }
         local shown = P.text.value ~= '' and ' ' .. P.text.value or ''
         if ch.chip_total_text ~= shown or ch.handname_text ~= P._fit_name then
             ch.chip_total_text = shown
@@ -948,7 +961,31 @@ l 25
     return _orig_hand_chip_total_UI_set(e)
 end
 
+function PREVIEW.tap_mode()
+    return G and G.SETTINGS and G.SETTINGS.score_preview_tap == true or false
+end
+
+function PREVIEW.tap_prompt()
+    clear_values()
+    P.tap_waiting = G.hand and G.hand.highlighted and #G.hand.highlighted > 0
+        and (G.STATE == G.STATES.SELECTING_HAND or G.STATE == G.STATES.DRAW_TO_HAND) or false
+    if P.tap_waiting and P.display_enabled() then
+        P.text.value = mod_loc("Tap to preview")
+        P.is_active = true
+    end
+end
+
+G.FUNCS.sp_tap_preview = function(e)
+    if not (P.tap_mode() and P.tap_waiting) then return end
+    P.tap_waiting = false
+    pcall(P.run)
+end
+
 local function _queue_preview()
+    if P.tap_mode() then
+        pcall(P.tap_prompt)
+        return
+    end
     local t = love.timer.getTime()
     if P._queued and t - P._queued < 0.5 then return end
     P._queued = t
