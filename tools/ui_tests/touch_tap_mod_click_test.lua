@@ -64,13 +64,13 @@ local function test_card(area)
   return card
 end
 
--- Without mods, a tap keeps the touch rules: hand cards select, other areas only with touch_pc_select.
+-- Without mods, a tap keeps the touch rules: hand cards select, swipe areas like the Jokers only with touch_pc_select.
 G.hand = test_area(true)
+G.jokers = test_area(true)
 local hand_card = test_card(G.hand)
 hand_card:single_tap()
 ok(hand_card.highlighted == true, "a tap selects a hand card")
-local joker_area = test_area(true)
-local joker_card = test_card(joker_area)
+local joker_card = test_card(G.jokers)
 joker_card:single_tap()
 ok(joker_card.highlighted == false, "a tap does not select a joker without touch_pc_select")
 G.SETTINGS.touch_pc_select = true
@@ -110,9 +110,9 @@ collection_card:click()
 ok(collection_card.highlighted == true, "a mouse click after a swallowed tap uses the mouse rules")
 
 -- Through the mod's wrapper, a tap still ends in the touch rules.
-local wrapped_joker_card = test_card(test_area(true))
+local wrapped_joker_card = test_card(G.jokers)
 wrapped_joker_card:single_tap()
-ok(wrapped_joker_card.highlighted == false, "through a mod wrapper a tap still needs touch_pc_select outside the hand")
+ok(wrapped_joker_card.highlighted == false, "through a mod wrapper a tap still needs touch_pc_select for a joker")
 local wrapped_hand_card = test_card(G.hand)
 wrapped_hand_card:single_tap()
 ok(wrapped_hand_card.highlighted == true, "through a mod wrapper a tap still selects a hand card")
