@@ -1,0 +1,29 @@
+[manifest]
+version = "1.0.0"
+priority = 1
+
+# When Overhaul reflows a card collection's rows to fit a portrait or wide phone screen
+# (auto.smods_ui.009), give the mod's modify_card the places the cards had in the rows the mod
+# asked for. Cryptid's ://VARIABLE rank picker counts five cards a row, and lost ranks without this.
+# See functions/collection_card_order.lua. Priority 1 runs these after auto.smods_ui.009.
+[[patches]]
+[patches.pattern]
+id = "collection_card_order.remember_rows"
+target = '=[SMODS _ "src/ui.lua"]'
+pattern = "args.card_scale = args.card_scale or 1"
+position = "after"
+payload = "local collection_rows_before_reflow = rows"
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.regex]
+id = "collection_card_order.keep_original_positions"
+requires = ["auto.smods_ui.009", "collection_card_order.remember_rows"]
+target = '=[SMODS _ "src/ui.lua"]'
+pattern = '''(?<indent>[\t ]*)local deck_tables = \{\}\n'''
+position = "before"
+payload = '''
+${indent}args = require("functions/collection_card_order").keep_original_positions(args, collection_rows_before_reflow, rows)
+'''
+times = 1
