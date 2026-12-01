@@ -7,7 +7,7 @@ DRAG_SELECT = {
 
     LONG_PRESS_TIME = 0.28,
     MOVE_THRESH     = 0.3,
-    MAX_CARDS       = 5,
+    DEFAULT_MAX_CARDS = 5,
 
     browse_mode = false,
     _rclick_down = false,
@@ -167,6 +167,12 @@ local function hand_card_at(x, y)
     return best
 end
 
+-- Follows the hand's own selection limit, which effects such as "Play Hand Up to 7" raise above 5.
+function DRAG_SELECT.selection_limit()
+    local hand_limit = G.hand and G.hand.config and tonumber(G.hand.config.highlighted_limit)
+    return hand_limit or DRAG_SELECT.DEFAULT_MAX_CARDS
+end
+
 local function paint_card(card)
     if not card then return end
     if DRAG_SELECT.visited[card] then return end
@@ -180,7 +186,7 @@ local function paint_card(card)
     if DRAG_SELECT._paint_on == nil then DRAG_SELECT._paint_on = not highlighted end
 
     if DRAG_SELECT._paint_on then
-        if not highlighted and #G.hand.highlighted < DRAG_SELECT.MAX_CARDS then
+        if not highlighted and #G.hand.highlighted < DRAG_SELECT.selection_limit() then
             pcall(function() G.hand:add_to_highlighted(card, false) end)
         end
     else
