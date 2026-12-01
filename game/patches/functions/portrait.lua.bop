@@ -181,7 +181,7 @@ function P.orient_popup(kind)
     footer[1] = UIK.button{label = L('orient_try_again'), button = 'orient_msg_retry', colour = UIK.C.ok, w = math.min(w * 0.5, 3.6), h = touch and 0.9 or 0.7, scale = touch and 0.5 or 0.45}
   end
 r 32 1381 %20%20 -
-l 407
+l 423
   G.FUNCS.overlay_menu{definition = UIK.window{
     id = 'orient_msg', compact = true, w = w,
     title = L('orient_' .. kind .. '_title'),
@@ -567,15 +567,31 @@ function P.badge_clear_y()
   return (bottom + (CL.MODE_GAP or 4)) / (G.TILESCALE * G.TILESIZE) - G.ROOM.T.y
 end
 
+-- Cryptid's Nostalgic deck makes G.consumeables the same CardArea as G.jokers.
+function P.slots_merged()
+  return G.consumeables ~= nil and G.consumeables == G.jokers
+end
+
+-- The second row's box: the consumable area, or on a merged deck the empty
+-- strip left of the deck where it would have been.
+function P.second_row()
+  local deck = G.deck.T
+  if not P.slots_merged() then return G.consumeables.T end
+  return {x = P.EDGE, y = deck.y, w = 0, h = deck.h}
+end
+
 function P.place_run()
   local W, H, E = G.TILE_W, G.TILE_H, P.EDGE
   setw(G.jokers, W - 2 * E)
   G.jokers.T.x = E
   G.jokers.T.y = P.band_bottom() + 0.3
-  G.consumeables.T.x = E
-  G.consumeables.T.y = G.jokers.T.y + G.jokers.T.h + P.ROW_GAP
+  local second_row_y = G.jokers.T.y + G.jokers.T.h + P.ROW_GAP
+  if not P.slots_merged() then
+    G.consumeables.T.x = E
+    G.consumeables.T.y = second_row_y
+  end
   G.deck.T.x = W - G.deck.T.w - E
-  G.deck.T.y = G.consumeables.T.y
+  G.deck.T.y = second_row_y
   setw(G.hand, W - 2 * E)
   G.hand.T.x = E
   G.hand.T.y = H - G.hand.T.h - P.BTN_LIFT
@@ -1072,8 +1088,8 @@ function P.place_floats()
   local rb = by.race and by.race.T and by.race
   if rb then float_set(rb, W - E - rb.T.w, P.stage_top()) end
   local chat, emote = by.mps_chat_open_run, by.social_emote_open_run
-  local c, d = G.consumeables and G.consumeables.T, G.deck and G.deck.T
-  if not (c and d) then return end
+  if not (G.consumeables and G.consumeables.T and G.deck and G.deck.T) then return end
+  local c, d = P.second_row(), G.deck.T
   local cx = (c.x + c.w + d.x) / 2
   local mid = d.y + d.h / 2
   local both = chat and chat.T and emote and emote.T
@@ -1152,7 +1168,7 @@ function P.drag_targets(card)
   end
   local W, E = G.TILE_W, P.EDGE
   local fw = W - 2 * E
-  local j, c, d = G.jokers.T, G.consumeables.T, G.deck.T
+  local j, c, d = G.jokers.T, P.second_row(), G.deck.T
   local top = P.shelf_bottom() + 0.15
   local function above(a)
     local b = (a and a.T and a.T.y or P.stage_top() + 3) - 0.2
@@ -1160,7 +1176,7 @@ function P.drag_targets(card)
     return y, math.max(1, b - y)
   end
 r 32 2158 %20%20 -
-l 10
+l 17
   local ay, ah = above(area)
   if D.S_buy and D.S_buy_and_use then
     local both = G.FUNCS.card_can_buy_and_use and G.FUNCS.card_can_buy_and_use(card)
@@ -1168,7 +1184,14 @@ l 10
     zone(D.S_buy, E, ay, bw, ah)
     if both then zone(D.S_buy_and_use, E + bw + 0.15, ay, fw - bw - 0.15, ah) end
   end
-  if D.C_sell then zone(D.C_sell, E, j.y - 0.2, fw, j.h + 0.4) end
+  local merged = P.slots_merged()
+  if D.C_sell then
+    if merged then
+      zone(D.C_sell, E, c.y - 0.2, d.x - 0.15 - E, c.h + 0.4)
+    else
+      zone(D.C_sell, E, j.y - 0.2, fw, j.h + 0.4)
+    end
+  end
   if D.J_sell then zone(D.J_sell, E, c.y - 0.2, d.x - 0.15 - E, c.h + 0.4) end
   if D.C_use then
 r 32 2270 %20%20%20%20 -

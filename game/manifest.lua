@@ -914,8 +914,8 @@ return {
       kind = "patch",
       patch = "patches/functions/portrait.lua.bop",
       path = "functions/portrait.lua",
-      sha256 = "9a44464a93006557de2032ca95fca0155f5b453fd8df74923206a64928035df7",
-      size = 102820,
+      sha256 = "2fc878d7eadcb2acdf41c37cf5643288aa4b6c1985ec4aeeeef240885fe3fdfe",
+      size = 103515,
     },
     {
       file = "files/functions/profile_rewards.lua",
@@ -1082,8 +1082,8 @@ return {
       kind = "patch",
       patch = "patches/functions/tally_joker.lua.bop",
       path = "functions/tally_joker.lua",
-      sha256 = "9ba55fdba37fff682f1c704fd6b705014d4dd71e11c98ee5cc278853fe1400dc",
-      size = 49627,
+      sha256 = "704b70457f61e521379cbcdd9f2ed69aa49a172a49962677c8fc5657d63208f4",
+      size = 50057,
     },
     {
       file = "files/functions/tally_text.lua",
