@@ -19,7 +19,7 @@ payload = '''
         if _shader == 'voucher' or _shader == 'booster' or _shader == 'negative_shine' then return end
         _no_tilt = true
     end
-    if _perf_shader <= 1 then _shadow_height = nil end
+    if _perf_shader <= 1 and _shadow_height then return end
     if _perf_shader <= 2 and not _shadow_height and not custom_shader and (_shader == nil or _shader == 'dissolve') and math.abs((self.role.draw_major or self).dissolve or 0) < 0.001 and not (self.atlas and self.atlas.name == 'ui_1') and not G.SETTINGS.GRAPHICS.perf_plain_off then
 r 3 4413 %20%20%20%20%20%20%20%20 -
 l 44
@@ -41,7 +41,7 @@ payload = '''
         _s:send("dissolve", math.abs(_draw_major.dissolve or 0))
         _s:send("texture_details", self:get_pos_pixel())
         _s:send("image_details", self:get_image_dims())
-        _s:send("shadow", false)
+        _s:send("shadow", (not not _shadow_height))
         _s:send('hovering', 0)
         _s:send("time", 123.33412*((_draw_major.ID or 1)/1.14212)%3000)
         _s:send("burn_colour_1", _draw_major.dissolve_colours and _draw_major.dissolve_colours[1] or G.C.CLEAR)

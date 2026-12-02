@@ -1138,7 +1138,7 @@ l 10
                 mp_log.warn("BOM_PVP_HUD", "PvP blind reached NEW_ROUND before pvp_resolved, back to waiting")
 r 15 468 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
 r 2 402 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 25
+l 27
                 bounce = true
             end
         end)
@@ -1155,6 +1155,7 @@ l 25
 
     local update_selecting_hand_ref = Game.update_selecting_hand
     Game.update_selecting_hand = function(self, dt)
+        local out_of_cards = false
         pcall(function()
             if bom_match and bom_match.is_in_match()
                 and G.GAME.current_round.hands_left < G.GAME.round_resets.hands
@@ -1162,20 +1163,25 @@ l 25
                 and #G.deck.cards < 1
                 and #G.play.cards < 1 then
 
+                out_of_cards = true
                 G.GAME.current_round.hands_left = 0
                 if not bom_nemesis.in_unresolved_pvp_blind() then
 r 2 402 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
 r 2 401 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
-l 2
+l 6
                 else
-                    bom_match.send_play_hand(G.GAME.chips, 0)
+                    local key = tostring(G.GAME.round_resets.ante) .. ":" .. tostring(G.GAME.round)
+                    if G.GAME.mp_out_of_cards_sent ~= key then
+                        G.GAME.mp_out_of_cards_sent = key
+                        bom_match.send_play_hand(G.GAME.chips, 0)
+                    end
 r 2 402 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
 r 15 468 %20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20 -
 l 10
                 end
-                return
             end
         end)
+        if out_of_cards then return end
 
         update_selecting_hand_ref(self, dt)
 

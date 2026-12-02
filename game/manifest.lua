@@ -2678,8 +2678,8 @@ return {
       kind = "patch",
       patch = "patches/multiplayer/bom_pvp_hud.lua.bop",
       path = "multiplayer/bom_pvp_hud.lua",
-      sha256 = "f60a9d592e108e8ced2744d4ccd380897f3a99e5c60ffbcdd1d9e213dd9a7b25",
-      size = 60853,
+      sha256 = "3c6a2120c88b48df49e0bcc67d3a491a12ff1681486f14241b3c494dec8046ad",
+      size = 61190,
     },
     {
       file = "files/multiplayer/bom_race.lua",
@@ -3105,8 +3105,8 @@ return {
       file = "files/overhaul/version.lua",
       kind = "own",
       path = "overhaul/version.lua",
-      sha256 = "039950caed417afc0569a10c492a0603e3ceb197e8f66bd2bb2794b84977c93d",
-      size = 148,
+      sha256 = "e2df03a57d911026dedc9213a78d92f40cadb569c2ad55076fce8323033e1963",
+      size = 149,
     },
     {
       file = "files/overhaul/late/UI_definitions.toml",
@@ -3441,8 +3441,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/sprite.toml.bop",
       path = "overhaul/late/sprite.toml",
-      sha256 = "b6c4ccee46d458ec4b5e0f951522bd669f7cecf2f1d8cbc3d50b67d6a9203139",
-      size = 3727,
+      sha256 = "c9042d3af1f806b861d2641597a99040cff3e8f41e73f228fcb94978c69ba808",
+      size = 3751,
     },
     {
       file = "files/overhaul/late/sprite_auto.toml",
@@ -6603,7 +6603,7 @@ return {
   game_version = "1.0.1o-FULL",
   name = "Balatro Overhaul",
   overhaul_name = "2.1.6",
-  overhaul_version = "99",
+  overhaul_version = "100",
   vanilla = {
     {
       lines = "lines/1.txt",
