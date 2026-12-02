@@ -7,14 +7,15 @@ function B99.setup()
   JokerForge.joker.register_all()
 end
 function B99.add()
-  for k, v in pairs(G.P_CENTERS) do
-    if v.forge_id == "b99c" then local j = create_card("Joker", G.jokers, nil, nil, nil, nil, k) j:add_to_deck() G.jokers:emplace(j) end
+  for key, center in pairs(G.P_CENTERS) do
+    if center.forge_id == "b99c" then local j = create_card("Joker", G.jokers, nil, nil, nil, nil, key) j:add_to_deck() G.jokers:emplace(j) end
   end
   HLOG("b99", "jokers", #G.jokers.cards)
 end
 function B99.play()
   for _, c in ipairs(G.hand.cards) do c:set_ability(G.P_CENTERS.c_base, nil, true) end
-  G.hand:unhighlight_all()
+  local hand = G.hand
+  hand:unhighlight_all()
   B99.played = {}
   for i = 1, math.min(5, #G.hand.cards) do
     local c = G.hand.cards[i]
@@ -70,7 +71,8 @@ function B99.preview_tap()
   G.SETTINGS.score_preview_enabled = true
   G.SETTINGS.score_preview_tap = true
   PREVIEW.reset()
-  G.hand:unhighlight_all()
+  local hand = G.hand
+  hand:unhighlight_all()
   for i = 1, 3 do G.hand:add_to_highlighted(G.hand.cards[i], true) end
   G.hand:parse_highlighted()
 end
