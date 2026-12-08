@@ -2545,8 +2545,8 @@ return {
       kind = "patch",
       patch = "patches/multiplayer/bom_decks.lua.bop",
       path = "multiplayer/bom_decks.lua",
-      sha256 = "a5cd75d54e444bef23c1cc6e7bfdf8a7fee003db9a50f2a52df134fda03f1601",
-      size = 18625,
+      sha256 = "ba9ebf859058a658c4cbdce40f9ce2f7e2b20823096c4b7d0aad936e585a5da6",
+      size = 19879,
     },
     {
       kind = "patch",

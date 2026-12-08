@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 319
+l 342
 local pmath = require("functions.pure_math")
 local D = {
     initialized = false,
@@ -258,6 +258,28 @@ local function mods()
     return G and G.GAME and G.GAME.modifiers or {}
 end
 
+-- Each multiplayer deck also carries its rules in its own config, as mp_rules.
+-- Decks that mix other decks into one (Lost Edition's Neapolitan Deck, the
+-- Multiplayer mod's Cocktail Deck) copy the config of every deck they mix in,
+-- so applying the selected deck's mp_rules covers them without knowing any mixer.
+function D.add_rules_to_config(center, deck_definition)
+    if not (center and deck_definition and next(deck_definition.mods or {})) then return false end
+    center.config = center.config or {}
+    if center.config.mp_rules then return false end
+    local rules = {}
+    for rule_key, rule_value in pairs(deck_definition.mods) do rules[rule_key] = rule_value end
+    center.config.mp_rules = rules
+    return true
+end
+
+function D.apply_config_rules(deck_config)
+    local rules = type(deck_config) == 'table' and deck_config.mp_rules
+    if type(rules) ~= 'table' or not (G and G.GAME) then return false end
+    G.GAME.modifiers = G.GAME.modifiers or {}
+    for rule_key, rule_value in pairs(rules) do G.GAME.modifiers[rule_key] = rule_value end
+    return true
+end
+
 function D.list()
     local out = {}
     if not G or not G.P_CENTERS then return out end
@@ -300,6 +322,7 @@ local function register_centers()
         elseif G.P_CENTERS[k].atlas ~= DEFS[k].atlas and G.ASSET_ATLAS and G.ASSET_ATLAS[DEFS[k].atlas] then
             G.P_CENTERS[k].atlas = DEFS[k].atlas
         end
+        D.add_rules_to_config(G.P_CENTERS[k], DEFS[k])
     end
 end
 
@@ -323,7 +346,7 @@ local function gemini_copy()
     local src = pseudorandom_element(pool, pseudoseed('mp_gemini'))
     if not src then return end
 r 1 112 %20%20%20%20 -
-l 81
+l 84
         func = function()
             local copy = copy_card(src, nil)
             copy:set_edition({ negative = true }, true)
@@ -378,6 +401,9 @@ local function install_hooks()
             G.GAME.modifiers = G.GAME.modifiers or {}
             for k, v in pairs(d.mods or {}) do G.GAME.modifiers[k] = v end
             G.GAME.mp_deck = center.key
+        end
+        if G.GAME then
+            D.apply_config_rules(self and self.effect and self.effect.config)
         end
         return r
     end
