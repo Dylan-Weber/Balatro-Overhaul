@@ -711,8 +711,8 @@ return {
       file = "files/functions/fair_lock.lua",
       kind = "own",
       path = "functions/fair_lock.lua",
-      sha256 = "2674bc3b43c288234cc069695b280bd15f7cb967d2f1be3823a4bd76b38b23f4",
-      size = 10408,
+      sha256 = "4239b846295ffe6187bffd17abb82ca1fe5d13f7e1a3672e37c6a4259866adaa",
+      size = 10567,
     },
     {
       file = "files/functions/fast_fs.lua",
@@ -963,8 +963,8 @@ return {
       file = "files/functions/qol.lua",
       kind = "own",
       path = "functions/qol.lua",
-      sha256 = "746bb6055f17e17eb7bf10f1a370752a7520156a2b295810f8ebdebe33a622be",
-      size = 862,
+      sha256 = "65fa1ecd905d2bd63a21115196cc2e2fd821c1a0448c6e2b6197617ab49bb4e7",
+      size = 878,
     },
     {
       file = "files/functions/quests.lua",
@@ -2008,6 +2008,13 @@ return {
       path = "functions/qol/hotkeys.lua",
       sha256 = "36d629db4ff9e8796970c878b029a9899d7dfaf9fb57c27f3bf455a7c70a2310",
       size = 4925,
+    },
+    {
+      file = "files/functions/qol/instant_draw.lua",
+      kind = "own",
+      path = "functions/qol/instant_draw.lua",
+      sha256 = "d84e8b53feff8d7b134685892ac708b2d4949be1805eacbf0b3ec14c1dee0882",
+      size = 7625,
     },
     {
       kind = "patch",
