@@ -52,7 +52,7 @@ payload = '''
 ${pre}        if self.HID.touch ~= (HID_type == 'touch') then 
 r 17 147 %20%20%20%20%20%20%20%20%20%20%20%20 -
 r 5 662 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 171
+l 185
                 v:set_ranks()
             end
         end
@@ -73,8 +73,22 @@ local function held_time(c)
     return c.cursor_up.time - c.cursor_down.time
 end
 
+local function is_live_drop_zone(node, dropped)
+    local zone_config = node.config
+    return zone_config and zone_config.release_func and zone_config.args
+        and zone_config.args.card == dropped and node.states.release_on.can
+end
+
 local function mark_release_target(c)
     local dropped = c.dragging.prev_target
+    -- A drop zone under the finger wins over whatever else is there, such as
+    -- the dragged card's own Use button, which would otherwise swallow the drop.
+    for _, node in ipairs(c.collision_list) do
+        if is_live_drop_zone(node, dropped) then
+            c.released_on.target, c.released_on.handled = node, false
+            return
+        end
+    end
     for _, node in ipairs(c.collision_list) do
         if node.states.hover.can and not node.states.drag.is and node ~= dropped then
             if node.states.release_on.can then
