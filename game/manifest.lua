@@ -3196,8 +3196,8 @@ return {
       kind = "patch",
       patch = "patches/overhaul/late/controller_auto.toml.bop",
       path = "overhaul/late/controller_auto.toml",
-      sha256 = "13db97a1221764015c3dd15f149074fde55d527ac799d250fbabb28b7aacd900",
-      size = 35535,
+      sha256 = "dc1d94db5bc0ddec472960e08b2cedf44db755d2e965b76a4c65bd704c4dc98e",
+      size = 36138,
     },
     {
       file = "files/overhaul/late/forge_shine.toml",
