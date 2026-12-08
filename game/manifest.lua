@@ -582,6 +582,13 @@ return {
       size = 1409,
     },
     {
+      file = "files/functions/collection_card_order.lua",
+      kind = "own",
+      path = "functions/collection_card_order.lua",
+      sha256 = "1e856acea3f3fa89c13a1b3b939f2091cfee1e3df1587dd14f10f265125afdf5",
+      size = 2622,
+    },
+    {
       kind = "keep",
       path = "functions/common_events.lua",
       sha256 = "522ea0810101de1004685e13e7ed05a750b4e115e5231dca2cbc97aeb8c3e5fc",
@@ -3170,6 +3177,13 @@ return {
       path = "overhaul/late/cardarea_auto.toml",
       sha256 = "73583d469871da95b9e08f6f78205142cacbc3c5bde356f8f54357eb85ae02bd",
       size = 11016,
+    },
+    {
+      file = "files/overhaul/late/collection_card_order.toml",
+      kind = "own",
+      path = "overhaul/late/collection_card_order.toml",
+      sha256 = "21fab093c194ac923bb07c28872a83e6ff4b223e1f07e1e49634d83b30605f56",
+      size = 1103,
     },
     {
       kind = "patch",
