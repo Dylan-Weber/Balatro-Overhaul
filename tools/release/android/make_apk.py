@@ -191,13 +191,22 @@ GAME_ACTIVITY_ONCREATE_TAIL = """    invoke-static {p0}, Lorg/love2d/android/Hig
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
-    move-result-object v0
+    move-result-object v2
     const-string v1, ".phone"
-    invoke-virtual {v0, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    invoke-virtual {v2, v1}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v0
+    const v1, 0xad5d
+    if-nez v0, :port_set
+    const-string v0, "com.jupiteriansoul.balatrooverhaul"
+    invoke-virtual {v2, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v0
     const v1, 0xad5c
-    if-eqz v0, :port_set
-    const v1, 0xad5d
+    if-nez v0, :port_set
+    invoke-virtual {v2}, Ljava/lang/String;->hashCode()I
+    move-result v0
+    and-int/lit16 v0, v0, 0x1ff
+    const v1, 0xad5e
+    add-int/2addr v1, v0
     :port_set
     sput v1, Lorg/love2d/android/TlsTunnel;->port:I
 
