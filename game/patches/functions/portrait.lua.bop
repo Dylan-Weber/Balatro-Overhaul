@@ -181,7 +181,7 @@ function P.orient_popup(kind)
     footer[1] = UIK.button{label = L('orient_try_again'), button = 'orient_msg_retry', colour = UIK.C.ok, w = math.min(w * 0.5, 3.6), h = touch and 0.9 or 0.7, scale = touch and 0.5 or 0.45}
   end
 r 32 1381 %20%20 -
-l 407
+l 414
   G.FUNCS.overlay_menu{definition = UIK.window{
     id = 'orient_msg', compact = true, w = w,
     title = L('orient_' .. kind .. '_title'),
@@ -202,6 +202,13 @@ end
 
 function P.want(w, h)
   return P.allowed() and h > w
+end
+
+-- Shop buttons: 2.1.2 put Reroll left and Next Round right so Next Round is harder to hit
+-- by mistake. This setting puts them back in the old order (Next Round left).
+function P.next_round_left()
+  local GR = G and G.SETTINGS and G.SETTINGS.GRAPHICS
+  return GR and GR.portrait_next_round_left == true or false
 end
 
 function P.fill_on()
@@ -764,7 +771,7 @@ function P.shop_def(t)
     if b == nr then ni = i
     elseif def_find(b, function(n) return n.config and n.config.button == 'reroll_shop' end) then ri = i end
   end
-  if ni and ri then btns.nodes[ni], btns.nodes[ri] = btns.nodes[ri], btns.nodes[ni] end
+  if ni and ri and not P.next_round_left() then btns.nodes[ni], btns.nodes[ri] = btns.nodes[ri], btns.nodes[ni] end
   btns.n = G.UIT.R
   btns.config.padding = 0.1
   row1.nodes[2].n = G.UIT.R

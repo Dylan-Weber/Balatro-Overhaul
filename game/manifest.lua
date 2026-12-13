@@ -914,8 +914,8 @@ return {
       kind = "patch",
       patch = "patches/functions/portrait.lua.bop",
       path = "functions/portrait.lua",
-      sha256 = "9a44464a93006557de2032ca95fca0155f5b453fd8df74923206a64928035df7",
-      size = 102820,
+      sha256 = "bbbd2125ec040b24b344bc7e715500a67cdc986449ed307e223e423d34b4e10a",
+      size = 103167,
     },
     {
       file = "files/functions/profile_rewards.lua",
@@ -2132,8 +2132,8 @@ return {
       kind = "patch",
       patch = "patches/functions/settings/catalog.lua.bop",
       path = "functions/settings/catalog.lua",
-      sha256 = "8a7aeca0939e92fe37552c6d177b1a4691cd1e3d98fe54a3b67d0e0f32bf9fc8",
-      size = 35885,
+      sha256 = "8749b1f0de47448c5ef8f21d8fea8db0646530547cd7d1c653106baeb11d3167",
+      size = 36294,
     },
     {
       kind = "patch",
@@ -2153,8 +2153,8 @@ return {
       file = "files/functions/settings/strings.lua",
       kind = "own",
       path = "functions/settings/strings.lua",
-      sha256 = "eb2fcacf9560051490ba8cabef42847a6cb6209d8ebe3721fdef9452746c02c2",
-      size = 9482,
+      sha256 = "51163a080e8c09a5e78661162a95fe487cf449ed32aa9078a7c61fb28b59c426",
+      size = 9838,
     },
     {
       kind = "patch",
