@@ -921,8 +921,8 @@ return {
       kind = "patch",
       patch = "patches/functions/portrait.lua.bop",
       path = "functions/portrait.lua",
-      sha256 = "b687d1ae69fe01ebf88d98c9ae97a5b65216254b0ee50d4fbd4f827a7fe41473",
-      size = 103210,
+      sha256 = "9e9f3b04055524dcd6e53e351032a6ea166639642b98ecf6aae8584947ab761b",
+      size = 103632,
     },
     {
       file = "files/functions/profile_rewards.lua",
