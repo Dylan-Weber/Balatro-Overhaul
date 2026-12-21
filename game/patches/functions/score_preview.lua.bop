@@ -338,7 +338,7 @@ l 10
     p.unhighlight_all = function(self)
         for _, c in ipairs(self.highlighted) do if type(c) == 'table' then c.highlighted = false end end
 r 5 17 %20%20%20%20%20%20%20%20 -
-l 526
+l 536
     end
     p.change_size = function(self, d)
         self.config.card_limit = (self.config.card_limit or 0) + (d or 0)
@@ -517,8 +517,17 @@ local function sb_body(sel, out)
     if pa_cons then
         for _, c in ipairs(G.consumeables.cards) do pa_cons.cards[#pa_cons.cards + 1] = proxy_card(c, pa_cons, map) end
     end
+    -- Deck and discard cards are copied too: a joker that destroys or changes them while
+    -- scoring (Pokermon's Rage Candy Bar destroys the top 2 deck cards) must not flag the
+    -- real cards, or they stay stuck in G.play once they are drawn and played.
     if pa_deck then
-        for i, c in ipairs(G.deck.cards) do pa_deck.cards[i] = c end
+        for deck_index, deck_card in ipairs(G.deck.cards) do pa_deck.cards[deck_index] = proxy_card(deck_card, pa_deck, map) end
+    end
+    local proxy_discard_area = proxy_area(G.discard)
+    if proxy_discard_area then
+        for discard_index, discarded_card in ipairs(G.discard.cards) do
+            proxy_discard_area.cards[discard_index] = proxy_card(discarded_card, proxy_discard_area, map)
+        end
     end
     local pcs = {}
     for i, c in ipairs(G.playing_cards or {}) do pcs[i] = map[c] or c end
@@ -531,6 +540,7 @@ local function sb_body(sel, out)
     swap(G, 'jokers', pa_jok)
     if pa_cons then swap(G, 'consumeables', pa_cons) end
     if pa_deck then swap(G, 'deck', pa_deck) end
+    if proxy_discard_area then swap(G, 'discard', proxy_discard_area) end
     swap(G, 'playing_cards', pcs)
     swap(G, 'playing_card', G.playing_card)
     swap(G, 'E_MANAGER', STUB_EM)
