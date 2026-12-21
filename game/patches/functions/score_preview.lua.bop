@@ -137,7 +137,7 @@ local function build_shared()
         if type(t) == 'table' then
             SHARED[t] = true
 r 13 154 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 176
+l 181
                 if type(v) == 'table' then SHARED[v] = true end
             end
         end
@@ -145,13 +145,18 @@ l 176
 end
 
 local copy_left = 0
+-- Tables dcopy made during the current preview, so card references inside them can be
+-- pointed at the copied cards without touching real tables.
+local copied_tables = {}
 local function dcopy(v, seen)
     if type(v) ~= 'table' or getmetatable(v) ~= nil or SHARED[v] then return v end
     local done = seen[v]
     if done then return done end
-    if copy_left <= 0 then return v end
+    -- Handing back the real table would let the preview change the real run.
+    if copy_left <= 0 then error('sandbox: too much to copy', 0) end
     local t = {}
     seen[v] = t
+    copied_tables[t] = true
     for k, x in pairs(v) do
         copy_left = copy_left - 1
         if type(x) == 'table' then t[k] = dcopy(x, seen) else t[k] = x end
@@ -338,7 +343,7 @@ l 10
     p.unhighlight_all = function(self)
         for _, c in ipairs(self.highlighted) do if type(c) == 'table' then c.highlighted = false end end
 r 5 17 %20%20%20%20%20%20%20%20 -
-l 536
+l 575
     end
     p.change_size = function(self, d)
         self.config.card_limit = (self.config.card_limit or 0) + (d or 0)
@@ -487,6 +492,7 @@ end
 local function sb_body(sel, out)
     if not SHARED then build_shared() end
     copy_left = 60000
+    copied_tables = {}
     local map = {}
     SB_MAP = map
     local selset = {}
@@ -529,6 +535,42 @@ local function sb_body(sel, out)
             proxy_discard_area.cards[discard_index] = proxy_card(discarded_card, proxy_discard_area, map)
         end
     end
+    -- Every other named CardArea (G.vouchers, which Steamodded scores with the jokers,
+    -- Pokermon's G.poke_scry_view, shop areas, other mods' areas) gets copies too.
+    local copied_area_names = {play = true, hand = true, jokers = true, consumeables = true, deck = true, discard = true}
+    local is_card_area = {}
+    for _, card_area in ipairs(G.I and G.I.CARDAREA or {}) do is_card_area[card_area] = true end
+    local other_proxy_areas = {}
+    for area_name, card_area in pairs(G) do
+        if is_card_area[card_area] and not copied_area_names[area_name] and type(card_area.cards) == 'table' then
+            local proxy_card_area = proxy_area(card_area)
+            for card_index, area_card in ipairs(card_area.cards) do
+                proxy_card_area.cards[card_index] = proxy_card(area_card, proxy_card_area, map)
+            end
+            other_proxy_areas[area_name] = proxy_card_area
+        end
+    end
+    -- Cards a joker keeps a reference to (in its ability table or as a field) point at
+    -- the copies, so scoring code reaching them through the reference changes only copies.
+    local remapped_tables = {}
+    local function remap_card_references(copied_table)
+        if remapped_tables[copied_table] then return end
+        remapped_tables[copied_table] = true
+        for key, value in pairs(copied_table) do
+            if map[value] then
+                copied_table[key] = map[value]
+            elseif copied_tables[value] then
+                remap_card_references(value)
+            end
+        end
+    end
+    for _, proxy in pairs(map) do
+        for key, value in pairs(proxy) do
+            if key ~= '_sb_real' and map[value] then proxy[key] = map[value] end
+        end
+        if copied_tables[proxy.ability] then remap_card_references(proxy.ability) end
+    end
+    remap_card_references(g)
     local pcs = {}
     for i, c in ipairs(G.playing_cards or {}) do pcs[i] = map[c] or c end
 
@@ -541,6 +583,7 @@ local function sb_body(sel, out)
     if pa_cons then swap(G, 'consumeables', pa_cons) end
     if pa_deck then swap(G, 'deck', pa_deck) end
     if proxy_discard_area then swap(G, 'discard', proxy_discard_area) end
+    for area_name, proxy_card_area in pairs(other_proxy_areas) do swap(G, area_name, proxy_card_area) end
     swap(G, 'playing_cards', pcs)
     swap(G, 'playing_card', G.playing_card)
     swap(G, 'E_MANAGER', STUB_EM)
@@ -615,6 +658,7 @@ local function sb_run(sel, mode)
     end
     P._in_sandbox = false
     SB.game, SB_MAP = nil, nil
+    copied_tables = {}
     if not ok then return nil, err end
     out.rolls, out.dollars, out.fx = SB.rolls, SB.dollars, SB.fx
     SB.fx = nil
