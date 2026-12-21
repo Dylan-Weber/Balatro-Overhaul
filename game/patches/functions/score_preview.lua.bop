@@ -137,7 +137,7 @@ local function build_shared()
         if type(t) == 'table' then
             SHARED[t] = true
 r 13 154 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 181
+l 182
                 if type(v) == 'table' then SHARED[v] = true end
             end
         end
@@ -223,6 +223,7 @@ local function fx_add(real, r, depth)
     end
 end
 
+local REAL_CARD_NOOPS = {'remove', 'set_sprites', 'start_dissolve', 'shatter', 'start_materialize', 'juice_up'}
 local CARD_NOOPS = {'juice_up', 'start_dissolve', 'shatter', 'remove', 'remove_from_deck', 'add_to_deck', 'set_sprites',
     'flip', 'highlight', 'start_materialize', 'hard_set_T', 'move', 'draw', 'align', 'stop_drag', 'set_cost_UI', 'wiggle'}
 
@@ -343,7 +344,7 @@ l 10
     p.unhighlight_all = function(self)
         for _, c in ipairs(self.highlighted) do if type(c) == 'table' then c.highlighted = false end end
 r 5 17 %20%20%20%20%20%20%20%20 -
-l 575
+l 684
     end
     p.change_size = function(self, d)
         self.config.card_limit = (self.config.card_limit or 0) + (d or 0)
@@ -598,6 +599,29 @@ local function sb_body(sel, out)
         if type(S.create_card) == 'function' then swap(S, 'create_card', STUBS.create_card) end
         if type(S.add_card) == 'function' then swap(S, 'add_card', STUBS.create_card) end
     end
+    -- A real card can still be reached through a reference the sandbox could not swap
+    -- (a mod's own table of cards or areas). Its data is restored after the preview,
+    -- but removing it or changing its sprites can't be undone, so those do nothing on
+    -- real cards. Cards made during the preview with Card() work normally and are
+    -- dropped afterwards.
+    local card_class = rawget(_G, 'Card')
+    if type(card_class) == 'table' then
+        local original_card_init = card_class.init
+        if type(original_card_init) == 'function' then
+            swap(card_class, 'init', function(self, ...)
+                rawset(self, '_sb_created', true)
+                return original_card_init(self, ...)
+            end)
+        end
+        for _, method_name in ipairs(REAL_CARD_NOOPS) do
+            local original_method = card_class[method_name]
+            if type(original_method) == 'function' then
+                swap(card_class, method_name, function(self, ...)
+                    if rawget(self, '_sb_created') then return original_method(self, ...) end
+                end)
+            end
+        end
+    end
 
     local cr = g.current_round
     if cr and cr.hands_left then cr.hands_left = cr.hands_left - 1 end
@@ -639,7 +663,85 @@ local function sb_body(sel, out)
     out.name = G.GAME.last_hand_played
 end
 
-local function sb_run(sel, mode)
+-- Snapshot of every real card, card area and object registry (G.I lists), restored in
+-- place after the preview: whatever a mod changes on a real card it reached anyway, any
+-- card it removes or adds to a real area, and any object it creates are undone.
+local SNAPSHOT_NODE = {}
+local NO_SKIPPED_FIELDS = {}
+-- Position, motion and drawing state of a card: not game data, and the methods that
+-- change a real card's look do nothing during a preview.
+local CARD_SNAPSHOT_SKIPPED_FIELDS = {T = true, VT = true, CT = true, velocity = true, states = true, alignment = true,
+    role = true, original_T = true, ARGS = true, tilt_var = true, children = true, discard_pos = true, click_offset = true,
+    offset = true, shadow_parrallax = true, pinch = true, FRAME = true, hover_offset = true, back_overlay = true,
+    layered_parallax = true, static_rotation = true, Mid = true, container = true, parent = true}
+
+local function snapshot_table(original_table, depth, snapshots_by_table, skipped_fields)
+    local existing_snapshot = snapshots_by_table[original_table]
+    if existing_snapshot then return existing_snapshot end
+    skipped_fields = skipped_fields or NO_SKIPPED_FIELDS
+    local snapshot = setmetatable({original = original_table, entries = {}, skipped_fields = skipped_fields}, SNAPSHOT_NODE)
+    snapshots_by_table[original_table] = snapshot
+    for key, value in pairs(original_table) do
+        if not skipped_fields[key] then
+            if type(value) == 'table' and depth > 0 and getmetatable(value) == nil and not SHARED[value] then
+                snapshot.entries[key] = snapshot_table(value, depth - 1, snapshots_by_table)
+            else
+                snapshot.entries[key] = value
+            end
+        end
+    end
+    return snapshot
+end
+
+local function restore_table(snapshot, restored_snapshots)
+    if restored_snapshots[snapshot] then return end
+    restored_snapshots[snapshot] = true
+    local original_table, entries, skipped_fields = snapshot.original, snapshot.entries, snapshot.skipped_fields
+    for key in pairs(original_table) do
+        if entries[key] == nil and not skipped_fields[key] then rawset(original_table, key, nil) end
+    end
+    for key, value in pairs(entries) do
+        if getmetatable(value) == SNAPSHOT_NODE then
+            restore_table(value, restored_snapshots)
+            value = value.original
+        end
+        if rawget(original_table, key) ~= value then rawset(original_table, key, value) end
+    end
+end
+
+local function snapshot_real_objects()
+    if not SHARED then build_shared() end
+    local snapshots_by_table = {}
+    local root_snapshots = {}
+    local registries = G.I or {}
+    for _, real_card in ipairs(registries.CARD or {}) do
+        root_snapshots[#root_snapshots + 1] = snapshot_table(real_card, 4, snapshots_by_table, CARD_SNAPSHOT_SKIPPED_FIELDS)
+        -- Which sprites the card has (not the sprites themselves): drops any a mod attaches.
+        if type(real_card.children) == 'table' and getmetatable(real_card.children) == nil then
+            root_snapshots[#root_snapshots + 1] = snapshot_table(real_card.children, 0, snapshots_by_table)
+        end
+    end
+    for _, real_area in ipairs(registries.CARDAREA or {}) do
+        if type(real_area.config) == 'table' then
+            root_snapshots[#root_snapshots + 1] = snapshot_table(real_area.config, 2, snapshots_by_table)
+        end
+        root_snapshots[#root_snapshots + 1] = snapshot_table(real_area, 1, snapshots_by_table)
+    end
+    for _, registry in pairs(registries) do
+        if type(registry) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(registry, 0, snapshots_by_table) end
+    end
+    local stage_objects = G.STAGE_OBJECTS and G.STAGE and G.STAGE_OBJECTS[G.STAGE]
+    if type(stage_objects) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(stage_objects, 0, snapshots_by_table) end
+    if type(G.playing_cards) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(G.playing_cards, 0, snapshots_by_table) end
+    return root_snapshots
+end
+
+local function restore_real_objects(root_snapshots)
+    local restored_snapshots = {}
+    for _, snapshot in ipairs(root_snapshots) do restore_table(snapshot, restored_snapshots) end
+end
+
+local function sb_run(sel, mode, real_object_snapshot)
     SB.mode, SB.rolls, SB.total, SB.dollars, SB.fx = mode, 0, nil, 0, {}
     local snap = smods_snap()
     local ctrl = G.CONTROLLER
@@ -651,6 +753,7 @@ local function sb_run(sel, mode)
     local ok, err = pcall(sb_body, sel, out)
     unswap()
     smods_restore(snap)
+    restore_real_objects(real_object_snapshot)
     if locks_before then
         for k in pairs(locks) do if locks_before[k] == nil then locks[k] = nil end end
         for k, v in pairs(locks_before) do locks[k] = v end
@@ -763,7 +866,14 @@ function PREVIEW.compute(sel, opts)
     end
     local t0 = now_s()
     P.stats.runs = P.stats.runs + 1
-    local first, err = sb_run(sel, exact and 'real' or 'low')
+    -- One snapshot of the real objects serves every run below: each run restores it.
+    local snapshot_ok, real_object_snapshot = pcall(snapshot_real_objects)
+    if not snapshot_ok then
+        P.stats.fails = P.stats.fails + 1
+        P.last_error = real_object_snapshot
+        return nil
+    end
+    local first, err = sb_run(sel, exact and 'real' or 'low', real_object_snapshot)
     if not first then
         P.stats.fails = P.stats.fails + 1
         P.last_error = err
@@ -773,14 +883,14 @@ function PREVIEW.compute(sel, opts)
         dollars = first.dollars, fx_lo = first.fx, fx_hi = first.fx, chance = first.rolls > 0}
     if exact then
         res.exact = first.total
-        local lo = sb_run(sel, 'low')
-        local hi = lo and lo.rolls > 0 and sb_run(sel, 'high') or lo
+        local lo = sb_run(sel, 'low', real_object_snapshot)
+        local hi = lo and lo.rolls > 0 and sb_run(sel, 'high', real_object_snapshot) or lo
         if lo and hi then
             res.lo, res.hi = lo.total, hi.total
             res.fx_lo, res.fx_hi = lo.fx, hi.fx
         end
     elseif first.rolls > 0 then
-        local hi = sb_run(sel, 'high')
+        local hi = sb_run(sel, 'high', real_object_snapshot)
         if hi then
             res.hi, res.fx_hi = hi.total, hi.fx
         end
