@@ -269,7 +269,7 @@ local function remove_new(r, n0, m0)
         local o = type(c) == 'table' and rawget(c, 'object')
         if o and fresh[o] and o.remove then pcall(o.remove, o); fresh[o] = nil end
 r 13 131 %20%20%20%20%20%20%20%20 -
-l 1068
+l 1077
             if type(v) == 'table' and k ~= 'object' and not (getmetatable(v) and v.is) then walk(v, d + 1) end
         end
     end
@@ -1235,7 +1235,16 @@ function T.counter_top(on)
     end
 end
 
+-- A Joker being dragged carries its tally line with it, so measuring the
+-- counter against it would bounce the counter around until it is dropped.
+function T.dragging_joker()
+    local dragging = G.CONTROLLER and G.CONTROLLER.dragging
+    local dragged_card = dragging and dragging.target
+    return dragged_card ~= nil and G.jokers ~= nil and dragged_card.area == G.jokers
+end
+
 function T.fit_counter(on)
+    if on and T.dragging_joker() then return end
     local a = G.jokers and G.jokers.children and G.jokers.children.area_uibox
     local row = a and a.UIRoot and a.UIRoot.children and a.UIRoot.children[2]
     local b = row and row.children and row.children[1]
