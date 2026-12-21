@@ -984,8 +984,8 @@ return {
       file = "files/functions/qol.lua",
       kind = "own",
       path = "functions/qol.lua",
-      sha256 = "65fa1ecd905d2bd63a21115196cc2e2fd821c1a0448c6e2b6197617ab49bb4e7",
-      size = 878,
+      sha256 = "b5817aaa88a213d2df3c41a5e6b6ff9df8c179af788535b23b38f9ffaa8270bd",
+      size = 891,
     },
     {
       file = "files/functions/quests.lua",
@@ -2022,6 +2022,13 @@ return {
       path = "functions/qol/focus_pause.lua",
       sha256 = "7ca25eb47214bee3e1d282d8487f9749cbbb512f84b1a2cdcc6d3a74e7c22866",
       size = 1563,
+    },
+    {
+      file = "files/functions/qol/hold_tips.lua",
+      kind = "own",
+      path = "functions/qol/hold_tips.lua",
+      sha256 = "68309e2d3f73a82edfd6774353898d52e5901ee5d3592ca512b75f1d9213f73b",
+      size = 14487,
     },
     {
       file = "files/functions/qol/hotkeys.lua",
