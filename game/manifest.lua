@@ -634,8 +634,8 @@ return {
       kind = "patch",
       patch = "patches/functions/daily_challenge.lua.bop",
       path = "functions/daily_challenge.lua",
-      sha256 = "6dc7c6e76cf98ce35b315e6d77fd10a288b3b1140d673e8112d2f2634c03a871",
-      size = 25889,
+      sha256 = "e3faba98623aad82caba23e286e7602459dcdb990c5fb38d00f84e9b487029ca",
+      size = 26228,
     },
     {
       kind = "patch",
@@ -1908,8 +1908,8 @@ return {
       kind = "patch",
       patch = "patches/functions/play/play_menu.lua.bop",
       path = "functions/play/play_menu.lua",
-      sha256 = "388a6f4af84aabae8c5d9044b53d2eebc47c1f60cc9eff4ee78fb23db3796436",
-      size = 63260,
+      sha256 = "a7d18514e3710ab311c44c4e544a3a634e2cf5955bb450ef436473b4f18a713f",
+      size = 63459,
     },
     {
       kind = "patch",
