@@ -1033,8 +1033,8 @@ return {
       kind = "patch",
       patch = "patches/functions/score_preview.lua.bop",
       path = "functions/score_preview.lua",
-      sha256 = "abda18eefb72081146eb9e750365da9ea2fb8ed278947a66fd6ee501690e57c5",
-      size = 40433,
+      sha256 = "3f620695a380fcc885ec4735c9d4a3f6fc26aab63a6d77ac586d19d81411211d",
+      size = 53780,
     },
     {
       kind = "patch",

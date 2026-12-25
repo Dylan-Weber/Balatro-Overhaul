@@ -137,7 +137,7 @@ local function build_shared()
         if type(t) == 'table' then
             SHARED[t] = true
 r 13 154 %20%20%20%20%20%20%20%20%20%20%20%20 -
-l 176
+l 191
                 if type(v) == 'table' then SHARED[v] = true end
             end
         end
@@ -145,13 +145,18 @@ l 176
 end
 
 local copy_left = 0
+-- Tables dcopy made during the current preview, so card references inside them can be
+-- pointed at the copied cards without touching real tables.
+local copied_tables = {}
 local function dcopy(v, seen)
     if type(v) ~= 'table' or getmetatable(v) ~= nil or SHARED[v] then return v end
     local done = seen[v]
     if done then return done end
-    if copy_left <= 0 then return v end
+    -- Handing back the real table would let the preview change the real run.
+    if copy_left <= 0 then error('sandbox: too much to copy', 0) end
     local t = {}
     seen[v] = t
+    copied_tables[t] = true
     for k, x in pairs(v) do
         copy_left = copy_left - 1
         if type(x) == 'table' then t[k] = dcopy(x, seen) else t[k] = x end
@@ -218,15 +223,25 @@ local function fx_add(real, r, depth)
     end
 end
 
+-- Position, motion and drawing state of a card: not game data, and the methods that
+-- change a real card's look do nothing during a preview.
+local CARD_MOTION_FIELDS = {T = true, VT = true, CT = true, velocity = true, states = true, alignment = true,
+    role = true, original_T = true, ARGS = true, tilt_var = true, children = true, discard_pos = true, click_offset = true,
+    offset = true, shadow_parrallax = true, pinch = true, FRAME = true, hover_offset = true, back_overlay = true,
+    layered_parallax = true, static_rotation = true, Mid = true, container = true, parent = true}
+local REAL_CARD_NOOPS = {'remove', 'set_sprites', 'start_dissolve', 'shatter', 'start_materialize', 'juice_up'}
 local CARD_NOOPS = {'juice_up', 'start_dissolve', 'shatter', 'remove', 'remove_from_deck', 'add_to_deck', 'set_sprites',
     'flip', 'highlight', 'start_materialize', 'hard_set_T', 'move', 'draw', 'align', 'stop_drag', 'set_cost_UI', 'wiggle'}
 
 local function proxy_card(c, area, map, fresh)
     if not fresh and map[c] then return map[c] end
     local p = {}
-    for k, v in pairs(c) do p[k] = v end
-    setmetatable(p, getmetatable(c))
     local seen = {}
+    for k, v in pairs(c) do
+        -- Mods keep data in their own card fields too (tables beside ability): copy them.
+        if type(v) == 'table' and not CARD_MOTION_FIELDS[k] and getmetatable(v) == nil then p[k] = dcopy(v, seen) else p[k] = v end
+    end
+    setmetatable(p, getmetatable(c))
     p.ability = dcopy(c.ability, seen)
     p.base = dcopy(c.base, seen)
     p.edition = dcopy(c.edition, seen)
@@ -338,12 +353,24 @@ l 10
     p.unhighlight_all = function(self)
         for _, c in ipairs(self.highlighted) do if type(c) == 'table' then c.highlighted = false end end
 r 5 17 %20%20%20%20%20%20%20%20 -
-l 526
+l 742
     end
     p.change_size = function(self, d)
         self.config.card_limit = (self.config.card_limit or 0) + (d or 0)
     end
     return p
+end
+
+-- G.GAME objects that have a class (so dcopy shares them with the real run): the deck
+-- (Back), Steamodded's scoring calculation and the bosses-used table. Tags are copied too.
+local GAME_CLASS_OBJECT_KEYS = {'selected_back', 'current_scoring_calculation', 'bosses_used'}
+local function proxy_object(real_object, seen)
+    if type(real_object) ~= 'table' or SHARED[real_object] then return real_object end
+    local object_copy = {}
+    for key, value in pairs(real_object) do
+        if type(value) == 'table' and getmetatable(value) == nil then object_copy[key] = dcopy(value, seen) else object_copy[key] = value end
+    end
+    return setmetatable(object_copy, getmetatable(real_object))
 end
 
 local function proxy_blind(b)
@@ -417,6 +444,9 @@ local STUBS = {
     check_and_set_high_score = NOOP, set_hand_usage = NOOP, inc_career_stat = NOOP, attention_text = NOOP,
     play_area_status_text = NOOP, draw_card = NOOP, haptic_buzz = NOOP, discover_card = NOOP, save_run = NOOP,
     ease_chips = NOOP, add_tag = NOOP,
+    unlock_card = NOOP, set_joker_usage = NOOP, set_consumeable_usage = NOOP, set_voucher_usage = NOOP, set_deck_usage = NOOP,
+    set_deck_win = NOOP, set_deck_loss = NOOP, set_joker_win = NOOP, set_joker_loss = NOOP, set_challenge_unlock = NOOP,
+    set_profile_progress = NOOP, set_discover_tallies = NOOP, notify_alert = NOOP, set_alerts = NOOP, add_round_eval_row = NOOP,
     ease_dollars = sb_ease_dollars, ease_hands_played = sb_ease_hands, ease_discard = sb_ease_discard,
     copy_card = sb_copy_card, pseudorandom = sb_pseudorandom, create_card = function() error('sandbox: card creation', 0) end,
 }
@@ -487,6 +517,7 @@ end
 local function sb_body(sel, out)
     if not SHARED then build_shared() end
     copy_left = 60000
+    copied_tables = {}
     local map = {}
     SB_MAP = map
     local selset = {}
@@ -500,6 +531,10 @@ local function sb_body(sel, out)
     local g = {}
     for k, v in pairs(real) do g[k] = dcopy(v, seen) end
     g.blind = proxy_blind(real.blind)
+    for _, object_key in ipairs(GAME_CLASS_OBJECT_KEYS) do g[object_key] = proxy_object(real[object_key], seen) end
+    if type(real.tags) == 'table' then
+        for tag_index, real_tag in ipairs(real.tags) do g.tags[tag_index] = proxy_object(real_tag, seen) end
+    end
     SB.game = g
 
     local pa_play, pa_hand = proxy_area(G.play), proxy_area(G.hand)
@@ -517,9 +552,54 @@ local function sb_body(sel, out)
     if pa_cons then
         for _, c in ipairs(G.consumeables.cards) do pa_cons.cards[#pa_cons.cards + 1] = proxy_card(c, pa_cons, map) end
     end
+    -- Deck and discard cards are copied too: a joker that destroys or changes them while
+    -- scoring (Pokermon's Rage Candy Bar destroys the top 2 deck cards) must not flag the
+    -- real cards, or they stay stuck in G.play once they are drawn and played.
     if pa_deck then
-        for i, c in ipairs(G.deck.cards) do pa_deck.cards[i] = c end
+        for deck_index, deck_card in ipairs(G.deck.cards) do pa_deck.cards[deck_index] = proxy_card(deck_card, pa_deck, map) end
     end
+    local proxy_discard_area = proxy_area(G.discard)
+    if proxy_discard_area then
+        for discard_index, discarded_card in ipairs(G.discard.cards) do
+            proxy_discard_area.cards[discard_index] = proxy_card(discarded_card, proxy_discard_area, map)
+        end
+    end
+    -- Every other named CardArea (G.vouchers, which Steamodded scores with the jokers,
+    -- Pokermon's G.poke_scry_view, shop areas, other mods' areas) gets copies too.
+    local copied_area_names = {play = true, hand = true, jokers = true, consumeables = true, deck = true, discard = true}
+    local is_card_area = {}
+    for _, card_area in ipairs(G.I and G.I.CARDAREA or {}) do is_card_area[card_area] = true end
+    local other_proxy_areas = {}
+    for area_name, card_area in pairs(G) do
+        if is_card_area[card_area] and not copied_area_names[area_name] and type(card_area.cards) == 'table' then
+            local proxy_card_area = proxy_area(card_area)
+            for card_index, area_card in ipairs(card_area.cards) do
+                proxy_card_area.cards[card_index] = proxy_card(area_card, proxy_card_area, map)
+            end
+            other_proxy_areas[area_name] = proxy_card_area
+        end
+    end
+    -- Cards a joker keeps a reference to (in its ability table or as a field) point at
+    -- the copies, so scoring code reaching them through the reference changes only copies.
+    local remapped_tables = {}
+    local function remap_card_references(copied_table)
+        if remapped_tables[copied_table] then return end
+        remapped_tables[copied_table] = true
+        for key, value in pairs(copied_table) do
+            if map[value] then
+                copied_table[key] = map[value]
+            elseif copied_tables[value] then
+                remap_card_references(value)
+            end
+        end
+    end
+    for _, proxy in pairs(map) do
+        for key, value in pairs(proxy) do
+            if key ~= '_sb_real' and map[value] then proxy[key] = map[value] end
+        end
+        if copied_tables[proxy.ability] then remap_card_references(proxy.ability) end
+    end
+    remap_card_references(g)
     local pcs = {}
     for i, c in ipairs(G.playing_cards or {}) do pcs[i] = map[c] or c end
 
@@ -531,10 +611,15 @@ local function sb_body(sel, out)
     swap(G, 'jokers', pa_jok)
     if pa_cons then swap(G, 'consumeables', pa_cons) end
     if pa_deck then swap(G, 'deck', pa_deck) end
+    if proxy_discard_area then swap(G, 'discard', proxy_discard_area) end
+    for area_name, proxy_card_area in pairs(other_proxy_areas) do swap(G, area_name, proxy_card_area) end
     swap(G, 'playing_cards', pcs)
     swap(G, 'playing_card', G.playing_card)
     swap(G, 'E_MANAGER', STUB_EM)
     for name, fn in pairs(STUBS) do swap(_G, name, fn) end
+    for _, save_method_name in ipairs({'save_progress', 'save_settings', 'save_metrics', 'save_notify'}) do
+        if type(G[save_method_name]) == 'function' then swap(G, save_method_name, NOOP) end
+    end
     for _, name in ipairs(NIL_GLOBALS) do swap(_G, name, nil) end
     swap(_G, 'hand_chips', rawget(_G, 'hand_chips'))
     swap(_G, 'mult', rawget(_G, 'mult'))
@@ -544,6 +629,29 @@ local function sb_body(sel, out)
         if type(S.juice_up_blind) == 'function' then swap(S, 'juice_up_blind', NOOP) end
         if type(S.create_card) == 'function' then swap(S, 'create_card', STUBS.create_card) end
         if type(S.add_card) == 'function' then swap(S, 'add_card', STUBS.create_card) end
+    end
+    -- A real card can still be reached through a reference the sandbox could not swap
+    -- (a mod's own table of cards or areas). Its data is restored after the preview,
+    -- but removing it or changing its sprites can't be undone, so those do nothing on
+    -- real cards. Cards made during the preview with Card() work normally and are
+    -- dropped afterwards.
+    local card_class = rawget(_G, 'Card')
+    if type(card_class) == 'table' then
+        local original_card_init = card_class.init
+        if type(original_card_init) == 'function' then
+            swap(card_class, 'init', function(self, ...)
+                rawset(self, '_sb_created', true)
+                return original_card_init(self, ...)
+            end)
+        end
+        for _, method_name in ipairs(REAL_CARD_NOOPS) do
+            local original_method = card_class[method_name]
+            if type(original_method) == 'function' then
+                swap(card_class, method_name, function(self, ...)
+                    if rawget(self, '_sb_created') then return original_method(self, ...) end
+                end)
+            end
+        end
     end
 
     local cr = g.current_round
@@ -586,7 +694,121 @@ local function sb_body(sel, out)
     out.name = G.GAME.last_hand_played
 end
 
-local function sb_run(sel, mode)
+-- Snapshot of every real card, card area and object registry (G.I lists), restored in
+-- place after the preview: whatever a mod changes on a real card it reached anyway, any
+-- card it removes or adds to a real area, and any object it creates are undone.
+local SNAPSHOT_NODE = {}
+local NO_SKIPPED_FIELDS = {}
+
+local function snapshot_table(original_table, depth, snapshots_by_table, skipped_fields)
+    local existing_snapshot = snapshots_by_table[original_table]
+    if existing_snapshot then return existing_snapshot end
+    skipped_fields = skipped_fields or NO_SKIPPED_FIELDS
+    local snapshot = setmetatable({original = original_table, entries = {}, skipped_fields = skipped_fields}, SNAPSHOT_NODE)
+    snapshots_by_table[original_table] = snapshot
+    for key, value in pairs(original_table) do
+        if not skipped_fields[key] then
+            if type(value) == 'table' and depth > 0 and getmetatable(value) == nil and not SHARED[value] then
+                snapshot.entries[key] = snapshot_table(value, depth - 1, snapshots_by_table)
+            else
+                snapshot.entries[key] = value
+            end
+        end
+    end
+    return snapshot
+end
+
+local function restore_table(snapshot, restored_snapshots)
+    if restored_snapshots[snapshot] then return end
+    restored_snapshots[snapshot] = true
+    local original_table, entries, skipped_fields = snapshot.original, snapshot.entries, snapshot.skipped_fields
+    for key in pairs(original_table) do
+        if entries[key] == nil and not skipped_fields[key] then rawset(original_table, key, nil) end
+    end
+    for key, value in pairs(entries) do
+        if getmetatable(value) == SNAPSHOT_NODE then
+            restore_table(value, restored_snapshots)
+            value = value.original
+        end
+        if rawget(original_table, key) ~= value then rawset(original_table, key, value) end
+    end
+end
+
+-- Steamodded's registries (definitions, not run state) are not snapshotted.
+local SMODS_REGISTRY_FIELDS = {Mods = true, mod_list = true, Centers = true, Atlases = true, Attributes = true, RunSelect = true,
+    calculation_keys = true, other_calculation_keys = true}
+-- Usage tables in the profile are only written by the set_*_usage functions, which do
+-- nothing during a preview; they can be large, so they are not snapshotted.
+local PROFILE_USAGE_FIELDS = {joker_usage = true, consumeable_usage = true, voucher_usage = true, deck_usage = true,
+    hand_usage = true, deck_stakes = true}
+-- Global state outside G.GAME that scoring code can write to: settings, the current
+-- profile, Steamodded's own tables and each loaded mod's config and namespace table
+-- (the global named after the mod's id or prefix, e.g. pokermon, Cryptid).
+local function global_state_tables()
+    local global_tables = {}
+    if type(G.SETTINGS) == 'table' then
+        global_tables[#global_tables + 1] = {table = G.SETTINGS, depth = 4}
+        local profile = G.PROFILES and G.PROFILES[G.SETTINGS.profile]
+        if type(profile) == 'table' then global_tables[#global_tables + 1] = {table = profile, depth = 4, skipped_fields = PROFILE_USAGE_FIELDS} end
+    end
+    local smods_table = rawget(_G, 'SMODS')
+    if type(smods_table) == 'table' then
+        for key, value in pairs(smods_table) do
+            if type(value) == 'table' and getmetatable(value) == nil and not SMODS_REGISTRY_FIELDS[key] and not SHARED[value] then
+                global_tables[#global_tables + 1] = {table = value, depth = 1}
+            end
+        end
+        for mod_id, mod in pairs(type(smods_table.Mods) == 'table' and smods_table.Mods or {}) do
+            if type(mod) == 'table' and mod.can_load then
+                if type(mod.config) == 'table' then global_tables[#global_tables + 1] = {table = mod.config, depth = 3} end
+                for _, global_name in ipairs({mod_id, string.lower(tostring(mod_id)), mod.prefix}) do
+                    local namespace = type(global_name) == 'string' and rawget(_G, global_name)
+                    if type(namespace) == 'table' and getmetatable(namespace) == nil and namespace ~= smods_table and namespace ~= G then
+                        global_tables[#global_tables + 1] = {table = namespace, depth = 2}
+                    end
+                end
+            end
+        end
+    end
+    return global_tables
+end
+
+local function snapshot_real_objects()
+    if not SHARED then build_shared() end
+    local snapshots_by_table = {}
+    local root_snapshots = {}
+    local registries = G.I or {}
+    for _, real_card in ipairs(registries.CARD or {}) do
+        root_snapshots[#root_snapshots + 1] = snapshot_table(real_card, 4, snapshots_by_table, CARD_MOTION_FIELDS)
+        -- Which sprites the card has (not the sprites themselves): drops any a mod attaches.
+        if type(real_card.children) == 'table' and getmetatable(real_card.children) == nil then
+            root_snapshots[#root_snapshots + 1] = snapshot_table(real_card.children, 0, snapshots_by_table)
+        end
+    end
+    for _, real_area in ipairs(registries.CARDAREA or {}) do
+        if type(real_area.config) == 'table' then
+            root_snapshots[#root_snapshots + 1] = snapshot_table(real_area.config, 2, snapshots_by_table)
+        end
+        root_snapshots[#root_snapshots + 1] = snapshot_table(real_area, 1, snapshots_by_table)
+    end
+    for _, registry in pairs(registries) do
+        if type(registry) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(registry, 0, snapshots_by_table) end
+    end
+    local stage_objects = G.STAGE_OBJECTS and G.STAGE and G.STAGE_OBJECTS[G.STAGE]
+    if type(stage_objects) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(stage_objects, 0, snapshots_by_table) end
+    if type(G.playing_cards) == 'table' then root_snapshots[#root_snapshots + 1] = snapshot_table(G.playing_cards, 0, snapshots_by_table) end
+    for _, global_table in ipairs(global_state_tables()) do
+        root_snapshots[#root_snapshots + 1] = snapshot_table(global_table.table, global_table.depth, snapshots_by_table, global_table.skipped_fields)
+    end
+    return root_snapshots
+end
+
+local function restore_real_objects(root_snapshots)
+    local restored_snapshots = {}
+    for _, snapshot in ipairs(root_snapshots) do restore_table(snapshot, restored_snapshots) end
+end
+
+local function sb_run(sel, mode, real_object_snapshot)
     SB.mode, SB.rolls, SB.total, SB.dollars, SB.fx = mode, 0, nil, 0, {}
     local snap = smods_snap()
     local ctrl = G.CONTROLLER
@@ -598,6 +820,7 @@ local function sb_run(sel, mode)
     local ok, err = pcall(sb_body, sel, out)
     unswap()
     smods_restore(snap)
+    restore_real_objects(real_object_snapshot)
     if locks_before then
         for k in pairs(locks) do if locks_before[k] == nil then locks[k] = nil end end
         for k, v in pairs(locks_before) do locks[k] = v end
@@ -605,6 +828,7 @@ local function sb_run(sel, mode)
     end
     P._in_sandbox = false
     SB.game, SB_MAP = nil, nil
+    copied_tables = {}
     if not ok then return nil, err end
     out.rolls, out.dollars, out.fx = SB.rolls, SB.dollars, SB.fx
     SB.fx = nil
@@ -709,7 +933,14 @@ function PREVIEW.compute(sel, opts)
     end
     local t0 = now_s()
     P.stats.runs = P.stats.runs + 1
-    local first, err = sb_run(sel, exact and 'real' or 'low')
+    -- One snapshot of the real objects serves every run below: each run restores it.
+    local snapshot_ok, real_object_snapshot = pcall(snapshot_real_objects)
+    if not snapshot_ok then
+        P.stats.fails = P.stats.fails + 1
+        P.last_error = real_object_snapshot
+        return nil
+    end
+    local first, err = sb_run(sel, exact and 'real' or 'low', real_object_snapshot)
     if not first then
         P.stats.fails = P.stats.fails + 1
         P.last_error = err
@@ -719,14 +950,14 @@ function PREVIEW.compute(sel, opts)
         dollars = first.dollars, fx_lo = first.fx, fx_hi = first.fx, chance = first.rolls > 0}
     if exact then
         res.exact = first.total
-        local lo = sb_run(sel, 'low')
-        local hi = lo and lo.rolls > 0 and sb_run(sel, 'high') or lo
+        local lo = sb_run(sel, 'low', real_object_snapshot)
+        local hi = lo and lo.rolls > 0 and sb_run(sel, 'high', real_object_snapshot) or lo
         if lo and hi then
             res.lo, res.hi = lo.total, hi.total
             res.fx_lo, res.fx_hi = lo.fx, hi.fx
         end
     elseif first.rolls > 0 then
-        local hi = sb_run(sel, 'high')
+        local hi = sb_run(sel, 'high', real_object_snapshot)
         if hi then
             res.hi, res.fx_hi = hi.total, hi.fx
         end
