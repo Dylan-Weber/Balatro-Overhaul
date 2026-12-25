@@ -2,7 +2,7 @@ BOP 1
 eol lf
 final 1
 base 0
-l 509
+l 512
 local S = SettingsUI
 local L = function(s) return mod_loc(s) end
 
@@ -56,6 +56,7 @@ function S.defaults()
   if St.hide_progression_popups == nil then St.hide_progression_popups = false end
   if St.spectate_follow == nil then St.spectate_follow = true end
   if GR.portrait_fill == nil then GR.portrait_fill = false end
+  if GR.portrait_next_round_left == nil then GR.portrait_next_round_left = false end
   if GR.classic_layout == nil then GR.classic_layout = false end
   GR.filter_type = GR.filter_type or 1
   GR.filter_intensity = GR.filter_intensity or 50
@@ -363,6 +364,8 @@ local function display(pool)
   if PORTRAIT and PORTRAIT.on() then
     table.insert(ui, 1, UIK.toggle{id = 'set_portrait_fill', label = L("Fill the Screen"), info = L("Game windows reach the screen sides"), ref_table = GR, ref_value = 'portrait_fill',
       callback = function() save() if PORTRAIT.set_fill then PORTRAIT.set_fill() end end})
+    table.insert(ui, 2, UIK.toggle{id = 'set_portrait_next_round_left', label = L("Next Round on Left"), info = L("Swap the shop's Reroll and Next Round buttons"), ref_table = GR, ref_value = 'portrait_next_round_left',
+      callback = function() save() if PORTRAIT.rebuild_shop then pcall(PORTRAIT.rebuild_shop) end end})
   end
   return {
     {title = "Screen", items = screen},
