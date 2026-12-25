@@ -1242,17 +1242,43 @@ function Boot.track_threads()
     end
 end
 
+-- LÖVE functions that take a file path as their first argument. Mods written for the
+-- desktop build paths like "Mods/<folder>/assets/x.png" (Steamodded's mod.path ends in
+-- ".../Mods/<folder>/"), so the mods folder part is matched in any case.
+Boot.MODS_CASE_FUNCTIONS = {
+    filesystem = {"read", "getInfo", "load", "lines", "getDirectoryItems", "write", "append", "createDirectory", "remove",
+        "newFile", "getRealDirectory", "newFileData", "mount"},
+    graphics = {"newImage", "newFont", "newImageFont", "newArrayImage", "newCubeImage", "newVolumeImage", "newVideo", "newShader"},
+    image = {"newImageData", "newCompressedData"},
+    audio = {"newSource"},
+    sound = {"newSoundData", "newDecoder"},
+    video = {"newVideoStream"},
+    font = {"newRasterizer", "newTrueTypeRasterizer", "newBMFontRasterizer", "newImageRasterizer"},
+}
+
+function Boot.mods_case_path(path, root)
+    if type(path) ~= "string" then return path end
+    local first_segment_length = path:find("/", 1, true)
+    first_segment_length = first_segment_length and first_segment_length - 1 or #path
+    if first_segment_length ~= #root then return path end
+    local first_segment = path:sub(1, first_segment_length)
+    if first_segment == root or first_segment:lower() ~= root:lower() then return path end
+    return root .. path:sub(first_segment_length + 1)
+end
+
 function Boot.mods_case(root)
     if Boot.mods_case_done or root ~= "mods" then return end
     Boot.mods_case_done = true
-    local fs = love.filesystem
-    local function fix(p)
-        if type(p) == "string" and (p:sub(1, 5) == "Mods/" or p == "Mods") then return root .. p:sub(5) end
-        return p
-    end
-    for _, name in ipairs({"read", "getInfo", "load", "lines", "getDirectoryItems", "write", "append", "createDirectory", "remove", "newFile", "getRealDirectory"}) do
-        local raw = fs[name]
-        if raw then fs[name] = function(p, ...) return raw(fix(p), ...) end end
+    for module_name, function_names in pairs(Boot.MODS_CASE_FUNCTIONS) do
+        local love_module = love[module_name]
+        if type(love_module) == "table" then
+            for _, function_name in ipairs(function_names) do
+                local raw_function = love_module[function_name]
+                if type(raw_function) == "function" then
+                    love_module[function_name] = function(path, ...) return raw_function(Boot.mods_case_path(path, root), ...) end
+                end
+            end
+        end
     end
 end
 

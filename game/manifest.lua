@@ -2503,8 +2503,8 @@ return {
       file = "files/modloader/boot.lua",
       kind = "own",
       path = "modloader/boot.lua",
-      sha256 = "6b2c5264d7fa9898bed9169cb288374a11a3740cc3206f542a64ca05273f8962",
-      size = 53424,
+      sha256 = "d2551bcf6344fa61b268108d520ef3cf7623c169f23c45d15a16fb2aea825d53",
+      size = 54842,
     },
     {
       file = "files/modloader/guard.lua",
